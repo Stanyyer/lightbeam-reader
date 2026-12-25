@@ -205,7 +205,7 @@ export function buildReaderMarkup(hostLabel) {
       <aside class="lf-settings" id="lf-settings" aria-label="Panel de control de lectura" aria-hidden="true">
         <div class="lf-settings-head">
           <div class="lf-settings-brand">
-            <h2 class="lf-settings-title">Lámpara de Lectura</h2>
+            <h2 class="lf-settings-title">Light Reader</h2>
             <span class="lf-ver-pill">v${VERSION}</span>
           </div>
           <button type="button" class="lf-settings-close" id="lf-settings-close" aria-label="Cerrar panel">${ICONS.close}</button>

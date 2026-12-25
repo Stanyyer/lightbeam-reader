@@ -24,7 +24,7 @@ const CORE_FILES = [
 const ICON_SIZES = [16, 32, 48, 96, 128];
 
 const USERSCRIPT_BANNER = `// ==UserScript==
-// @name         Lámpara de Lectura Nocturna
+// @name         Light Reader — Reading Lamp
 // @namespace    https://github.com/Stanyyer/lampara-lectora
 // @version      ${VERSION}
 // @description  Instrumento ergonómico de lectura modular con máscara óptica universal (Día y OLED), óptica parafoveal LTR/RTL, Dim-to-Warm, voz sincronizada (TTS), espaciado WCAG 2.1 y subrayado persistente en Markdown.
@@ -216,7 +216,7 @@ function build() {
   // 2. Compilar Content Script compartido para extensiones
   const extContentCode = bundleTarget(
     'src/adapters/extension.js',
-    `/* Lámpara de Lectura Nocturna v${VERSION} · Content Script (Manifest V3) */\n`
+    `/* Light Reader — Reading Lamp v${VERSION} · Content Script (Manifest V3) */\n`
   );
   const baseManifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'extension', 'manifest.json'), 'utf8'));
 

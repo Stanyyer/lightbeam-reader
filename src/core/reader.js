@@ -194,7 +194,7 @@ export function initLamparaLectora(adapter) {
         button:hover { opacity: 1; transform: translateY(-2px); background: rgb(22 26 36 / 0.96); }
         svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; display: block; }
       </style>
-      <button type="button" aria-label="Abrir modo lectura (Alt+L)" title="Abrir Lámpara de Lectura (Alt+L)">
+      <button type="button" aria-label="Abrir modo lectura (Alt+L)" title="Abrir Light Reader — Reading Lamp (Alt+L)">
         <svg viewBox="0 0 24 24"><path d="M8.7 14.9a6 6 0 1 1 6.6 0c-.7.6-1.1 1.3-1.2 2.1H9.9c-.1-.8-.5-1.5-1.2-2.1z"/><path d="M9.8 19.5h4.4M10.4 21.5h3.2M12 3v1.3"/></svg>
       </button>
     `);
@@ -2335,13 +2335,13 @@ export function initLamparaLectora(adapter) {
       removeBlockedHost(h);
       syncLauncherVisibility();
       if (reader) renderBlockedHostsUI(reader);
-      if (!silent) window.alert('Lámpara de Lectura reactivada en ' + h);
+      if (!silent) window.alert('Light Reader reactivado en ' + h);
       return false;
     } else {
       addBlockedHost(h);
       if (reader) closeReader();
       syncLauncherVisibility();
-      if (!silent) window.alert('Lámpara de Lectura restringida en ' + h + '.');
+      if (!silent) window.alert('Light Reader restringido en ' + h + '.');
       return true;
     }
   }
