@@ -105,6 +105,11 @@ export function buildReaderStyles() {
       --beam-tilt: 12deg;
       --lead-x: 32px;
       --surround-scale: 0.72;
+      --focus-dim: 0.44;
+      --focus-mid: 0.72;
+      --dark-band-glow: 0;
+      --wheel-rot: 0deg;
+      --read-progress: 0;
       --led-l-gain: 0.34;
       --led-r-gain: 0.52;
 
@@ -202,7 +207,7 @@ export function buildReaderStyles() {
       transition: background 0.18s ease;
     }
 
-    .lf-light-spot, .lf-light-band, .lf-light-lectern, .lf-light-grain {
+    .lf-light-spot, .lf-light-band, .lf-light-lectern, .lf-light-grain, .lf-dark-glow {
       position: absolute; inset: 0; pointer-events: none; opacity: 0;
       will-change: opacity;
       transition: opacity 0.26s ease;
@@ -212,6 +217,28 @@ export function buildReaderStyles() {
       --emit-x: calc(var(--lamp-x) - var(--clip-left));
       --emit-y: calc(var(--lamp-y) - var(--clip-top) - 9px);
       --apex-y: calc(var(--emit-y) + var(--apex-drop));
+      --fc: calc(var(--focus-y) - var(--clip-top));
+    }
+
+    /* Halo luminoso dedicado para modo Nocturno y OLED Ámbar: ilumina suavemente la banda activa sin deslumbrar */
+    .lf-dark-glow {
+      background:
+        radial-gradient(
+          ellipse 92% calc(var(--line-h) * (var(--band-lines) * 1.45 + 2.2)) at calc(var(--emit-x) + var(--lead-x) * 0.35) var(--fc),
+          rgb(var(--light-rgb) / calc(var(--dark-band-glow) * 1.15)) 0%,
+          rgb(var(--glow-rgb) / calc(var(--dark-band-glow) * 0.52)) 44%,
+          transparent 84%
+        ),
+        linear-gradient(180deg,
+          transparent max(0px, calc(var(--fc) - var(--line-h) * (var(--band-lines) * 0.9 + 1.2))),
+          rgb(var(--light-rgb) / calc(var(--dark-band-glow) * 0.55)) max(0px, calc(var(--fc) - var(--line-h) * (var(--band-lines) * 0.45))),
+          rgb(var(--light-rgb) / calc(var(--dark-band-glow) * 0.78)) var(--fc),
+          rgb(var(--light-rgb) / calc(var(--dark-band-glow) * 0.42)) calc(var(--fc) + var(--line-h) * (var(--band-lines) * 0.55)),
+          transparent calc(var(--fc) + var(--line-h) * (var(--band-lines) * 0.9 + 1.4))
+        );
+    }
+    .lf-root[data-dark-paper="true"][data-lamp="on"] .lf-dark-glow {
+      opacity: var(--lamp-power);
     }
 
     /* Interacción física Luz × Grano de Papel: resalta la fibra exactamente dentro del haz */
@@ -277,7 +304,7 @@ export function buildReaderStyles() {
       mask-composite: intersect;
     }
 
-    /* 2) Difusor Opalino Gran Angular (Banda / Teleprompter) con reflejo suave de borde */
+    /* 2) Difusor Opalino Gran Angular (Banda) */
     .lf-light-band {
       background:
         radial-gradient(
@@ -324,10 +351,10 @@ export function buildReaderStyles() {
     .lf-root[data-rail="thin_ruler"] .lf-light-band,
     .lf-root[data-rail="hidden"] .lf-light-band {
       background: linear-gradient(180deg,
-        transparent max(0px, calc(var(--focus-y) - var(--clip-top) - var(--line-h) * (var(--band-lines) * 1.15 + 1.3))),
-        rgb(var(--light-rgb) / calc(var(--light-boost) * 0.56)) max(0px, calc(var(--focus-y) - var(--clip-top) - var(--line-h) * 0.45)),
-        rgb(var(--light-rgb) / calc(var(--light-boost) * 0.92)) calc(var(--lamp-y) - var(--clip-top) - 4px),
-        transparent calc(var(--lamp-y) - var(--clip-top) + 14px)
+        transparent max(0px, calc(var(--fc) - var(--line-h) * (var(--band-lines) * 1.15 + 1.3))),
+        rgb(var(--light-rgb) / calc(var(--light-boost) * 0.56)) max(0px, calc(var(--fc) - var(--line-h) * 0.45)),
+        rgb(var(--light-rgb) / calc(var(--light-boost) * 0.92)) calc(var(--fc) + var(--line-h) * 0.52),
+        transparent calc(var(--fc) + var(--line-h) * 1.3)
       );
       -webkit-mask-image: none;
       mask-image: none;
@@ -352,16 +379,13 @@ export function buildReaderStyles() {
     }
 
     .lf-root[data-lamp="on"][data-mode="sweep"] .lf-light-spot,
-    .lf-root[data-lamp="on"][data-mode="pointer"] .lf-light-spot,
-    .lf-root[data-lamp="on"][data-mode="center"] .lf-light-spot { opacity: var(--lamp-power); }
+    .lf-root[data-lamp="on"][data-mode="pointer"] .lf-light-spot { opacity: var(--lamp-power); }
 
-    .lf-root[data-lamp="on"][data-mode="band"] .lf-light-band,
-    .lf-root[data-lamp="on"][data-mode="teleprompter"] .lf-light-band { opacity: var(--lamp-power); }
+    .lf-root[data-lamp="on"][data-mode="band"] .lf-light-band { opacity: var(--lamp-power); }
 
-    .lf-root[data-lamp="on"][data-mode="lectern"] .lf-light-lectern,
     .lf-root[data-lamp="on"][data-mode="paragraph"] .lf-light-lectern { opacity: var(--lamp-power); }
 
-    /* ---------- Penumbra Calibrada (debajo del texto: tinta siempre nítida) ---------- */
+    /* ---------- Penumbra Calibrada para Papeles Claros (debajo del texto) ---------- */
 
     .lf-vignette-spot, .lf-vignette-band {
       position: absolute; inset: 0; pointer-events: none; opacity: 0;
@@ -372,35 +396,35 @@ export function buildReaderStyles() {
     .lf-vignette-spot {
       background:
         linear-gradient(180deg,
-          rgb(var(--vig-rgb) / 0.48) 0%,
-          rgb(var(--vig-rgb) / 0.20) max(0px, calc(var(--emit-y) - var(--lamp-radius) * 0.84vmin)),
+          rgb(var(--vig-rgb) / 0.44) 0%,
+          rgb(var(--vig-rgb) / 0.18) max(0px, calc(var(--emit-y) - var(--lamp-radius) * 0.84vmin)),
           rgb(var(--vig-rgb) / 0.03) max(0px, calc(var(--emit-y) - var(--lamp-radius) * 0.42vmin)),
           rgb(var(--vig-rgb) / 0) calc(var(--emit-y) - 8px),
-          rgb(var(--vig-rgb) / 0.24) calc(var(--emit-y) + 5px),
-          rgb(var(--vig-rgb) / 0.42) calc(var(--emit-y) + 22px),
-          rgb(var(--vig-rgb) / 0.52) 100%
+          rgb(var(--vig-rgb) / 0.22) calc(var(--emit-y) + 5px),
+          rgb(var(--vig-rgb) / 0.38) calc(var(--emit-y) + 22px),
+          rgb(var(--vig-rgb) / 0.46) 100%
         ),
         radial-gradient(
           ellipse calc(48vmin * var(--vig-spread) * 0.86) calc(var(--lamp-radius) * var(--vig-spread) * 0.82vmin)
           at calc(var(--emit-x) + var(--lead-x)) calc(var(--emit-y) - var(--line-h) * 0.9),
           rgb(var(--vig-rgb) / 0) 0%,
           rgb(var(--vig-rgb) / 0) 34%,
-          rgb(var(--vig-rgb) / 0.14) 62%,
-          rgb(var(--vig-rgb) / 0.32) 86%,
-          rgb(var(--vig-rgb) / 0.38) 100%
+          rgb(var(--vig-rgb) / 0.13) 62%,
+          rgb(var(--vig-rgb) / 0.28) 86%,
+          rgb(var(--vig-rgb) / 0.34) 100%
         );
     }
 
     .lf-vignette-band {
       background:
         linear-gradient(180deg,
-          rgb(var(--vig-rgb) / 0.36) 0%,
-          rgb(var(--vig-rgb) / 0.16) max(0px, calc(var(--focus-y) - var(--clip-top) - var(--line-h) * (var(--band-lines) * 1.18 + 1.9))),
-          rgb(var(--vig-rgb) / 0.025) max(0px, calc(var(--focus-y) - var(--clip-top) - var(--line-h) * (var(--band-lines) * 0.74))),
+          rgb(var(--vig-rgb) / 0.34) 0%,
+          rgb(var(--vig-rgb) / 0.14) max(0px, calc(var(--fc) - var(--line-h) * (var(--band-lines) * 1.15 + 1.8))),
+          rgb(var(--vig-rgb) / 0.02) max(0px, calc(var(--fc) - var(--line-h) * (var(--band-lines) * 0.72))),
           rgb(var(--vig-rgb) / 0) calc(var(--emit-y) - 10px),
-          rgb(var(--vig-rgb) / 0.16) calc(var(--emit-y) + 5px),
-          rgb(var(--vig-rgb) / 0.32) calc(var(--emit-y) + 24px),
-          rgb(var(--vig-rgb) / 0.40) 100%
+          rgb(var(--vig-rgb) / 0.14) calc(var(--emit-y) + 5px),
+          rgb(var(--vig-rgb) / 0.28) calc(var(--emit-y) + 24px),
+          rgb(var(--vig-rgb) / 0.36) 100%
         );
     }
 
@@ -408,33 +432,62 @@ export function buildReaderStyles() {
     .lf-root[data-rail="hidden"] .lf-vignette-band,
     .lf-root[data-rail="thin_ruler"] .lf-vignette-band {
       background: linear-gradient(180deg,
-        rgb(var(--vig-rgb) / 0.40) 0%,
-        rgb(var(--vig-rgb) / 0.18) max(0px, calc(var(--focus-y) - var(--clip-top) - var(--line-h) * (var(--band-lines) * 0.72 + 1.4))),
-        rgb(var(--vig-rgb) / 0) max(0px, calc(var(--focus-y) - var(--clip-top) - var(--line-h) * (var(--band-lines) * 0.54 + 0.2))),
-        rgb(var(--vig-rgb) / 0) calc(var(--focus-y) - var(--clip-top) + var(--line-h) * (var(--band-lines) * 0.54 + 0.2)),
-        rgb(var(--vig-rgb) / 0.20) calc(var(--focus-y) - var(--clip-top) + var(--line-h) * (var(--band-lines) * 0.72 + 1.4)),
-        rgb(var(--vig-rgb) / 0.44) 100%
+        rgb(var(--vig-rgb) / 0.34) 0%,
+        rgb(var(--vig-rgb) / 0.14) max(0px, calc(var(--fc) - var(--line-h) * (var(--band-lines) * 0.72 + 1.4))),
+        rgb(var(--vig-rgb) / 0) max(0px, calc(var(--fc) - var(--line-h) * (var(--band-lines) * 0.54 + 0.2))),
+        rgb(var(--vig-rgb) / 0) calc(var(--fc) + var(--line-h) * (var(--band-lines) * 0.54 + 0.2)),
+        rgb(var(--vig-rgb) / 0.16) calc(var(--fc) + var(--line-h) * (var(--band-lines) * 0.72 + 1.4)),
+        rgb(var(--vig-rgb) / 0.38) 100%
       );
     }
 
     .lf-root[data-lamp="on"][data-mode="sweep"] .lf-vignette-spot,
-    .lf-root[data-lamp="on"][data-mode="pointer"] .lf-vignette-spot,
-    .lf-root[data-lamp="on"][data-mode="center"] .lf-vignette-spot { opacity: var(--vig-alpha); }
+    .lf-root[data-lamp="on"][data-mode="pointer"] .lf-vignette-spot { opacity: var(--vig-alpha); }
 
-    .lf-root[data-lamp="on"][data-mode="band"] .lf-vignette-band,
-    .lf-root[data-lamp="on"][data-mode="teleprompter"] .lf-vignette-band { opacity: var(--vig-alpha); }
+    .lf-root[data-lamp="on"][data-mode="band"] .lf-vignette-band { opacity: var(--vig-alpha); }
 
-    /* Modo día: contraste suave sin ensuciar el papel blanco */
-    .lf-root[data-light-stage="true"][data-lamp="on"][data-mode="sweep"] .lf-vignette-spot,
-    .lf-root[data-light-stage="true"][data-lamp="on"][data-mode="pointer"] .lf-vignette-spot,
-    .lf-root[data-light-stage="true"][data-lamp="on"][data-mode="center"] .lf-vignette-spot { opacity: calc(0.24 * var(--surround-scale)); }
+    /* En modo día puro: viñeta suave para no ensuciar el blanco (la máscara de .lf-clip aporta el enfoque) */
+    .lf-root[data-light-stage="true"][data-lamp="on"] .lf-vignette-spot,
+    .lf-root[data-light-stage="true"][data-lamp="on"] .lf-vignette-band { opacity: calc(0.18 * var(--surround-scale)); }
 
-    .lf-root[data-light-stage="true"][data-lamp="on"][data-mode="band"] .lf-vignette-band,
-    .lf-root[data-light-stage="true"][data-lamp="on"][data-mode="teleprompter"] .lf-vignette-band { opacity: calc(0.22 * var(--surround-scale)); }
+    /* En papel oscuro/OLED la viñeta negra sobre negro no aporta nada: la sustituimos por .lf-dark-glow + máscara de .lf-clip */
+    .lf-root[data-dark-paper="true"] .lf-vignette-spot,
+    .lf-root[data-dark-paper="true"] .lf-vignette-band { opacity: 0 !important; }
 
-    /* ---------- Texto, WCAG 2.1 SC 1.4.12 y MathML (z-index: 10) ---------- */
+    /* ---------- Texto, Máscara Universal de Enfoque, WCAG 2.1 y MathML (z-index: 10) ---------- */
 
-    .lf-clip { z-index: 10; overflow: hidden; border-radius: 13px 13px 15px 15px; pointer-events: none; }
+    .lf-clip {
+      z-index: 10; overflow: hidden; border-radius: 13px 13px 15px 15px; pointer-events: none;
+      --fc: calc(var(--focus-y) - var(--clip-top));
+      --band-half: calc(var(--line-h) * (var(--band-lines) * 0.56 + 0.16));
+      --band-fade: calc(var(--line-h) * 2.1);
+    }
+
+    /* Máscara óptica directa sobre el texto: funciona con nitidez perfecta en OLED negro, Nocturno y Día */
+    .lf-root[data-lamp="on"][data-mode="band"] .lf-clip,
+    .lf-root[data-lamp="on"][data-mode="sweep"] .lf-clip,
+    .lf-root[data-lamp="on"][data-mode="pointer"] .lf-clip {
+      -webkit-mask-image: linear-gradient(180deg,
+        rgb(0 0 0 / var(--focus-dim)) 0%,
+        rgb(0 0 0 / var(--focus-dim)) max(0px, calc(var(--fc) - var(--band-half) - var(--band-fade))),
+        rgb(0 0 0 / var(--focus-mid)) max(0px, calc(var(--fc) - var(--band-half) - var(--band-fade) * 0.45)),
+        #000 max(0px, calc(var(--fc) - var(--band-half))),
+        #000 calc(var(--fc) + var(--band-half)),
+        rgb(0 0 0 / var(--focus-mid)) calc(var(--fc) + var(--band-half) + var(--band-fade) * 0.45),
+        rgb(0 0 0 / var(--focus-dim)) calc(var(--fc) + var(--band-half) + var(--band-fade)),
+        rgb(0 0 0 / var(--focus-dim)) 100%
+      );
+      mask-image: linear-gradient(180deg,
+        rgb(0 0 0 / var(--focus-dim)) 0%,
+        rgb(0 0 0 / var(--focus-dim)) max(0px, calc(var(--fc) - var(--band-half) - var(--band-fade))),
+        rgb(0 0 0 / var(--focus-mid)) max(0px, calc(var(--fc) - var(--band-half) - var(--band-fade) * 0.45)),
+        #000 max(0px, calc(var(--fc) - var(--band-half))),
+        #000 calc(var(--fc) + var(--band-half)),
+        rgb(0 0 0 / var(--focus-mid)) calc(var(--fc) + var(--band-half) + var(--band-fade) * 0.45),
+        rgb(0 0 0 / var(--focus-dim)) calc(var(--fc) + var(--band-half) + var(--band-fade)),
+        rgb(0 0 0 / var(--focus-dim)) 100%
+      );
+    }
 
     .lf-track {
       position: relative; width: 100%; padding: 48px var(--pad-x) 88px;
@@ -511,17 +564,16 @@ export function buildReaderStyles() {
     .lf-content th { font-weight: 700; background: var(--code-bg); }
 
     .lf-content > * { opacity: 1; transition: opacity 0.22s ease; }
-    .lf-root[data-lamp="on"][data-mode="paragraph"] .lf-content > * { opacity: 0.30; }
+    .lf-root[data-lamp="on"][data-mode="paragraph"] .lf-content > * { opacity: var(--focus-dim); }
     .lf-root[data-lamp="on"][data-mode="paragraph"] .lf-content > .lf-active-block { opacity: 1; }
-    .lf-root[data-lamp="on"][data-mode="sweep"] .lf-content > .lf-far,
-    .lf-root[data-lamp="on"][data-mode="pointer"] .lf-content > .lf-far,
-    .lf-root[data-lamp="on"][data-mode="center"] .lf-content > .lf-far,
-    .lf-root[data-lamp="on"][data-mode="band"] .lf-content > .lf-far,
-    .lf-root[data-lamp="on"][data-mode="teleprompter"] .lf-content > .lf-far { opacity: 0.62; }
-    .lf-root[data-light-stage="true"][data-lamp="on"] .lf-content > .lf-far { opacity: 0.38; }
-    .lf-root[data-light-stage="true"][data-lamp="on"] .lf-content > .lf-read { opacity: 0.58; }
-    .lf-root[data-light-stage="true"][data-lamp="on"] .lf-content > .lf-active-block { opacity: 1; }
     .lf-root[data-lamp="off"] .lf-content > * { opacity: 1 !important; }
+    .lf-content > .lf-tts-block {
+      border-inline-start: 3px solid rgb(var(--glow-rgb) / 0.78);
+      padding-inline-start: 0.75em;
+      margin-inline-start: -0.75em;
+      border-radius: 2px;
+      opacity: 1 !important;
+    }
 
     .lf-endmark {
       margin: 3.2em 0 0; padding-top: 1.4em; border-top: 1px solid var(--rule);
@@ -529,7 +581,7 @@ export function buildReaderStyles() {
     }
     .lf-empty { margin: 2em 0; padding: 1.4em 1.25em; border: 1px dashed var(--rule); border-radius: 8px; font-size: 0.84em; color: var(--ink-soft); }
 
-    /* ---------- Módulo Hardware (Atril, Regla Fina, Carro Mecánico) ---------- */
+    /* ---------- Módulo Hardware Mejorado (Atril, Regleta Acrílica, Carro Cinético) ---------- */
 
     .lf-topbar-lamp {
       position: absolute; top: calc(var(--sheet-top) - 4px); left: 50%;
@@ -543,22 +595,47 @@ export function buildReaderStyles() {
     .lf-topbar-lamp::after {
       content: ""; position: absolute; top: 0; bottom: 0; width: 120px; left: 0;
       transform: translate3d(calc(var(--lamp-x) - var(--clip-left) - 46px), 0, 0);
-      background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.38), transparent);
+      background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.42), transparent);
       opacity: calc(0.25 + 0.75 * var(--lamp-power));
     }
     .lf-topbar-lamp-slit {
       position: absolute; left: 10%; right: 10%; bottom: 0; height: 2px; border-radius: 99px;
-      background: rgb(var(--light-rgb) / calc(0.85 * var(--lamp-power)));
-      box-shadow: 0 2px 10px 2px rgb(var(--glow-rgb) / calc(0.65 * var(--lamp-power)));
+      background: rgb(var(--light-rgb) / calc(0.88 * var(--lamp-power)));
+      box-shadow: 0 2px 12px 2px rgb(var(--glow-rgb) / calc(0.70 * var(--lamp-power)));
     }
     .lf-root[data-rail="top_bar"] .lf-topbar-lamp { display: block; }
 
+    /* Regleta óptica acrílica iluminada por el borde (visible y elegante en Día y OLED) */
     .lf-thin-ruler {
-      position: absolute; left: 50%; top: calc(var(--focus-y) + var(--line-h) * 0.54);
-      width: var(--rail-px); height: 2px; transform: translateX(-50%); z-index: 33; border-radius: 99px;
-      background: linear-gradient(90deg, transparent 0%, var(--ruler-color) 12%, var(--ruler-color) 88%, transparent 100%);
-      box-shadow: 0 1px 6px rgb(var(--glow-rgb) / calc(0.32 * var(--lamp-power)));
-      pointer-events: none; display: none; opacity: calc(0.35 + 0.65 * var(--lamp-power));
+      position: absolute; left: 50%; top: calc(var(--focus-y) + var(--line-h) * 0.52);
+      width: var(--rail-px); height: 3.5px; transform: translateX(-50%); z-index: 33; border-radius: 99px;
+      background: linear-gradient(90deg,
+        transparent 0%,
+        rgb(var(--light-rgb) / calc(0.18 + 0.34 * var(--lamp-power))) 14%,
+        rgb(var(--light-rgb) / calc(0.32 + 0.48 * var(--lamp-power))) 50%,
+        rgb(var(--light-rgb) / calc(0.18 + 0.34 * var(--lamp-power))) 86%,
+        transparent 100%
+      );
+      border-top: 1px solid rgb(var(--light-rgb) / calc(0.35 + 0.42 * var(--lamp-power)));
+      box-shadow:
+        0 1px 10px rgb(var(--glow-rgb) / calc(0.42 * var(--lamp-power))),
+        0 -1px 5px rgb(var(--light-rgb) / calc(0.18 * var(--lamp-power)));
+      pointer-events: none; display: none; opacity: calc(0.40 + 0.60 * var(--lamp-power));
+    }
+    .lf-thin-ruler::before {
+      content: ""; position: absolute; left: 50%; top: 0; width: 32px; height: 3.5px;
+      transform: translateX(-50%); border-radius: 99px;
+      background: linear-gradient(180deg, rgb(var(--light-rgb) / 0.92), rgb(var(--glow-rgb) / 0.36));
+      box-shadow: 0 0 8px rgb(var(--glow-rgb) / 0.55);
+    }
+    .lf-root[data-light-stage="true"] .lf-thin-ruler {
+      background: linear-gradient(90deg, transparent 0%, rgba(15, 23, 42, 0.14) 15%, rgba(15, 23, 42, 0.28) 50%, rgba(15, 23, 42, 0.14) 85%, transparent 100%);
+      border-top-color: rgba(15, 23, 42, 0.22);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.10);
+    }
+    .lf-root[data-light-stage="true"] .lf-thin-ruler::before {
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.45), rgba(15, 23, 42, 0.16));
+      box-shadow: none;
     }
     .lf-root[data-rail="thin_ruler"] .lf-thin-ruler { display: block; }
 
@@ -569,13 +646,23 @@ export function buildReaderStyles() {
     .lf-rail-bar {
       position: absolute; left: 0; right: 0; top: 0; height: 4px; transform: translateY(-50%);
       border-radius: 999px; background: var(--bar-grad); overflow: hidden;
-      box-shadow: 0 3px 6px -1px rgb(0 0 0 / 0.44), 0 1px 1px rgb(0 0 0 / 0.28), inset 0 1px 0 rgb(255 255 255 / 0.58), inset 0 -1px 0 rgb(0 0 0 / 0.42);
+      box-shadow: 0 4px 10px -1px rgb(0 0 0 / 0.48), 0 1px 1px rgb(0 0 0 / 0.28), inset 0 1px 0 rgb(255 255 255 / 0.58), inset 0 -1px 0 rgb(0 0 0 / 0.42);
     }
     .lf-rail-bar::before { content: ""; position: absolute; inset: 0; background-image: var(--metal-tex); background-size: 256px 48px; opacity: 0.72; }
     .lf-rail-bar::after {
       content: ""; position: absolute; left: 16px; right: 16px; top: 50%; height: 1px;
       background: repeating-linear-gradient(90deg, rgb(15 15 18 / 0.36) 0 1px, transparent 1px 12px);
       opacity: 0.55;
+    }
+    /* Filamento de progreso integrado en el eje metálico (visible aunque la barra superior se oculte) */
+    .lf-rail-progress {
+      position: absolute; left: 8px; right: 8px; top: 0; height: 1.5px; z-index: 2;
+      border-radius: 99px;
+      background: rgb(var(--light-rgb) / calc(0.45 + 0.45 * var(--lamp-power)));
+      box-shadow: 0 0 6px rgb(var(--glow-rgb) / 0.55);
+      transform-origin: 0 50%;
+      transform: scaleX(var(--read-progress));
+      transition: transform 0.2s linear;
     }
     .lf-stop {
       position: absolute; top: 0; width: 16px; height: 16px; transform: translateY(-50%); border-radius: 50%;
@@ -623,7 +710,7 @@ export function buildReaderStyles() {
       border-top: 1px solid rgba(255,255,255,0.48);
       border-left: 1px solid rgba(255,255,255,0.20);
       border-right: 1px solid rgba(255,255,255,0.20);
-      box-shadow: 0 -1px 2px rgb(var(--light-rgb) / calc(0.18 * var(--lamp-power)));
+      box-shadow: 0 -1px 3px rgb(var(--light-rgb) / calc(0.24 * var(--lamp-power)));
       pointer-events: none;
     }
     .lf-carriage-body {
@@ -631,7 +718,7 @@ export function buildReaderStyles() {
       border-radius: 6px 8px 8px 6px;
       background: var(--body-grad);
       border: 1px solid var(--ui-line);
-      box-shadow: 0 4px 9px rgb(0 0 0 / 0.44), inset 0 1px 0 rgb(255 255 255 / 0.34), inset 0 -1.5px 0 rgb(0 0 0 / 0.72);
+      box-shadow: 0 6px 14px rgb(0 0 0 / 0.52), 0 2px 4px rgb(0 0 0 / 0.38), inset 0 1px 0 rgb(255 255 255 / 0.34), inset 0 -1.5px 0 rgb(0 0 0 / 0.72);
       overflow: hidden;
     }
     .lf-carriage-body::before {
@@ -643,11 +730,14 @@ export function buildReaderStyles() {
       background: radial-gradient(circle at 35% 30%, #ffffff, var(--rivet-color) 55%, #181818);
       box-shadow: 30px 0 0 -0.1px var(--rivet-color); opacity: 0.85;
     }
+    /* Rueda dentada cinética: rota suavemente con el avance de lectura */
     .lf-wheel {
       position: absolute; left: 5px; top: 5px; width: 19px; height: 19px; border-radius: 50%;
       background: repeating-conic-gradient(from 0deg, var(--wheel-tooth-a) 0 10deg, var(--wheel-tooth-b) 10deg 20deg);
       border: 1.5px solid var(--wheel-rim);
       box-shadow: 0 2px 5px rgb(0 0 0 / 0.55), inset 0 0 0 1.5px #1a1c20, 0 0 0 1px rgb(0 0 0 / 0.45);
+      transform: rotate(var(--wheel-rot));
+      will-change: transform;
     }
     .lf-wheel::before {
       content: ""; position: absolute; inset: 5px; border-radius: 50%;
@@ -661,16 +751,16 @@ export function buildReaderStyles() {
       position: absolute; left: 50%; top: 5px; width: var(--slit-w); height: 3px; transform: translateX(-50%); border-radius: 99px;
       transition: width 0.12s ease-out;
       background:
-        radial-gradient(circle 2.4px at 20% 50%, #ffffff 0%, rgb(var(--light-rgb) / 0.85) 55%, transparent 100%),
-        radial-gradient(circle 2.6px at 50% 50%, #ffffff 0%, rgb(var(--light-rgb) / 0.90) 55%, transparent 100%),
-        radial-gradient(circle 2.4px at 80% 50%, #ffffff 0%, rgb(var(--light-rgb) / 0.85) 55%, transparent 100%),
-        linear-gradient(180deg, rgb(var(--light-rgb) / 0.42) 0%, rgb(var(--light-rgb) / 0.82) 55%, rgb(var(--light-rgb) / 0.35) 100%);
+        radial-gradient(circle 2.4px at 20% 50%, #ffffff 0%, rgb(var(--light-rgb) / 0.88) 55%, transparent 100%),
+        radial-gradient(circle 2.6px at 50% 50%, #ffffff 0%, rgb(var(--light-rgb) / 0.94) 55%, transparent 100%),
+        radial-gradient(circle 2.4px at 80% 50%, #ffffff 0%, rgb(var(--light-rgb) / 0.88) 55%, transparent 100%),
+        linear-gradient(180deg, rgb(var(--light-rgb) / 0.46) 0%, rgb(var(--light-rgb) / 0.86) 55%, rgb(var(--light-rgb) / 0.38) 100%);
       border: 0;
       box-shadow:
         inset 0 1px 1.2px rgba(0, 0, 0, 0.38),
         0 0.5px 0 rgba(255, 255, 255, 0.28),
-        0 -1px calc(5px * var(--slit-glow)) rgb(var(--light-rgb) / calc(0.58 * var(--slit-glow) * var(--lamp-power)));
-      opacity: calc(0.18 + 0.82 * var(--slit-glow) * var(--lamp-power));
+        0 -1px calc(7px * var(--slit-glow)) rgb(var(--light-rgb) / calc(0.72 * var(--slit-glow) * var(--lamp-power)));
+      opacity: calc(0.22 + 0.78 * var(--slit-glow) * var(--lamp-power));
     }
     .lf-lever {
       position: absolute; right: 6px; top: 11px; width: 8px; height: 3.5px; border-radius: 2px;
@@ -686,8 +776,7 @@ export function buildReaderStyles() {
     .lf-root[data-rail="classic_carriage"] .lf-rail,
     .lf-root[data-rail="classic_carriage"] .lf-carriage { display: block; }
     .lf-root[data-rail="classic_carriage"][data-mode="sweep"] .lf-needle,
-    .lf-root[data-rail="classic_carriage"][data-mode="pointer"] .lf-needle,
-    .lf-root[data-rail="classic_carriage"][data-mode="center"] .lf-needle { display: block; }
+    .lf-root[data-rail="classic_carriage"][data-mode="pointer"] .lf-needle { display: block; }
 
     /* ---------- Barra Superior ---------- */
 
@@ -1096,15 +1185,22 @@ export function buildReaderStyles() {
     .lf-reset-btn:hover { background: rgb(255 255 255 / 0.1); color: var(--accent-bright); }
 
     .lf-toast {
-      position: absolute; left: 50%; bottom: 22px; z-index: 80;
-      padding: 8px 16px; border-radius: 99px;
-      background: rgb(14 17 22 / 0.95); border: 1px solid var(--ui-line);
+      position: absolute; left: 50%; top: 60px; z-index: 80;
+      padding: 7px 15px; border-radius: 99px;
+      background: rgb(14 17 22 / 0.94); border: 1px solid var(--ui-line);
       color: var(--accent-bright); font-family: ${UI_SANS}; font-size: 12px; font-weight: 600; white-space: nowrap;
-      box-shadow: 0 10px 28px rgb(0 0 0 / 0.5);
-      transform: translate3d(-50%, 8px, 0); opacity: 0; pointer-events: none;
-      transition: opacity 0.2s ease, transform 0.22s ease;
+      box-shadow: 0 10px 28px rgb(0 0 0 / 0.45);
+      transform: translate3d(-50%, -8px, 0); opacity: 0; pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.2s ease;
     }
     .lf-toast.is-visible { opacity: 1; transform: translate3d(-50%, 0, 0); }
+
+    .lf-root[data-reduced-motion="true"] *,
+    .lf-root[data-reduced-motion="true"] *::before,
+    .lf-root[data-reduced-motion="true"] *::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+    }
 
     @media (max-width: 640px) {
       .lf-topbar { padding: 0 8px; gap: 4px; }

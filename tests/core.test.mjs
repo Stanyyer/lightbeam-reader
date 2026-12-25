@@ -96,3 +96,20 @@ test('formatHighlightsMarkdown outputs structured Markdown quotes', () => {
   assert.match(md, /> Primera cita destacada\./);
   assert.match(md, /> Segunda cita destacada\./);
 });
+
+test('v4.1 migrates legacy focus modes and keeps default intensity synced with LIGHT_PRESETS', async () => {
+  const { LIGHT_PRESETS } = await import('../src/core/config.js');
+  assert.equal(sanitizeSettings({ sweepMode: 'teleprompter' }).sweepMode, 'sweep');
+  assert.equal(sanitizeSettings({ sweepMode: 'lectern' }).sweepMode, 'band');
+  assert.equal(sanitizeSettings({ sweepMode: 'center' }).sweepMode, 'band');
+  assert.ok(LIGHT_PRESETS.some((p) => p.value === DEFAULTS.lampIntensity));
+});
+
+test('v4.1 dark/OLED optics generate visible dark-band glow and real text focus dimming', () => {
+  const settings = sanitizeSettings({ paperTone: 'oled_amber', lampIntensity: 65, surroundContrast: 60 });
+  const oled = computeOptics(settings, PAPER_MODULES.oled_amber, false);
+  assert.ok(oled.darkBandGlow >= 0.18, `Expected visible OLED glow >= 0.18, got ${oled.darkBandGlow}`);
+  assert.ok(oled.focusDim <= 0.45, `Expected surrounding text dimming <= 0.45, got ${oled.focusDim}`);
+  assert.ok(parseFloat(oled.vars['--light-boost']) >= 0.30);
+});
+

@@ -2,7 +2,7 @@
  *  MÓDULO 1: CONFIGURACIÓN, PRESETS, ÓPTICA DIRECCIONAL Y CIRCADIANA
  * ------------------------------------------------------------------ */
 
-export const VERSION = '4.0.0';
+export const VERSION = '4.1.0';
 export const STORAGE_KEY = 'lampara-lectora.settings.v4';
 export const LEGACY_STORAGE_KEY = 'lampara-lectora.settings.v3';
 export const PROGRESS_KEY = 'lampara-lectora.progress.v1';
@@ -152,15 +152,15 @@ export const PAPER_MODULES = Object.freeze({
     polarity: 'night',
     swatchBg: '#16181d',
     swatchInk: '#ebedf0',
-    stageBg: '#090a0d',
-    paper: '#16181d',
-    ink: '#ebedf0',
-    inkSoft: 'rgba(235, 237, 240, 0.64)',
-    rule: 'rgba(235, 237, 240, 0.16)',
+    stageBg: '#08090c',
+    paper: '#15181e',
+    ink: '#edf0f4',
+    inkSoft: 'rgba(237, 240, 244, 0.66)',
+    rule: 'rgba(237, 240, 244, 0.16)',
     link: '#8cb8ff',
-    codeBg: 'rgba(255, 255, 255, 0.07)',
-    hlBg: 'rgba(130, 182, 255, 0.26)',
-    paperEdge: 'rgba(255, 255, 255, 0.09)',
+    codeBg: 'rgba(255, 255, 255, 0.075)',
+    hlBg: 'rgba(130, 182, 255, 0.28)',
+    paperEdge: 'rgba(255, 255, 255, 0.10)',
     paperShade: 'rgba(0, 0, 0, 0.48)',
     imgFilter: 'brightness(0.88) contrast(1.03)',
     vigRgb: '5 6 8',
@@ -172,16 +172,16 @@ export const PAPER_MODULES = Object.freeze({
     shortLabel: 'Ámbar',
     polarity: 'night',
     swatchBg: '#060606',
-    swatchInk: '#e2be84',
+    swatchInk: '#ebd09b',
     stageBg: '#000000',
-    paper: '#060606',
-    ink: '#e2be84',
-    inkSoft: 'rgba(226, 190, 132, 0.62)',
-    rule: 'rgba(226, 190, 132, 0.17)',
-    link: '#ffd996',
-    codeBg: 'rgba(226, 190, 132, 0.08)',
-    hlBg: 'rgba(226, 168, 62, 0.28)',
-    paperEdge: 'rgba(226, 190, 132, 0.12)',
+    paper: '#060607',
+    ink: '#ebd09b',
+    inkSoft: 'rgba(235, 208, 155, 0.64)',
+    rule: 'rgba(235, 208, 155, 0.18)',
+    link: '#ffdf9e',
+    codeBg: 'rgba(235, 208, 155, 0.085)',
+    hlBg: 'rgba(232, 174, 62, 0.30)',
+    paperEdge: 'rgba(235, 208, 155, 0.14)',
     paperShade: 'rgba(0, 0, 0, 0.85)',
     imgFilter: 'sepia(0.28) saturate(0.75) brightness(0.74)',
     vigRgb: '0 0 0',
@@ -197,36 +197,36 @@ export const LIGHT_TEMP_MODULES = Object.freeze({
     kelvin: 6000,
     swatch: '#dceeff',
     rgbArr: [244, 250, 255],
-    glowArr: [210, 230, 255],
+    glowArr: [198, 224, 255],
     rgb: '244 250 255',
-    glowRgb: '210 230 255'
+    glowRgb: '198 224 255'
   },
   neutral_white: {
     label: 'Neutra',
     kelvin: 4500,
     swatch: '#fff8ec',
     rgbArr: [255, 251, 243],
-    glowArr: [236, 240, 248],
+    glowArr: [232, 238, 248],
     rgb: '255 251 243',
-    glowRgb: '236 240 248'
+    glowRgb: '232 238 248'
   },
   warm: {
     label: 'Cálida',
     kelvin: 2700,
     swatch: '#ffe2b0',
     rgbArr: [255, 236, 198],
-    glowArr: [240, 190, 112],
+    glowArr: [244, 192, 112],
     rgb: '255 236 198',
-    glowRgb: '240 190 112'
+    glowRgb: '244 192 112'
   },
   amber: {
     label: 'Ámbar noche',
     kelvin: 2000,
     swatch: '#ffc773',
-    rgbArr: [255, 212, 138],
-    glowArr: [228, 152, 64],
-    rgb: '255 212 138',
-    glowRgb: '228 152 64'
+    rgbArr: [255, 208, 128],
+    glowArr: [236, 158, 62],
+    rgb: '255 208 128',
+    glowRgb: '236 158 62'
   }
 });
 
@@ -247,7 +247,7 @@ export const HARDWARE_MODULES = Object.freeze({
     leverGrad: 'linear-gradient(180deg, #e2e8ef, #87929d 55%, #3d444b)',
     knobGrad: 'radial-gradient(circle at 35% 30%, #ffffff, #9da7b2 50%, #343a40)',
     rivetColor: '#8d97a2',
-    rulerColor: 'rgba(207, 216, 227, 0.45)',
+    rulerColor: 'rgba(207, 216, 227, 0.56)',
     texKind: 'brushed_steel'
   },
   graphite: {
@@ -266,7 +266,7 @@ export const HARDWARE_MODULES = Object.freeze({
     leverGrad: 'linear-gradient(180deg, #747c86, #43484f 55%, #1d2024)',
     knobGrad: 'radial-gradient(circle at 35% 30%, #9ca4ae, #4e545c 52%, #1d2024)',
     rivetColor: '#5c626a',
-    rulerColor: 'rgba(155, 164, 176, 0.36)',
+    rulerColor: 'rgba(176, 186, 198, 0.48)',
     texKind: 'sandblasted_graphite'
   },
   bronze: {
@@ -285,35 +285,35 @@ export const HARDWARE_MODULES = Object.freeze({
     leverGrad: 'linear-gradient(180deg, #e0ba7a, #8d6734 55%, #4a341a)',
     knobGrad: 'radial-gradient(circle at 35% 30%, #f8e7c2, #a9814a 50%, #3b2a17)',
     rivetColor: '#7b674a',
-    rulerColor: 'rgba(232, 194, 122, 0.42)',
+    rulerColor: 'rgba(232, 194, 122, 0.56)',
     texKind: 'brushed_bronze'
   }
 });
 
-// Presets visuales de 1 clic con descripción ergonómica
+// Presets visuales de 1 clic (ninguno oculta el marcador a la fuerza en noche)
 export const PRESETS = Object.freeze({
   daylight: {
     label: 'Estudio Diurno',
     sub: 'Polaridad positiva · máxima nitidez',
     previewBg: '#ffffff',
     previewInk: '#111317',
-    previewBeam: 'rgba(210, 230, 255, 0.45)',
+    previewBeam: 'rgba(198, 224, 255, 0.45)',
     patch: {
       paperTone: 'white_day', paperTexture: 'none', textureStrength: 0,
       lightTemp: 'cool_white', sweepMode: 'band', lampOn: true, lampIntensity: 90,
-      surroundContrast: 30, dimToWarm: false, hardwareMaterial: 'steel',
+      surroundContrast: 35, dimToWarm: false, hardwareMaterial: 'steel',
       railStyle: 'thin_ruler', fontFamily: 'sans'
     }
   },
   studio: {
     label: 'Estudio Clínico',
-    sub: 'Hoja clara sobre escritorio oscuro',
+    sub: 'Hoja clara · carro clásico',
     previewBg: '#f6f6f3',
     previewInk: '#121316',
     previewBeam: 'rgba(255, 251, 243, 0.55)',
     patch: {
       paperTone: 'white_dark', paperTexture: 'cotton', textureStrength: 35,
-      lightTemp: 'neutral_white', sweepMode: 'band', lampOn: true, lampIntensity: 95,
+      lightTemp: 'neutral_white', sweepMode: 'band', lampOn: true, lampIntensity: 90,
       surroundContrast: 45, dimToWarm: true, hardwareMaterial: 'steel',
       railStyle: 'classic_carriage', fontFamily: 'sans'
     }
@@ -325,7 +325,7 @@ export const PRESETS = Object.freeze({
     previewInk: '#191713',
     previewBeam: 'rgba(255, 232, 188, 0.6)',
     patch: {
-      paperTone: 'ivory', paperTexture: 'cotton', textureStrength: 50,
+      paperTone: 'ivory', paperTexture: 'cotton', textureStrength: 45,
       lightTemp: 'warm', sweepMode: 'band', lampOn: true, lampIntensity: 85,
       surroundContrast: 45, dimToWarm: true, hardwareMaterial: 'graphite',
       railStyle: 'top_bar', fontFamily: 'serif'
@@ -339,19 +339,19 @@ export const PRESETS = Object.freeze({
     previewBeam: 'rgba(255, 224, 166, 0.65)',
     patch: {
       paperTone: 'crema', paperTexture: 'laid', textureStrength: 55,
-      lightTemp: 'warm', sweepMode: 'sweep', lampOn: true, lampIntensity: 95,
+      lightTemp: 'warm', sweepMode: 'sweep', lampOn: true, lampIntensity: 90,
       surroundContrast: 55, dimToWarm: true, hardwareMaterial: 'bronze',
       railStyle: 'classic_carriage', fontFamily: 'mono'
     }
   },
   night_calm: {
     label: 'Noche Serenidad',
-    sub: 'Baja luminancia melanópica',
-    previewBg: '#16181d',
-    previewInk: '#ebedf0',
-    previewBeam: 'rgba(255, 224, 170, 0.35)',
+    sub: 'Nocturno · regleta óptica cálida',
+    previewBg: '#15181e',
+    previewInk: '#edf0f4',
+    previewBeam: 'rgba(255, 214, 148, 0.45)',
     patch: {
-      paperTone: 'dark_neutral', paperTexture: 'linen', textureStrength: 30,
+      paperTone: 'dark_neutral', paperTexture: 'linen', textureStrength: 28,
       lightTemp: 'warm', sweepMode: 'band', lampOn: true, lampIntensity: 65,
       surroundContrast: 55, dimToWarm: true, hardwareMaterial: 'graphite',
       railStyle: 'thin_ruler', fontFamily: 'sans'
@@ -359,15 +359,15 @@ export const PRESETS = Object.freeze({
   },
   oled_night: {
     label: 'Medianoche OLED',
-    sub: '2000K ámbar · mínimo brillo',
-    previewBg: '#060606',
-    previewInk: '#e2be84',
-    previewBeam: 'rgba(255, 198, 112, 0.35)',
+    sub: '2000K ámbar · enfoque visible',
+    previewBg: '#060607',
+    previewInk: '#ebd09b',
+    previewBeam: 'rgba(255, 198, 112, 0.48)',
     patch: {
       paperTone: 'oled_amber', paperTexture: 'none', textureStrength: 0,
-      lightTemp: 'amber', sweepMode: 'band', lampOn: true, lampIntensity: 55,
-      surroundContrast: 60, dimToWarm: true, hardwareMaterial: 'graphite',
-      railStyle: 'hidden', fontFamily: 'sans'
+      lightTemp: 'amber', sweepMode: 'band', lampOn: true, lampIntensity: 65,
+      surroundContrast: 60, dimToWarm: true, hardwareMaterial: 'bronze',
+      railStyle: 'thin_ruler', fontFamily: 'sans'
     }
   }
 });
@@ -394,26 +394,28 @@ export const PAPER_TEXTURES = ['none', 'cotton', 'laid', 'linen'];
 export const PAGE_LAYOUTS = ['sheet', 'infinite'];
 export const RAIL_STYLES = ['classic_carriage', 'top_bar', 'thin_ruler', 'hidden'];
 export const FONTS = ['sans', 'serif', 'mono'];
-export const SWEEP_MODES = ['band', 'lectern', 'paragraph', 'sweep', 'teleprompter', 'pointer', 'center'];
+
+// 4 modos claros y diferenciados (simplificados desde 7 para evitar solapamientos y bugs)
+export const SWEEP_MODES = ['band', 'paragraph', 'sweep', 'pointer'];
+
+const LEGACY_MODE_MAP = Object.freeze({
+  lectern: 'band',
+  center: 'band',
+  teleprompter: 'sweep'
+});
 
 export const MODE_LABELS = Object.freeze({
   band: 'Banda de enfoque',
-  lectern: 'Atril superior (luz fija)',
   paragraph: 'Párrafo activo',
-  sweep: 'Barrido por línea',
-  teleprompter: 'Teleprompter continuo',
-  pointer: 'Seguir puntero',
-  center: 'Foco suave centrado'
+  sweep: 'Barrido rítmico',
+  pointer: 'Seguir puntero'
 });
 
 export const MODE_DESCS = Object.freeze({
-  band: 'Ilumina 1–3 líneas horizontales para reducir el hacinamiento visual (recomendado).',
-  lectern: 'Haz suave desde arriba sin movimiento; ideal para lectura libre sin restricciones.',
-  paragraph: 'Resalta el párrafo activo completo y atenúa el resto del documento.',
-  sweep: 'El foco recorre automáticamente cada línea con pausas en signos de puntuación.',
-  teleprompter: 'Desplazamiento vertical continuo al ritmo de palabras por minuto.',
-  pointer: 'El foco sigue horizontalmente tu ratón a lo largo del renglón.',
-  center: 'Halo elíptico centrado sobre la línea activa.'
+  band: 'Enfoca 1–3 líneas con atenuación óptica suave arriba y abajo. Funciona en día y noche OLED.',
+  paragraph: 'Destaca completo el párrafo en lectura y atenúa el resto del documento.',
+  sweep: 'Guía automática por línea con pausas humanas en puntuación (Espacio para iniciar/pausar).',
+  pointer: 'El foco óptico sigue horizontalmente la posición de tu puntero.'
 });
 
 export const DEFAULTS = Object.freeze({
@@ -423,7 +425,7 @@ export const DEFAULTS = Object.freeze({
   wordSpacing: 0,
   paragraphSpacing: 1.25,
   sheetWidth: 66,
-  railY: 58,
+  railY: 56,
   bandLines: 2,
   lampRadius: 40,
   lampIntensity: 90,
@@ -436,15 +438,16 @@ export const DEFAULTS = Object.freeze({
   pageLayout: 'sheet',
   lightTemp: 'neutral_white',
   dimToWarm: true,
-  circadianAuto: false,
   hardwareMaterial: 'steel',
   railStyle: 'classic_carriage',
   fontFamily: 'sans',
   wpm: 230,
+  ttsRate: 1.0,
   sweepMode: 'band',
   lampOn: true,
   humanPauses: true,
   bionicMode: false,
+  reducedMotion: false,
   autoHideBar: true,
   showButton: true,
   clickSound: false,
@@ -458,7 +461,7 @@ export const LIMITS = Object.freeze({
   wordSpacing: [0, 0.30, 0.02],
   paragraphSpacing: [1.0, 2.5, 0.1],
   sheetWidth: [54, 82, 1],
-  railY: [48, 70, 0.5],
+  railY: [46, 68, 0.5],
   bandLines: [1, 3, 1],
   lampRadius: [22, 62, 2],
   lampIntensity: [15, 140, 5],
@@ -466,14 +469,16 @@ export const LIMITS = Object.freeze({
   surroundContrast: [20, 100, 5],
   beamSoftness: [0, 100, 5],
   textureStrength: [0, 100, 5],
-  wpm: [100, 500, 10]
+  wpm: [100, 500, 10],
+  ttsRate: [0.7, 1.8, 0.1]
 });
 
+// Sincronizado con DEFAULTS.lampIntensity (90%) y presets nocturnos (65%)
 export const LIGHT_PRESETS = [
   { value: 30, label: 'Luz íntima (30%)' },
   { value: 65, label: 'Luz serena (65%)' },
-  { value: 95, label: 'Luz plena (95%)' },
-  { value: 130, label: 'Luz alta (130%)' }
+  { value: 90, label: 'Luz plena (90%)' },
+  { value: 125, label: 'Luz alta (125%)' }
 ];
 
 export function clamp(value, min, max) {
@@ -484,6 +489,12 @@ export function normalizeHost(raw) {
   let h = String(raw || '').trim().toLowerCase();
   h = h.replace(/^https?:\/\//, '').replace(/\/.*$/, '').replace(/:\d+$/, '').replace(/^www\./, '');
   return h;
+}
+
+export function normalizeSweepMode(raw) {
+  if (SWEEP_MODES.indexOf(raw) !== -1) return raw;
+  if (raw && Object.prototype.hasOwnProperty.call(LEGACY_MODE_MAP, raw)) return LEGACY_MODE_MAP[raw];
+  return DEFAULTS.sweepMode;
 }
 
 export function sanitizeSettings(raw) {
@@ -504,12 +515,12 @@ export function sanitizeSettings(raw) {
   out.hardwareMaterial = (source.hardwareMaterial in HARDWARE_MODULES) ? source.hardwareMaterial : DEFAULTS.hardwareMaterial;
   out.railStyle = RAIL_STYLES.indexOf(source.railStyle) !== -1 ? source.railStyle : DEFAULTS.railStyle;
   out.fontFamily = FONTS.indexOf(source.fontFamily) !== -1 ? source.fontFamily : DEFAULTS.fontFamily;
-  out.sweepMode = SWEEP_MODES.indexOf(source.sweepMode) !== -1 ? source.sweepMode : DEFAULTS.sweepMode;
+  out.sweepMode = normalizeSweepMode(source.sweepMode);
   out.lampOn = typeof source.lampOn === 'boolean' ? source.lampOn : DEFAULTS.lampOn;
   out.dimToWarm = typeof source.dimToWarm === 'boolean' ? source.dimToWarm : DEFAULTS.dimToWarm;
-  out.circadianAuto = typeof source.circadianAuto === 'boolean' ? source.circadianAuto : DEFAULTS.circadianAuto;
   out.humanPauses = typeof source.humanPauses === 'boolean' ? source.humanPauses : DEFAULTS.humanPauses;
   out.bionicMode = typeof source.bionicMode === 'boolean' ? source.bionicMode : DEFAULTS.bionicMode;
+  out.reducedMotion = typeof source.reducedMotion === 'boolean' ? source.reducedMotion : DEFAULTS.reducedMotion;
   out.autoHideBar = typeof source.autoHideBar === 'boolean' ? source.autoHideBar : DEFAULTS.autoHideBar;
   out.showButton = typeof source.showButton === 'boolean' ? source.showButton : DEFAULTS.showButton;
   out.clickSound = typeof source.clickSound === 'boolean' ? source.clickSound : DEFAULTS.clickSound;
@@ -537,7 +548,6 @@ export function computeEffectiveLightColor(lightTempKey, intensityPct, dimToWarm
     };
   }
 
-  // Factor de calentamiento suave conforme baja el brillo de 90% -> 15%
   const t = clamp((90 - pct) / 75, 0, 1) * 0.78;
   const mix = (a, b) => Math.round(a + (b - a) * t);
   const r = mix(base.rgbArr[0], amber.rgbArr[0]);
@@ -556,10 +566,7 @@ export function computeEffectiveLightColor(lightTempKey, intensityPct, dimToWarm
 }
 
 /**
- * Clasificación ergonómica honesta de contraste de entorno (ANSI/IES RP-1-20 & DIN EN 12464-1):
- * - ≤3:1 óptimo para entorno inmediato junto a la línea activa
- * - 4:1–6:1 enfoque medio (recomendado en ambientes tenues)
- * - 7:1–10:1 efecto túnel (solo en habitaciones oscuras; alto contraste inmediato)
+ * Clasificación ergonómica honesta de contraste de entorno (ANSI/IES RP-1-20 & DIN EN 12464-1)
  */
 export function describeSurroundContrast(val) {
   const v = clamp(Number(val) || 45, 20, 100);
@@ -570,31 +577,44 @@ export function describeSurroundContrast(val) {
 }
 
 /**
- * Calcula todos los parámetros ópticos del haz y de la matriz asimétrica de 3 micro-LEDs.
- * Soporta inversión automática para textos RTL (hebreo, árabe, persa).
+ * Calcula todos los parámetros ópticos del haz, la máscara de enfoque universal
+ * (visible tanto en Día como en Nocturno y OLED Ámbar) y el sesgo parafoveal LTR/RTL.
  */
 export function computeOptics(settings, paper, isRtl) {
   const dirSign = isRtl ? -1 : 1;
   const gain = clamp((Number(settings.lampIntensity) || 90) / 100, 0.15, 1.40);
-  const baseBoost = paper.isDarkPaper ? 0.22 : (paper.isLightStage ? 0.36 : 0.56);
-  const realBoost = baseBoost * Math.pow(gain, 1.32);
 
-  // Atenuación física del papel al bajar la intensidad bajo 100%
+  // En papel oscuro/OLED usamos curva de raíz suave para que el haz cálido sea claramente visible
+  // incluso al 45-65% de intensidad sin deslumbrar la retina.
+  const realBoost = paper.isDarkPaper
+    ? clamp(0.16 + Math.pow(gain, 0.78) * 0.24, 0.14, 0.46)
+    : (paper.isLightStage ? 0.36 : 0.56) * Math.pow(gain, 1.28);
+
+  // Atenuación física del papel claro al bajar el brillo; en papel oscuro atenuamos el texto si es muy bajo
   const paperDim = gain < 1.0
-    ? (paper.isDarkPaper ? (1.0 - gain) * 0.26 : (1.0 - gain) * 0.48)
+    ? (paper.isDarkPaper ? 0 : (1.0 - gain) * 0.44)
     : 0;
 
-  // Escala de contraste de entorno calibrada (evita bordes bruscos en 20..50%)
   const surround = clamp((Number(settings.surroundContrast) || 45) / 100, 0.20, 1.0);
-  const surroundScale = 0.24 + surround * 1.06;
-  const vigAlpha = clamp((1.12 - gain * 0.16) * surroundScale, 0.22, 1.35);
-  const slitGlow = clamp(gain, 0.22, 1.35);
+  const surroundScale = 0.26 + surround * 1.04;
+  const vigAlpha = clamp((1.05 - gain * 0.14) * surroundScale, 0.22, 1.25);
+
+  // Opacidad del texto FUERA de la banda activa (funciona idéntico en OLED negro, nocturno y día)
+  // surround=20% -> 0.60 (muy suave), surround=45% -> 0.44, surround=60% -> 0.34, surround=100% -> 0.14
+  const focusDim = clamp(0.72 - surround * 0.58, 0.14, 0.62);
+  const focusMid = clamp(focusDim + (1 - focusDim) * 0.48, 0.45, 0.84);
+
+  // Halo dedicado de banda en papel oscuro/OLED para iluminar suavemente el fondo tras la línea activa
+  const darkBandGlow = paper.isDarkPaper
+    ? clamp(0.11 + gain * 0.16, 0.10, 0.32)
+    : 0;
+
+  const slitGlow = clamp(paper.isDarkPaper ? Math.max(0.55, gain) : gain, 0.25, 1.35);
 
   const bias = clamp((Number(settings.parafovealBias) || 0) / 100, 0, 1);
   const soft = clamp((Number(settings.beamSoftness) || 0) / 100, 0, 1);
   const softDeg = Math.round(8 + soft * 22);
 
-  // En LTR inclina a la derecha (+); en RTL invierte hacia la izquierda (-)
   const tiltDeg = Math.round(bias * 22) * dirSign;
   const leadPx = Math.round(bias * 58) * dirSign;
 
@@ -603,15 +623,14 @@ export function computeOptics(settings, paper, isRtl) {
   const angRight = isRtl ? angBack : angForward;
   const angLeft = isRtl ? angForward : angBack;
 
-  const ledLGain = isRtl ? (0.42 + bias * 0.18) : (0.42 - bias * 0.16);
-  const ledRGain = isRtl ? (0.42 - bias * 0.16) : (0.42 + bias * 0.18);
+  const ledLGain = isRtl ? (0.44 + bias * 0.18) : (0.44 - bias * 0.16);
+  const ledRGain = isRtl ? (0.44 - bias * 0.16) : (0.44 + bias * 0.18);
 
   const bAng = 76;
   const lightColor = computeEffectiveLightColor(settings.lightTemp, settings.lampIntensity, settings.dimToWarm);
 
-  // Intensidad de interacción luz × grano de papel
   const grainBoost = paper.isDarkPaper
-    ? clamp((settings.textureStrength / 100) * 0.34 * gain, 0, 0.45)
+    ? clamp((settings.textureStrength / 100) * 0.38 * gain, 0, 0.48)
     : clamp((settings.textureStrength / 100) * 0.48 * gain, 0, 0.55);
 
   return {
@@ -619,11 +638,16 @@ export function computeOptics(settings, paper, isRtl) {
     dirSign,
     gain,
     lightColor,
+    focusDim,
+    darkBandGlow,
     vars: {
       '--light-boost': realBoost.toFixed(3),
+      '--dark-band-glow': darkBandGlow.toFixed(3),
       '--paper-dim': paperDim.toFixed(3),
       '--surround-scale': surroundScale.toFixed(2),
       '--vig-alpha': vigAlpha.toFixed(2),
+      '--focus-dim': focusDim.toFixed(3),
+      '--focus-mid': focusMid.toFixed(3),
       '--slit-glow': slitGlow.toFixed(2),
       '--grain-boost': grainBoost.toFixed(3),
       '--light-rgb': lightColor.rgb,
@@ -632,7 +656,7 @@ export function computeOptics(settings, paper, isRtl) {
       '--lead-x': leadPx + 'px',
       '--led-l-gain': ledLGain.toFixed(2),
       '--led-r-gain': ledRGain.toFixed(2),
-      '--slit-w': '30px',
+      '--slit-w': '32px',
       '--apex-drop': '22px',
       '--led-sep': '9px',
       '--ang-core': Math.round(angRight * 0.38) + 'deg',
@@ -651,13 +675,13 @@ export function computeOptics(settings, paper, isRtl) {
       '--band-edge-l': (360 - bAng) + 'deg',
       '--band-mid-l': '302deg',
       '--band-core-l': '326deg',
-      '--throat-alpha': (0.92 - soft * 0.52).toFixed(2),
-      '--throat-w': Math.round(64 + soft * 98) + 'px',
-      '--throat-h': Math.round(32 + soft * 46) + 'px',
-      '--cone-alpha': (0.86 - soft * 0.32).toFixed(2),
-      '--beam-spread': (1.30 + soft * 0.85).toFixed(2),
+      '--throat-alpha': (0.94 - soft * 0.50).toFixed(2),
+      '--throat-w': Math.round(66 + soft * 98) + 'px',
+      '--throat-h': Math.round(34 + soft * 46) + 'px',
+      '--cone-alpha': (0.88 - soft * 0.30).toFixed(2),
+      '--beam-spread': (1.32 + soft * 0.85).toFixed(2),
       '--baffle-soft': Math.round(5 + soft * 16) + 'px',
-      '--vig-spread': (1.08 + soft * 0.74).toFixed(2)
+      '--vig-spread': (1.10 + soft * 0.74).toFixed(2)
     }
   };
 }

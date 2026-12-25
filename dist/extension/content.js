@@ -1,4 +1,4 @@
-/* Lámpara de Lectura Nocturna v4.0.0 · Content Script (Manifest V3) */
+/* Lámpara de Lectura Nocturna v4.1.0 · Content Script (Manifest V3) */
 
 (function () {
   'use strict';
@@ -8,7 +8,7 @@
  *  MÓDULO 1: CONFIGURACIÓN, PRESETS, ÓPTICA DIRECCIONAL Y CIRCADIANA
  * ------------------------------------------------------------------ */
 
-const VERSION = '4.0.0';
+const VERSION = '4.1.0';
 const STORAGE_KEY = 'lampara-lectora.settings.v4';
 const LEGACY_STORAGE_KEY = 'lampara-lectora.settings.v3';
 const PROGRESS_KEY = 'lampara-lectora.progress.v1';
@@ -158,15 +158,15 @@ const PAPER_MODULES = Object.freeze({
     polarity: 'night',
     swatchBg: '#16181d',
     swatchInk: '#ebedf0',
-    stageBg: '#090a0d',
-    paper: '#16181d',
-    ink: '#ebedf0',
-    inkSoft: 'rgba(235, 237, 240, 0.64)',
-    rule: 'rgba(235, 237, 240, 0.16)',
+    stageBg: '#08090c',
+    paper: '#15181e',
+    ink: '#edf0f4',
+    inkSoft: 'rgba(237, 240, 244, 0.66)',
+    rule: 'rgba(237, 240, 244, 0.16)',
     link: '#8cb8ff',
-    codeBg: 'rgba(255, 255, 255, 0.07)',
-    hlBg: 'rgba(130, 182, 255, 0.26)',
-    paperEdge: 'rgba(255, 255, 255, 0.09)',
+    codeBg: 'rgba(255, 255, 255, 0.075)',
+    hlBg: 'rgba(130, 182, 255, 0.28)',
+    paperEdge: 'rgba(255, 255, 255, 0.10)',
     paperShade: 'rgba(0, 0, 0, 0.48)',
     imgFilter: 'brightness(0.88) contrast(1.03)',
     vigRgb: '5 6 8',
@@ -178,16 +178,16 @@ const PAPER_MODULES = Object.freeze({
     shortLabel: 'Ámbar',
     polarity: 'night',
     swatchBg: '#060606',
-    swatchInk: '#e2be84',
+    swatchInk: '#ebd09b',
     stageBg: '#000000',
-    paper: '#060606',
-    ink: '#e2be84',
-    inkSoft: 'rgba(226, 190, 132, 0.62)',
-    rule: 'rgba(226, 190, 132, 0.17)',
-    link: '#ffd996',
-    codeBg: 'rgba(226, 190, 132, 0.08)',
-    hlBg: 'rgba(226, 168, 62, 0.28)',
-    paperEdge: 'rgba(226, 190, 132, 0.12)',
+    paper: '#060607',
+    ink: '#ebd09b',
+    inkSoft: 'rgba(235, 208, 155, 0.64)',
+    rule: 'rgba(235, 208, 155, 0.18)',
+    link: '#ffdf9e',
+    codeBg: 'rgba(235, 208, 155, 0.085)',
+    hlBg: 'rgba(232, 174, 62, 0.30)',
+    paperEdge: 'rgba(235, 208, 155, 0.14)',
     paperShade: 'rgba(0, 0, 0, 0.85)',
     imgFilter: 'sepia(0.28) saturate(0.75) brightness(0.74)',
     vigRgb: '0 0 0',
@@ -203,36 +203,36 @@ const LIGHT_TEMP_MODULES = Object.freeze({
     kelvin: 6000,
     swatch: '#dceeff',
     rgbArr: [244, 250, 255],
-    glowArr: [210, 230, 255],
+    glowArr: [198, 224, 255],
     rgb: '244 250 255',
-    glowRgb: '210 230 255'
+    glowRgb: '198 224 255'
   },
   neutral_white: {
     label: 'Neutra',
     kelvin: 4500,
     swatch: '#fff8ec',
     rgbArr: [255, 251, 243],
-    glowArr: [236, 240, 248],
+    glowArr: [232, 238, 248],
     rgb: '255 251 243',
-    glowRgb: '236 240 248'
+    glowRgb: '232 238 248'
   },
   warm: {
     label: 'Cálida',
     kelvin: 2700,
     swatch: '#ffe2b0',
     rgbArr: [255, 236, 198],
-    glowArr: [240, 190, 112],
+    glowArr: [244, 192, 112],
     rgb: '255 236 198',
-    glowRgb: '240 190 112'
+    glowRgb: '244 192 112'
   },
   amber: {
     label: 'Ámbar noche',
     kelvin: 2000,
     swatch: '#ffc773',
-    rgbArr: [255, 212, 138],
-    glowArr: [228, 152, 64],
-    rgb: '255 212 138',
-    glowRgb: '228 152 64'
+    rgbArr: [255, 208, 128],
+    glowArr: [236, 158, 62],
+    rgb: '255 208 128',
+    glowRgb: '236 158 62'
   }
 });
 
@@ -253,7 +253,7 @@ const HARDWARE_MODULES = Object.freeze({
     leverGrad: 'linear-gradient(180deg, #e2e8ef, #87929d 55%, #3d444b)',
     knobGrad: 'radial-gradient(circle at 35% 30%, #ffffff, #9da7b2 50%, #343a40)',
     rivetColor: '#8d97a2',
-    rulerColor: 'rgba(207, 216, 227, 0.45)',
+    rulerColor: 'rgba(207, 216, 227, 0.56)',
     texKind: 'brushed_steel'
   },
   graphite: {
@@ -272,7 +272,7 @@ const HARDWARE_MODULES = Object.freeze({
     leverGrad: 'linear-gradient(180deg, #747c86, #43484f 55%, #1d2024)',
     knobGrad: 'radial-gradient(circle at 35% 30%, #9ca4ae, #4e545c 52%, #1d2024)',
     rivetColor: '#5c626a',
-    rulerColor: 'rgba(155, 164, 176, 0.36)',
+    rulerColor: 'rgba(176, 186, 198, 0.48)',
     texKind: 'sandblasted_graphite'
   },
   bronze: {
@@ -291,35 +291,35 @@ const HARDWARE_MODULES = Object.freeze({
     leverGrad: 'linear-gradient(180deg, #e0ba7a, #8d6734 55%, #4a341a)',
     knobGrad: 'radial-gradient(circle at 35% 30%, #f8e7c2, #a9814a 50%, #3b2a17)',
     rivetColor: '#7b674a',
-    rulerColor: 'rgba(232, 194, 122, 0.42)',
+    rulerColor: 'rgba(232, 194, 122, 0.56)',
     texKind: 'brushed_bronze'
   }
 });
 
-// Presets visuales de 1 clic con descripción ergonómica
+// Presets visuales de 1 clic (ninguno oculta el marcador a la fuerza en noche)
 const PRESETS = Object.freeze({
   daylight: {
     label: 'Estudio Diurno',
     sub: 'Polaridad positiva · máxima nitidez',
     previewBg: '#ffffff',
     previewInk: '#111317',
-    previewBeam: 'rgba(210, 230, 255, 0.45)',
+    previewBeam: 'rgba(198, 224, 255, 0.45)',
     patch: {
       paperTone: 'white_day', paperTexture: 'none', textureStrength: 0,
       lightTemp: 'cool_white', sweepMode: 'band', lampOn: true, lampIntensity: 90,
-      surroundContrast: 30, dimToWarm: false, hardwareMaterial: 'steel',
+      surroundContrast: 35, dimToWarm: false, hardwareMaterial: 'steel',
       railStyle: 'thin_ruler', fontFamily: 'sans'
     }
   },
   studio: {
     label: 'Estudio Clínico',
-    sub: 'Hoja clara sobre escritorio oscuro',
+    sub: 'Hoja clara · carro clásico',
     previewBg: '#f6f6f3',
     previewInk: '#121316',
     previewBeam: 'rgba(255, 251, 243, 0.55)',
     patch: {
       paperTone: 'white_dark', paperTexture: 'cotton', textureStrength: 35,
-      lightTemp: 'neutral_white', sweepMode: 'band', lampOn: true, lampIntensity: 95,
+      lightTemp: 'neutral_white', sweepMode: 'band', lampOn: true, lampIntensity: 90,
       surroundContrast: 45, dimToWarm: true, hardwareMaterial: 'steel',
       railStyle: 'classic_carriage', fontFamily: 'sans'
     }
@@ -331,7 +331,7 @@ const PRESETS = Object.freeze({
     previewInk: '#191713',
     previewBeam: 'rgba(255, 232, 188, 0.6)',
     patch: {
-      paperTone: 'ivory', paperTexture: 'cotton', textureStrength: 50,
+      paperTone: 'ivory', paperTexture: 'cotton', textureStrength: 45,
       lightTemp: 'warm', sweepMode: 'band', lampOn: true, lampIntensity: 85,
       surroundContrast: 45, dimToWarm: true, hardwareMaterial: 'graphite',
       railStyle: 'top_bar', fontFamily: 'serif'
@@ -345,19 +345,19 @@ const PRESETS = Object.freeze({
     previewBeam: 'rgba(255, 224, 166, 0.65)',
     patch: {
       paperTone: 'crema', paperTexture: 'laid', textureStrength: 55,
-      lightTemp: 'warm', sweepMode: 'sweep', lampOn: true, lampIntensity: 95,
+      lightTemp: 'warm', sweepMode: 'sweep', lampOn: true, lampIntensity: 90,
       surroundContrast: 55, dimToWarm: true, hardwareMaterial: 'bronze',
       railStyle: 'classic_carriage', fontFamily: 'mono'
     }
   },
   night_calm: {
     label: 'Noche Serenidad',
-    sub: 'Baja luminancia melanópica',
-    previewBg: '#16181d',
-    previewInk: '#ebedf0',
-    previewBeam: 'rgba(255, 224, 170, 0.35)',
+    sub: 'Nocturno · regleta óptica cálida',
+    previewBg: '#15181e',
+    previewInk: '#edf0f4',
+    previewBeam: 'rgba(255, 214, 148, 0.45)',
     patch: {
-      paperTone: 'dark_neutral', paperTexture: 'linen', textureStrength: 30,
+      paperTone: 'dark_neutral', paperTexture: 'linen', textureStrength: 28,
       lightTemp: 'warm', sweepMode: 'band', lampOn: true, lampIntensity: 65,
       surroundContrast: 55, dimToWarm: true, hardwareMaterial: 'graphite',
       railStyle: 'thin_ruler', fontFamily: 'sans'
@@ -365,15 +365,15 @@ const PRESETS = Object.freeze({
   },
   oled_night: {
     label: 'Medianoche OLED',
-    sub: '2000K ámbar · mínimo brillo',
-    previewBg: '#060606',
-    previewInk: '#e2be84',
-    previewBeam: 'rgba(255, 198, 112, 0.35)',
+    sub: '2000K ámbar · enfoque visible',
+    previewBg: '#060607',
+    previewInk: '#ebd09b',
+    previewBeam: 'rgba(255, 198, 112, 0.48)',
     patch: {
       paperTone: 'oled_amber', paperTexture: 'none', textureStrength: 0,
-      lightTemp: 'amber', sweepMode: 'band', lampOn: true, lampIntensity: 55,
-      surroundContrast: 60, dimToWarm: true, hardwareMaterial: 'graphite',
-      railStyle: 'hidden', fontFamily: 'sans'
+      lightTemp: 'amber', sweepMode: 'band', lampOn: true, lampIntensity: 65,
+      surroundContrast: 60, dimToWarm: true, hardwareMaterial: 'bronze',
+      railStyle: 'thin_ruler', fontFamily: 'sans'
     }
   }
 });
@@ -400,26 +400,28 @@ const PAPER_TEXTURES = ['none', 'cotton', 'laid', 'linen'];
 const PAGE_LAYOUTS = ['sheet', 'infinite'];
 const RAIL_STYLES = ['classic_carriage', 'top_bar', 'thin_ruler', 'hidden'];
 const FONTS = ['sans', 'serif', 'mono'];
-const SWEEP_MODES = ['band', 'lectern', 'paragraph', 'sweep', 'teleprompter', 'pointer', 'center'];
+
+// 4 modos claros y diferenciados (simplificados desde 7 para evitar solapamientos y bugs)
+const SWEEP_MODES = ['band', 'paragraph', 'sweep', 'pointer'];
+
+const LEGACY_MODE_MAP = Object.freeze({
+  lectern: 'band',
+  center: 'band',
+  teleprompter: 'sweep'
+});
 
 const MODE_LABELS = Object.freeze({
   band: 'Banda de enfoque',
-  lectern: 'Atril superior (luz fija)',
   paragraph: 'Párrafo activo',
-  sweep: 'Barrido por línea',
-  teleprompter: 'Teleprompter continuo',
-  pointer: 'Seguir puntero',
-  center: 'Foco suave centrado'
+  sweep: 'Barrido rítmico',
+  pointer: 'Seguir puntero'
 });
 
 const MODE_DESCS = Object.freeze({
-  band: 'Ilumina 1–3 líneas horizontales para reducir el hacinamiento visual (recomendado).',
-  lectern: 'Haz suave desde arriba sin movimiento; ideal para lectura libre sin restricciones.',
-  paragraph: 'Resalta el párrafo activo completo y atenúa el resto del documento.',
-  sweep: 'El foco recorre automáticamente cada línea con pausas en signos de puntuación.',
-  teleprompter: 'Desplazamiento vertical continuo al ritmo de palabras por minuto.',
-  pointer: 'El foco sigue horizontalmente tu ratón a lo largo del renglón.',
-  center: 'Halo elíptico centrado sobre la línea activa.'
+  band: 'Enfoca 1–3 líneas con atenuación óptica suave arriba y abajo. Funciona en día y noche OLED.',
+  paragraph: 'Destaca completo el párrafo en lectura y atenúa el resto del documento.',
+  sweep: 'Guía automática por línea con pausas humanas en puntuación (Espacio para iniciar/pausar).',
+  pointer: 'El foco óptico sigue horizontalmente la posición de tu puntero.'
 });
 
 const DEFAULTS = Object.freeze({
@@ -429,7 +431,7 @@ const DEFAULTS = Object.freeze({
   wordSpacing: 0,
   paragraphSpacing: 1.25,
   sheetWidth: 66,
-  railY: 58,
+  railY: 56,
   bandLines: 2,
   lampRadius: 40,
   lampIntensity: 90,
@@ -442,15 +444,16 @@ const DEFAULTS = Object.freeze({
   pageLayout: 'sheet',
   lightTemp: 'neutral_white',
   dimToWarm: true,
-  circadianAuto: false,
   hardwareMaterial: 'steel',
   railStyle: 'classic_carriage',
   fontFamily: 'sans',
   wpm: 230,
+  ttsRate: 1.0,
   sweepMode: 'band',
   lampOn: true,
   humanPauses: true,
   bionicMode: false,
+  reducedMotion: false,
   autoHideBar: true,
   showButton: true,
   clickSound: false,
@@ -464,7 +467,7 @@ const LIMITS = Object.freeze({
   wordSpacing: [0, 0.30, 0.02],
   paragraphSpacing: [1.0, 2.5, 0.1],
   sheetWidth: [54, 82, 1],
-  railY: [48, 70, 0.5],
+  railY: [46, 68, 0.5],
   bandLines: [1, 3, 1],
   lampRadius: [22, 62, 2],
   lampIntensity: [15, 140, 5],
@@ -472,14 +475,16 @@ const LIMITS = Object.freeze({
   surroundContrast: [20, 100, 5],
   beamSoftness: [0, 100, 5],
   textureStrength: [0, 100, 5],
-  wpm: [100, 500, 10]
+  wpm: [100, 500, 10],
+  ttsRate: [0.7, 1.8, 0.1]
 });
 
+// Sincronizado con DEFAULTS.lampIntensity (90%) y presets nocturnos (65%)
 const LIGHT_PRESETS = [
   { value: 30, label: 'Luz íntima (30%)' },
   { value: 65, label: 'Luz serena (65%)' },
-  { value: 95, label: 'Luz plena (95%)' },
-  { value: 130, label: 'Luz alta (130%)' }
+  { value: 90, label: 'Luz plena (90%)' },
+  { value: 125, label: 'Luz alta (125%)' }
 ];
 
 function clamp(value, min, max) {
@@ -490,6 +495,12 @@ function normalizeHost(raw) {
   let h = String(raw || '').trim().toLowerCase();
   h = h.replace(/^https?:\/\//, '').replace(/\/.*$/, '').replace(/:\d+$/, '').replace(/^www\./, '');
   return h;
+}
+
+function normalizeSweepMode(raw) {
+  if (SWEEP_MODES.indexOf(raw) !== -1) return raw;
+  if (raw && Object.prototype.hasOwnProperty.call(LEGACY_MODE_MAP, raw)) return LEGACY_MODE_MAP[raw];
+  return DEFAULTS.sweepMode;
 }
 
 function sanitizeSettings(raw) {
@@ -510,12 +521,12 @@ function sanitizeSettings(raw) {
   out.hardwareMaterial = (source.hardwareMaterial in HARDWARE_MODULES) ? source.hardwareMaterial : DEFAULTS.hardwareMaterial;
   out.railStyle = RAIL_STYLES.indexOf(source.railStyle) !== -1 ? source.railStyle : DEFAULTS.railStyle;
   out.fontFamily = FONTS.indexOf(source.fontFamily) !== -1 ? source.fontFamily : DEFAULTS.fontFamily;
-  out.sweepMode = SWEEP_MODES.indexOf(source.sweepMode) !== -1 ? source.sweepMode : DEFAULTS.sweepMode;
+  out.sweepMode = normalizeSweepMode(source.sweepMode);
   out.lampOn = typeof source.lampOn === 'boolean' ? source.lampOn : DEFAULTS.lampOn;
   out.dimToWarm = typeof source.dimToWarm === 'boolean' ? source.dimToWarm : DEFAULTS.dimToWarm;
-  out.circadianAuto = typeof source.circadianAuto === 'boolean' ? source.circadianAuto : DEFAULTS.circadianAuto;
   out.humanPauses = typeof source.humanPauses === 'boolean' ? source.humanPauses : DEFAULTS.humanPauses;
   out.bionicMode = typeof source.bionicMode === 'boolean' ? source.bionicMode : DEFAULTS.bionicMode;
+  out.reducedMotion = typeof source.reducedMotion === 'boolean' ? source.reducedMotion : DEFAULTS.reducedMotion;
   out.autoHideBar = typeof source.autoHideBar === 'boolean' ? source.autoHideBar : DEFAULTS.autoHideBar;
   out.showButton = typeof source.showButton === 'boolean' ? source.showButton : DEFAULTS.showButton;
   out.clickSound = typeof source.clickSound === 'boolean' ? source.clickSound : DEFAULTS.clickSound;
@@ -543,7 +554,6 @@ function computeEffectiveLightColor(lightTempKey, intensityPct, dimToWarm) {
     };
   }
 
-  // Factor de calentamiento suave conforme baja el brillo de 90% -> 15%
   const t = clamp((90 - pct) / 75, 0, 1) * 0.78;
   const mix = (a, b) => Math.round(a + (b - a) * t);
   const r = mix(base.rgbArr[0], amber.rgbArr[0]);
@@ -562,10 +572,7 @@ function computeEffectiveLightColor(lightTempKey, intensityPct, dimToWarm) {
 }
 
 /**
- * Clasificación ergonómica honesta de contraste de entorno (ANSI/IES RP-1-20 & DIN EN 12464-1):
- * - ≤3:1 óptimo para entorno inmediato junto a la línea activa
- * - 4:1–6:1 enfoque medio (recomendado en ambientes tenues)
- * - 7:1–10:1 efecto túnel (solo en habitaciones oscuras; alto contraste inmediato)
+ * Clasificación ergonómica honesta de contraste de entorno (ANSI/IES RP-1-20 & DIN EN 12464-1)
  */
 function describeSurroundContrast(val) {
   const v = clamp(Number(val) || 45, 20, 100);
@@ -576,31 +583,44 @@ function describeSurroundContrast(val) {
 }
 
 /**
- * Calcula todos los parámetros ópticos del haz y de la matriz asimétrica de 3 micro-LEDs.
- * Soporta inversión automática para textos RTL (hebreo, árabe, persa).
+ * Calcula todos los parámetros ópticos del haz, la máscara de enfoque universal
+ * (visible tanto en Día como en Nocturno y OLED Ámbar) y el sesgo parafoveal LTR/RTL.
  */
 function computeOptics(settings, paper, isRtl) {
   const dirSign = isRtl ? -1 : 1;
   const gain = clamp((Number(settings.lampIntensity) || 90) / 100, 0.15, 1.40);
-  const baseBoost = paper.isDarkPaper ? 0.22 : (paper.isLightStage ? 0.36 : 0.56);
-  const realBoost = baseBoost * Math.pow(gain, 1.32);
 
-  // Atenuación física del papel al bajar la intensidad bajo 100%
+  // En papel oscuro/OLED usamos curva de raíz suave para que el haz cálido sea claramente visible
+  // incluso al 45-65% de intensidad sin deslumbrar la retina.
+  const realBoost = paper.isDarkPaper
+    ? clamp(0.16 + Math.pow(gain, 0.78) * 0.24, 0.14, 0.46)
+    : (paper.isLightStage ? 0.36 : 0.56) * Math.pow(gain, 1.28);
+
+  // Atenuación física del papel claro al bajar el brillo; en papel oscuro atenuamos el texto si es muy bajo
   const paperDim = gain < 1.0
-    ? (paper.isDarkPaper ? (1.0 - gain) * 0.26 : (1.0 - gain) * 0.48)
+    ? (paper.isDarkPaper ? 0 : (1.0 - gain) * 0.44)
     : 0;
 
-  // Escala de contraste de entorno calibrada (evita bordes bruscos en 20..50%)
   const surround = clamp((Number(settings.surroundContrast) || 45) / 100, 0.20, 1.0);
-  const surroundScale = 0.24 + surround * 1.06;
-  const vigAlpha = clamp((1.12 - gain * 0.16) * surroundScale, 0.22, 1.35);
-  const slitGlow = clamp(gain, 0.22, 1.35);
+  const surroundScale = 0.26 + surround * 1.04;
+  const vigAlpha = clamp((1.05 - gain * 0.14) * surroundScale, 0.22, 1.25);
+
+  // Opacidad del texto FUERA de la banda activa (funciona idéntico en OLED negro, nocturno y día)
+  // surround=20% -> 0.60 (muy suave), surround=45% -> 0.44, surround=60% -> 0.34, surround=100% -> 0.14
+  const focusDim = clamp(0.72 - surround * 0.58, 0.14, 0.62);
+  const focusMid = clamp(focusDim + (1 - focusDim) * 0.48, 0.45, 0.84);
+
+  // Halo dedicado de banda en papel oscuro/OLED para iluminar suavemente el fondo tras la línea activa
+  const darkBandGlow = paper.isDarkPaper
+    ? clamp(0.11 + gain * 0.16, 0.10, 0.32)
+    : 0;
+
+  const slitGlow = clamp(paper.isDarkPaper ? Math.max(0.55, gain) : gain, 0.25, 1.35);
 
   const bias = clamp((Number(settings.parafovealBias) || 0) / 100, 0, 1);
   const soft = clamp((Number(settings.beamSoftness) || 0) / 100, 0, 1);
   const softDeg = Math.round(8 + soft * 22);
 
-  // En LTR inclina a la derecha (+); en RTL invierte hacia la izquierda (-)
   const tiltDeg = Math.round(bias * 22) * dirSign;
   const leadPx = Math.round(bias * 58) * dirSign;
 
@@ -609,15 +629,14 @@ function computeOptics(settings, paper, isRtl) {
   const angRight = isRtl ? angBack : angForward;
   const angLeft = isRtl ? angForward : angBack;
 
-  const ledLGain = isRtl ? (0.42 + bias * 0.18) : (0.42 - bias * 0.16);
-  const ledRGain = isRtl ? (0.42 - bias * 0.16) : (0.42 + bias * 0.18);
+  const ledLGain = isRtl ? (0.44 + bias * 0.18) : (0.44 - bias * 0.16);
+  const ledRGain = isRtl ? (0.44 - bias * 0.16) : (0.44 + bias * 0.18);
 
   const bAng = 76;
   const lightColor = computeEffectiveLightColor(settings.lightTemp, settings.lampIntensity, settings.dimToWarm);
 
-  // Intensidad de interacción luz × grano de papel
   const grainBoost = paper.isDarkPaper
-    ? clamp((settings.textureStrength / 100) * 0.34 * gain, 0, 0.45)
+    ? clamp((settings.textureStrength / 100) * 0.38 * gain, 0, 0.48)
     : clamp((settings.textureStrength / 100) * 0.48 * gain, 0, 0.55);
 
   return {
@@ -625,11 +644,16 @@ function computeOptics(settings, paper, isRtl) {
     dirSign,
     gain,
     lightColor,
+    focusDim,
+    darkBandGlow,
     vars: {
       '--light-boost': realBoost.toFixed(3),
+      '--dark-band-glow': darkBandGlow.toFixed(3),
       '--paper-dim': paperDim.toFixed(3),
       '--surround-scale': surroundScale.toFixed(2),
       '--vig-alpha': vigAlpha.toFixed(2),
+      '--focus-dim': focusDim.toFixed(3),
+      '--focus-mid': focusMid.toFixed(3),
       '--slit-glow': slitGlow.toFixed(2),
       '--grain-boost': grainBoost.toFixed(3),
       '--light-rgb': lightColor.rgb,
@@ -638,7 +662,7 @@ function computeOptics(settings, paper, isRtl) {
       '--lead-x': leadPx + 'px',
       '--led-l-gain': ledLGain.toFixed(2),
       '--led-r-gain': ledRGain.toFixed(2),
-      '--slit-w': '30px',
+      '--slit-w': '32px',
       '--apex-drop': '22px',
       '--led-sep': '9px',
       '--ang-core': Math.round(angRight * 0.38) + 'deg',
@@ -657,13 +681,13 @@ function computeOptics(settings, paper, isRtl) {
       '--band-edge-l': (360 - bAng) + 'deg',
       '--band-mid-l': '302deg',
       '--band-core-l': '326deg',
-      '--throat-alpha': (0.92 - soft * 0.52).toFixed(2),
-      '--throat-w': Math.round(64 + soft * 98) + 'px',
-      '--throat-h': Math.round(32 + soft * 46) + 'px',
-      '--cone-alpha': (0.86 - soft * 0.32).toFixed(2),
-      '--beam-spread': (1.30 + soft * 0.85).toFixed(2),
+      '--throat-alpha': (0.94 - soft * 0.50).toFixed(2),
+      '--throat-w': Math.round(66 + soft * 98) + 'px',
+      '--throat-h': Math.round(34 + soft * 46) + 'px',
+      '--cone-alpha': (0.88 - soft * 0.30).toFixed(2),
+      '--beam-spread': (1.32 + soft * 0.85).toFixed(2),
       '--baffle-soft': Math.round(5 + soft * 16) + 'px',
-      '--vig-spread': (1.08 + soft * 0.74).toFixed(2)
+      '--vig-spread': (1.10 + soft * 0.74).toFixed(2)
     }
   };
 }
@@ -1922,6 +1946,11 @@ function buildReaderStyles() {
       --beam-tilt: 12deg;
       --lead-x: 32px;
       --surround-scale: 0.72;
+      --focus-dim: 0.44;
+      --focus-mid: 0.72;
+      --dark-band-glow: 0;
+      --wheel-rot: 0deg;
+      --read-progress: 0;
       --led-l-gain: 0.34;
       --led-r-gain: 0.52;
 
@@ -2019,7 +2048,7 @@ function buildReaderStyles() {
       transition: background 0.18s ease;
     }
 
-    .lf-light-spot, .lf-light-band, .lf-light-lectern, .lf-light-grain {
+    .lf-light-spot, .lf-light-band, .lf-light-lectern, .lf-light-grain, .lf-dark-glow {
       position: absolute; inset: 0; pointer-events: none; opacity: 0;
       will-change: opacity;
       transition: opacity 0.26s ease;
@@ -2029,6 +2058,28 @@ function buildReaderStyles() {
       --emit-x: calc(var(--lamp-x) - var(--clip-left));
       --emit-y: calc(var(--lamp-y) - var(--clip-top) - 9px);
       --apex-y: calc(var(--emit-y) + var(--apex-drop));
+      --fc: calc(var(--focus-y) - var(--clip-top));
+    }
+
+    /* Halo luminoso dedicado para modo Nocturno y OLED Ámbar: ilumina suavemente la banda activa sin deslumbrar */
+    .lf-dark-glow {
+      background:
+        radial-gradient(
+          ellipse 92% calc(var(--line-h) * (var(--band-lines) * 1.45 + 2.2)) at calc(var(--emit-x) + var(--lead-x) * 0.35) var(--fc),
+          rgb(var(--light-rgb) / calc(var(--dark-band-glow) * 1.15)) 0%,
+          rgb(var(--glow-rgb) / calc(var(--dark-band-glow) * 0.52)) 44%,
+          transparent 84%
+        ),
+        linear-gradient(180deg,
+          transparent max(0px, calc(var(--fc) - var(--line-h) * (var(--band-lines) * 0.9 + 1.2))),
+          rgb(var(--light-rgb) / calc(var(--dark-band-glow) * 0.55)) max(0px, calc(var(--fc) - var(--line-h) * (var(--band-lines) * 0.45))),
+          rgb(var(--light-rgb) / calc(var(--dark-band-glow) * 0.78)) var(--fc),
+          rgb(var(--light-rgb) / calc(var(--dark-band-glow) * 0.42)) calc(var(--fc) + var(--line-h) * (var(--band-lines) * 0.55)),
+          transparent calc(var(--fc) + var(--line-h) * (var(--band-lines) * 0.9 + 1.4))
+        );
+    }
+    .lf-root[data-dark-paper="true"][data-lamp="on"] .lf-dark-glow {
+      opacity: var(--lamp-power);
     }
 
     /* Interacción física Luz × Grano de Papel: resalta la fibra exactamente dentro del haz */
@@ -2094,7 +2145,7 @@ function buildReaderStyles() {
       mask-composite: intersect;
     }
 
-    /* 2) Difusor Opalino Gran Angular (Banda / Teleprompter) con reflejo suave de borde */
+    /* 2) Difusor Opalino Gran Angular (Banda) */
     .lf-light-band {
       background:
         radial-gradient(
@@ -2141,10 +2192,10 @@ function buildReaderStyles() {
     .lf-root[data-rail="thin_ruler"] .lf-light-band,
     .lf-root[data-rail="hidden"] .lf-light-band {
       background: linear-gradient(180deg,
-        transparent max(0px, calc(var(--focus-y) - var(--clip-top) - var(--line-h) * (var(--band-lines) * 1.15 + 1.3))),
-        rgb(var(--light-rgb) / calc(var(--light-boost) * 0.56)) max(0px, calc(var(--focus-y) - var(--clip-top) - var(--line-h) * 0.45)),
-        rgb(var(--light-rgb) / calc(var(--light-boost) * 0.92)) calc(var(--lamp-y) - var(--clip-top) - 4px),
-        transparent calc(var(--lamp-y) - var(--clip-top) + 14px)
+        transparent max(0px, calc(var(--fc) - var(--line-h) * (var(--band-lines) * 1.15 + 1.3))),
+        rgb(var(--light-rgb) / calc(var(--light-boost) * 0.56)) max(0px, calc(var(--fc) - var(--line-h) * 0.45)),
+        rgb(var(--light-rgb) / calc(var(--light-boost) * 0.92)) calc(var(--fc) + var(--line-h) * 0.52),
+        transparent calc(var(--fc) + var(--line-h) * 1.3)
       );
       -webkit-mask-image: none;
       mask-image: none;
@@ -2169,16 +2220,13 @@ function buildReaderStyles() {
     }
 
     .lf-root[data-lamp="on"][data-mode="sweep"] .lf-light-spot,
-    .lf-root[data-lamp="on"][data-mode="pointer"] .lf-light-spot,
-    .lf-root[data-lamp="on"][data-mode="center"] .lf-light-spot { opacity: var(--lamp-power); }
+    .lf-root[data-lamp="on"][data-mode="pointer"] .lf-light-spot { opacity: var(--lamp-power); }
 
-    .lf-root[data-lamp="on"][data-mode="band"] .lf-light-band,
-    .lf-root[data-lamp="on"][data-mode="teleprompter"] .lf-light-band { opacity: var(--lamp-power); }
+    .lf-root[data-lamp="on"][data-mode="band"] .lf-light-band { opacity: var(--lamp-power); }
 
-    .lf-root[data-lamp="on"][data-mode="lectern"] .lf-light-lectern,
     .lf-root[data-lamp="on"][data-mode="paragraph"] .lf-light-lectern { opacity: var(--lamp-power); }
 
-    /* ---------- Penumbra Calibrada (debajo del texto: tinta siempre nítida) ---------- */
+    /* ---------- Penumbra Calibrada para Papeles Claros (debajo del texto) ---------- */
 
     .lf-vignette-spot, .lf-vignette-band {
       position: absolute; inset: 0; pointer-events: none; opacity: 0;
@@ -2189,35 +2237,35 @@ function buildReaderStyles() {
     .lf-vignette-spot {
       background:
         linear-gradient(180deg,
-          rgb(var(--vig-rgb) / 0.48) 0%,
-          rgb(var(--vig-rgb) / 0.20) max(0px, calc(var(--emit-y) - var(--lamp-radius) * 0.84vmin)),
+          rgb(var(--vig-rgb) / 0.44) 0%,
+          rgb(var(--vig-rgb) / 0.18) max(0px, calc(var(--emit-y) - var(--lamp-radius) * 0.84vmin)),
           rgb(var(--vig-rgb) / 0.03) max(0px, calc(var(--emit-y) - var(--lamp-radius) * 0.42vmin)),
           rgb(var(--vig-rgb) / 0) calc(var(--emit-y) - 8px),
-          rgb(var(--vig-rgb) / 0.24) calc(var(--emit-y) + 5px),
-          rgb(var(--vig-rgb) / 0.42) calc(var(--emit-y) + 22px),
-          rgb(var(--vig-rgb) / 0.52) 100%
+          rgb(var(--vig-rgb) / 0.22) calc(var(--emit-y) + 5px),
+          rgb(var(--vig-rgb) / 0.38) calc(var(--emit-y) + 22px),
+          rgb(var(--vig-rgb) / 0.46) 100%
         ),
         radial-gradient(
           ellipse calc(48vmin * var(--vig-spread) * 0.86) calc(var(--lamp-radius) * var(--vig-spread) * 0.82vmin)
           at calc(var(--emit-x) + var(--lead-x)) calc(var(--emit-y) - var(--line-h) * 0.9),
           rgb(var(--vig-rgb) / 0) 0%,
           rgb(var(--vig-rgb) / 0) 34%,
-          rgb(var(--vig-rgb) / 0.14) 62%,
-          rgb(var(--vig-rgb) / 0.32) 86%,
-          rgb(var(--vig-rgb) / 0.38) 100%
+          rgb(var(--vig-rgb) / 0.13) 62%,
+          rgb(var(--vig-rgb) / 0.28) 86%,
+          rgb(var(--vig-rgb) / 0.34) 100%
         );
     }
 
     .lf-vignette-band {
       background:
         linear-gradient(180deg,
-          rgb(var(--vig-rgb) / 0.36) 0%,
-          rgb(var(--vig-rgb) / 0.16) max(0px, calc(var(--focus-y) - var(--clip-top) - var(--line-h) * (var(--band-lines) * 1.18 + 1.9))),
-          rgb(var(--vig-rgb) / 0.025) max(0px, calc(var(--focus-y) - var(--clip-top) - var(--line-h) * (var(--band-lines) * 0.74))),
+          rgb(var(--vig-rgb) / 0.34) 0%,
+          rgb(var(--vig-rgb) / 0.14) max(0px, calc(var(--fc) - var(--line-h) * (var(--band-lines) * 1.15 + 1.8))),
+          rgb(var(--vig-rgb) / 0.02) max(0px, calc(var(--fc) - var(--line-h) * (var(--band-lines) * 0.72))),
           rgb(var(--vig-rgb) / 0) calc(var(--emit-y) - 10px),
-          rgb(var(--vig-rgb) / 0.16) calc(var(--emit-y) + 5px),
-          rgb(var(--vig-rgb) / 0.32) calc(var(--emit-y) + 24px),
-          rgb(var(--vig-rgb) / 0.40) 100%
+          rgb(var(--vig-rgb) / 0.14) calc(var(--emit-y) + 5px),
+          rgb(var(--vig-rgb) / 0.28) calc(var(--emit-y) + 24px),
+          rgb(var(--vig-rgb) / 0.36) 100%
         );
     }
 
@@ -2225,33 +2273,62 @@ function buildReaderStyles() {
     .lf-root[data-rail="hidden"] .lf-vignette-band,
     .lf-root[data-rail="thin_ruler"] .lf-vignette-band {
       background: linear-gradient(180deg,
-        rgb(var(--vig-rgb) / 0.40) 0%,
-        rgb(var(--vig-rgb) / 0.18) max(0px, calc(var(--focus-y) - var(--clip-top) - var(--line-h) * (var(--band-lines) * 0.72 + 1.4))),
-        rgb(var(--vig-rgb) / 0) max(0px, calc(var(--focus-y) - var(--clip-top) - var(--line-h) * (var(--band-lines) * 0.54 + 0.2))),
-        rgb(var(--vig-rgb) / 0) calc(var(--focus-y) - var(--clip-top) + var(--line-h) * (var(--band-lines) * 0.54 + 0.2)),
-        rgb(var(--vig-rgb) / 0.20) calc(var(--focus-y) - var(--clip-top) + var(--line-h) * (var(--band-lines) * 0.72 + 1.4)),
-        rgb(var(--vig-rgb) / 0.44) 100%
+        rgb(var(--vig-rgb) / 0.34) 0%,
+        rgb(var(--vig-rgb) / 0.14) max(0px, calc(var(--fc) - var(--line-h) * (var(--band-lines) * 0.72 + 1.4))),
+        rgb(var(--vig-rgb) / 0) max(0px, calc(var(--fc) - var(--line-h) * (var(--band-lines) * 0.54 + 0.2))),
+        rgb(var(--vig-rgb) / 0) calc(var(--fc) + var(--line-h) * (var(--band-lines) * 0.54 + 0.2)),
+        rgb(var(--vig-rgb) / 0.16) calc(var(--fc) + var(--line-h) * (var(--band-lines) * 0.72 + 1.4)),
+        rgb(var(--vig-rgb) / 0.38) 100%
       );
     }
 
     .lf-root[data-lamp="on"][data-mode="sweep"] .lf-vignette-spot,
-    .lf-root[data-lamp="on"][data-mode="pointer"] .lf-vignette-spot,
-    .lf-root[data-lamp="on"][data-mode="center"] .lf-vignette-spot { opacity: var(--vig-alpha); }
+    .lf-root[data-lamp="on"][data-mode="pointer"] .lf-vignette-spot { opacity: var(--vig-alpha); }
 
-    .lf-root[data-lamp="on"][data-mode="band"] .lf-vignette-band,
-    .lf-root[data-lamp="on"][data-mode="teleprompter"] .lf-vignette-band { opacity: var(--vig-alpha); }
+    .lf-root[data-lamp="on"][data-mode="band"] .lf-vignette-band { opacity: var(--vig-alpha); }
 
-    /* Modo día: contraste suave sin ensuciar el papel blanco */
-    .lf-root[data-light-stage="true"][data-lamp="on"][data-mode="sweep"] .lf-vignette-spot,
-    .lf-root[data-light-stage="true"][data-lamp="on"][data-mode="pointer"] .lf-vignette-spot,
-    .lf-root[data-light-stage="true"][data-lamp="on"][data-mode="center"] .lf-vignette-spot { opacity: calc(0.24 * var(--surround-scale)); }
+    /* En modo día puro: viñeta suave para no ensuciar el blanco (la máscara de .lf-clip aporta el enfoque) */
+    .lf-root[data-light-stage="true"][data-lamp="on"] .lf-vignette-spot,
+    .lf-root[data-light-stage="true"][data-lamp="on"] .lf-vignette-band { opacity: calc(0.18 * var(--surround-scale)); }
 
-    .lf-root[data-light-stage="true"][data-lamp="on"][data-mode="band"] .lf-vignette-band,
-    .lf-root[data-light-stage="true"][data-lamp="on"][data-mode="teleprompter"] .lf-vignette-band { opacity: calc(0.22 * var(--surround-scale)); }
+    /* En papel oscuro/OLED la viñeta negra sobre negro no aporta nada: la sustituimos por .lf-dark-glow + máscara de .lf-clip */
+    .lf-root[data-dark-paper="true"] .lf-vignette-spot,
+    .lf-root[data-dark-paper="true"] .lf-vignette-band { opacity: 0 !important; }
 
-    /* ---------- Texto, WCAG 2.1 SC 1.4.12 y MathML (z-index: 10) ---------- */
+    /* ---------- Texto, Máscara Universal de Enfoque, WCAG 2.1 y MathML (z-index: 10) ---------- */
 
-    .lf-clip { z-index: 10; overflow: hidden; border-radius: 13px 13px 15px 15px; pointer-events: none; }
+    .lf-clip {
+      z-index: 10; overflow: hidden; border-radius: 13px 13px 15px 15px; pointer-events: none;
+      --fc: calc(var(--focus-y) - var(--clip-top));
+      --band-half: calc(var(--line-h) * (var(--band-lines) * 0.56 + 0.16));
+      --band-fade: calc(var(--line-h) * 2.1);
+    }
+
+    /* Máscara óptica directa sobre el texto: funciona con nitidez perfecta en OLED negro, Nocturno y Día */
+    .lf-root[data-lamp="on"][data-mode="band"] .lf-clip,
+    .lf-root[data-lamp="on"][data-mode="sweep"] .lf-clip,
+    .lf-root[data-lamp="on"][data-mode="pointer"] .lf-clip {
+      -webkit-mask-image: linear-gradient(180deg,
+        rgb(0 0 0 / var(--focus-dim)) 0%,
+        rgb(0 0 0 / var(--focus-dim)) max(0px, calc(var(--fc) - var(--band-half) - var(--band-fade))),
+        rgb(0 0 0 / var(--focus-mid)) max(0px, calc(var(--fc) - var(--band-half) - var(--band-fade) * 0.45)),
+        #000 max(0px, calc(var(--fc) - var(--band-half))),
+        #000 calc(var(--fc) + var(--band-half)),
+        rgb(0 0 0 / var(--focus-mid)) calc(var(--fc) + var(--band-half) + var(--band-fade) * 0.45),
+        rgb(0 0 0 / var(--focus-dim)) calc(var(--fc) + var(--band-half) + var(--band-fade)),
+        rgb(0 0 0 / var(--focus-dim)) 100%
+      );
+      mask-image: linear-gradient(180deg,
+        rgb(0 0 0 / var(--focus-dim)) 0%,
+        rgb(0 0 0 / var(--focus-dim)) max(0px, calc(var(--fc) - var(--band-half) - var(--band-fade))),
+        rgb(0 0 0 / var(--focus-mid)) max(0px, calc(var(--fc) - var(--band-half) - var(--band-fade) * 0.45)),
+        #000 max(0px, calc(var(--fc) - var(--band-half))),
+        #000 calc(var(--fc) + var(--band-half)),
+        rgb(0 0 0 / var(--focus-mid)) calc(var(--fc) + var(--band-half) + var(--band-fade) * 0.45),
+        rgb(0 0 0 / var(--focus-dim)) calc(var(--fc) + var(--band-half) + var(--band-fade)),
+        rgb(0 0 0 / var(--focus-dim)) 100%
+      );
+    }
 
     .lf-track {
       position: relative; width: 100%; padding: 48px var(--pad-x) 88px;
@@ -2328,17 +2405,16 @@ function buildReaderStyles() {
     .lf-content th { font-weight: 700; background: var(--code-bg); }
 
     .lf-content > * { opacity: 1; transition: opacity 0.22s ease; }
-    .lf-root[data-lamp="on"][data-mode="paragraph"] .lf-content > * { opacity: 0.30; }
+    .lf-root[data-lamp="on"][data-mode="paragraph"] .lf-content > * { opacity: var(--focus-dim); }
     .lf-root[data-lamp="on"][data-mode="paragraph"] .lf-content > .lf-active-block { opacity: 1; }
-    .lf-root[data-lamp="on"][data-mode="sweep"] .lf-content > .lf-far,
-    .lf-root[data-lamp="on"][data-mode="pointer"] .lf-content > .lf-far,
-    .lf-root[data-lamp="on"][data-mode="center"] .lf-content > .lf-far,
-    .lf-root[data-lamp="on"][data-mode="band"] .lf-content > .lf-far,
-    .lf-root[data-lamp="on"][data-mode="teleprompter"] .lf-content > .lf-far { opacity: 0.62; }
-    .lf-root[data-light-stage="true"][data-lamp="on"] .lf-content > .lf-far { opacity: 0.38; }
-    .lf-root[data-light-stage="true"][data-lamp="on"] .lf-content > .lf-read { opacity: 0.58; }
-    .lf-root[data-light-stage="true"][data-lamp="on"] .lf-content > .lf-active-block { opacity: 1; }
     .lf-root[data-lamp="off"] .lf-content > * { opacity: 1 !important; }
+    .lf-content > .lf-tts-block {
+      border-inline-start: 3px solid rgb(var(--glow-rgb) / 0.78);
+      padding-inline-start: 0.75em;
+      margin-inline-start: -0.75em;
+      border-radius: 2px;
+      opacity: 1 !important;
+    }
 
     .lf-endmark {
       margin: 3.2em 0 0; padding-top: 1.4em; border-top: 1px solid var(--rule);
@@ -2346,7 +2422,7 @@ function buildReaderStyles() {
     }
     .lf-empty { margin: 2em 0; padding: 1.4em 1.25em; border: 1px dashed var(--rule); border-radius: 8px; font-size: 0.84em; color: var(--ink-soft); }
 
-    /* ---------- Módulo Hardware (Atril, Regla Fina, Carro Mecánico) ---------- */
+    /* ---------- Módulo Hardware Mejorado (Atril, Regleta Acrílica, Carro Cinético) ---------- */
 
     .lf-topbar-lamp {
       position: absolute; top: calc(var(--sheet-top) - 4px); left: 50%;
@@ -2360,22 +2436,47 @@ function buildReaderStyles() {
     .lf-topbar-lamp::after {
       content: ""; position: absolute; top: 0; bottom: 0; width: 120px; left: 0;
       transform: translate3d(calc(var(--lamp-x) - var(--clip-left) - 46px), 0, 0);
-      background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.38), transparent);
+      background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.42), transparent);
       opacity: calc(0.25 + 0.75 * var(--lamp-power));
     }
     .lf-topbar-lamp-slit {
       position: absolute; left: 10%; right: 10%; bottom: 0; height: 2px; border-radius: 99px;
-      background: rgb(var(--light-rgb) / calc(0.85 * var(--lamp-power)));
-      box-shadow: 0 2px 10px 2px rgb(var(--glow-rgb) / calc(0.65 * var(--lamp-power)));
+      background: rgb(var(--light-rgb) / calc(0.88 * var(--lamp-power)));
+      box-shadow: 0 2px 12px 2px rgb(var(--glow-rgb) / calc(0.70 * var(--lamp-power)));
     }
     .lf-root[data-rail="top_bar"] .lf-topbar-lamp { display: block; }
 
+    /* Regleta óptica acrílica iluminada por el borde (visible y elegante en Día y OLED) */
     .lf-thin-ruler {
-      position: absolute; left: 50%; top: calc(var(--focus-y) + var(--line-h) * 0.54);
-      width: var(--rail-px); height: 2px; transform: translateX(-50%); z-index: 33; border-radius: 99px;
-      background: linear-gradient(90deg, transparent 0%, var(--ruler-color) 12%, var(--ruler-color) 88%, transparent 100%);
-      box-shadow: 0 1px 6px rgb(var(--glow-rgb) / calc(0.32 * var(--lamp-power)));
-      pointer-events: none; display: none; opacity: calc(0.35 + 0.65 * var(--lamp-power));
+      position: absolute; left: 50%; top: calc(var(--focus-y) + var(--line-h) * 0.52);
+      width: var(--rail-px); height: 3.5px; transform: translateX(-50%); z-index: 33; border-radius: 99px;
+      background: linear-gradient(90deg,
+        transparent 0%,
+        rgb(var(--light-rgb) / calc(0.18 + 0.34 * var(--lamp-power))) 14%,
+        rgb(var(--light-rgb) / calc(0.32 + 0.48 * var(--lamp-power))) 50%,
+        rgb(var(--light-rgb) / calc(0.18 + 0.34 * var(--lamp-power))) 86%,
+        transparent 100%
+      );
+      border-top: 1px solid rgb(var(--light-rgb) / calc(0.35 + 0.42 * var(--lamp-power)));
+      box-shadow:
+        0 1px 10px rgb(var(--glow-rgb) / calc(0.42 * var(--lamp-power))),
+        0 -1px 5px rgb(var(--light-rgb) / calc(0.18 * var(--lamp-power)));
+      pointer-events: none; display: none; opacity: calc(0.40 + 0.60 * var(--lamp-power));
+    }
+    .lf-thin-ruler::before {
+      content: ""; position: absolute; left: 50%; top: 0; width: 32px; height: 3.5px;
+      transform: translateX(-50%); border-radius: 99px;
+      background: linear-gradient(180deg, rgb(var(--light-rgb) / 0.92), rgb(var(--glow-rgb) / 0.36));
+      box-shadow: 0 0 8px rgb(var(--glow-rgb) / 0.55);
+    }
+    .lf-root[data-light-stage="true"] .lf-thin-ruler {
+      background: linear-gradient(90deg, transparent 0%, rgba(15, 23, 42, 0.14) 15%, rgba(15, 23, 42, 0.28) 50%, rgba(15, 23, 42, 0.14) 85%, transparent 100%);
+      border-top-color: rgba(15, 23, 42, 0.22);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.10);
+    }
+    .lf-root[data-light-stage="true"] .lf-thin-ruler::before {
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.45), rgba(15, 23, 42, 0.16));
+      box-shadow: none;
     }
     .lf-root[data-rail="thin_ruler"] .lf-thin-ruler { display: block; }
 
@@ -2386,13 +2487,23 @@ function buildReaderStyles() {
     .lf-rail-bar {
       position: absolute; left: 0; right: 0; top: 0; height: 4px; transform: translateY(-50%);
       border-radius: 999px; background: var(--bar-grad); overflow: hidden;
-      box-shadow: 0 3px 6px -1px rgb(0 0 0 / 0.44), 0 1px 1px rgb(0 0 0 / 0.28), inset 0 1px 0 rgb(255 255 255 / 0.58), inset 0 -1px 0 rgb(0 0 0 / 0.42);
+      box-shadow: 0 4px 10px -1px rgb(0 0 0 / 0.48), 0 1px 1px rgb(0 0 0 / 0.28), inset 0 1px 0 rgb(255 255 255 / 0.58), inset 0 -1px 0 rgb(0 0 0 / 0.42);
     }
     .lf-rail-bar::before { content: ""; position: absolute; inset: 0; background-image: var(--metal-tex); background-size: 256px 48px; opacity: 0.72; }
     .lf-rail-bar::after {
       content: ""; position: absolute; left: 16px; right: 16px; top: 50%; height: 1px;
       background: repeating-linear-gradient(90deg, rgb(15 15 18 / 0.36) 0 1px, transparent 1px 12px);
       opacity: 0.55;
+    }
+    /* Filamento de progreso integrado en el eje metálico (visible aunque la barra superior se oculte) */
+    .lf-rail-progress {
+      position: absolute; left: 8px; right: 8px; top: 0; height: 1.5px; z-index: 2;
+      border-radius: 99px;
+      background: rgb(var(--light-rgb) / calc(0.45 + 0.45 * var(--lamp-power)));
+      box-shadow: 0 0 6px rgb(var(--glow-rgb) / 0.55);
+      transform-origin: 0 50%;
+      transform: scaleX(var(--read-progress));
+      transition: transform 0.2s linear;
     }
     .lf-stop {
       position: absolute; top: 0; width: 16px; height: 16px; transform: translateY(-50%); border-radius: 50%;
@@ -2440,7 +2551,7 @@ function buildReaderStyles() {
       border-top: 1px solid rgba(255,255,255,0.48);
       border-left: 1px solid rgba(255,255,255,0.20);
       border-right: 1px solid rgba(255,255,255,0.20);
-      box-shadow: 0 -1px 2px rgb(var(--light-rgb) / calc(0.18 * var(--lamp-power)));
+      box-shadow: 0 -1px 3px rgb(var(--light-rgb) / calc(0.24 * var(--lamp-power)));
       pointer-events: none;
     }
     .lf-carriage-body {
@@ -2448,7 +2559,7 @@ function buildReaderStyles() {
       border-radius: 6px 8px 8px 6px;
       background: var(--body-grad);
       border: 1px solid var(--ui-line);
-      box-shadow: 0 4px 9px rgb(0 0 0 / 0.44), inset 0 1px 0 rgb(255 255 255 / 0.34), inset 0 -1.5px 0 rgb(0 0 0 / 0.72);
+      box-shadow: 0 6px 14px rgb(0 0 0 / 0.52), 0 2px 4px rgb(0 0 0 / 0.38), inset 0 1px 0 rgb(255 255 255 / 0.34), inset 0 -1.5px 0 rgb(0 0 0 / 0.72);
       overflow: hidden;
     }
     .lf-carriage-body::before {
@@ -2460,11 +2571,14 @@ function buildReaderStyles() {
       background: radial-gradient(circle at 35% 30%, #ffffff, var(--rivet-color) 55%, #181818);
       box-shadow: 30px 0 0 -0.1px var(--rivet-color); opacity: 0.85;
     }
+    /* Rueda dentada cinética: rota suavemente con el avance de lectura */
     .lf-wheel {
       position: absolute; left: 5px; top: 5px; width: 19px; height: 19px; border-radius: 50%;
       background: repeating-conic-gradient(from 0deg, var(--wheel-tooth-a) 0 10deg, var(--wheel-tooth-b) 10deg 20deg);
       border: 1.5px solid var(--wheel-rim);
       box-shadow: 0 2px 5px rgb(0 0 0 / 0.55), inset 0 0 0 1.5px #1a1c20, 0 0 0 1px rgb(0 0 0 / 0.45);
+      transform: rotate(var(--wheel-rot));
+      will-change: transform;
     }
     .lf-wheel::before {
       content: ""; position: absolute; inset: 5px; border-radius: 50%;
@@ -2478,16 +2592,16 @@ function buildReaderStyles() {
       position: absolute; left: 50%; top: 5px; width: var(--slit-w); height: 3px; transform: translateX(-50%); border-radius: 99px;
       transition: width 0.12s ease-out;
       background:
-        radial-gradient(circle 2.4px at 20% 50%, #ffffff 0%, rgb(var(--light-rgb) / 0.85) 55%, transparent 100%),
-        radial-gradient(circle 2.6px at 50% 50%, #ffffff 0%, rgb(var(--light-rgb) / 0.90) 55%, transparent 100%),
-        radial-gradient(circle 2.4px at 80% 50%, #ffffff 0%, rgb(var(--light-rgb) / 0.85) 55%, transparent 100%),
-        linear-gradient(180deg, rgb(var(--light-rgb) / 0.42) 0%, rgb(var(--light-rgb) / 0.82) 55%, rgb(var(--light-rgb) / 0.35) 100%);
+        radial-gradient(circle 2.4px at 20% 50%, #ffffff 0%, rgb(var(--light-rgb) / 0.88) 55%, transparent 100%),
+        radial-gradient(circle 2.6px at 50% 50%, #ffffff 0%, rgb(var(--light-rgb) / 0.94) 55%, transparent 100%),
+        radial-gradient(circle 2.4px at 80% 50%, #ffffff 0%, rgb(var(--light-rgb) / 0.88) 55%, transparent 100%),
+        linear-gradient(180deg, rgb(var(--light-rgb) / 0.46) 0%, rgb(var(--light-rgb) / 0.86) 55%, rgb(var(--light-rgb) / 0.38) 100%);
       border: 0;
       box-shadow:
         inset 0 1px 1.2px rgba(0, 0, 0, 0.38),
         0 0.5px 0 rgba(255, 255, 255, 0.28),
-        0 -1px calc(5px * var(--slit-glow)) rgb(var(--light-rgb) / calc(0.58 * var(--slit-glow) * var(--lamp-power)));
-      opacity: calc(0.18 + 0.82 * var(--slit-glow) * var(--lamp-power));
+        0 -1px calc(7px * var(--slit-glow)) rgb(var(--light-rgb) / calc(0.72 * var(--slit-glow) * var(--lamp-power)));
+      opacity: calc(0.22 + 0.78 * var(--slit-glow) * var(--lamp-power));
     }
     .lf-lever {
       position: absolute; right: 6px; top: 11px; width: 8px; height: 3.5px; border-radius: 2px;
@@ -2503,8 +2617,7 @@ function buildReaderStyles() {
     .lf-root[data-rail="classic_carriage"] .lf-rail,
     .lf-root[data-rail="classic_carriage"] .lf-carriage { display: block; }
     .lf-root[data-rail="classic_carriage"][data-mode="sweep"] .lf-needle,
-    .lf-root[data-rail="classic_carriage"][data-mode="pointer"] .lf-needle,
-    .lf-root[data-rail="classic_carriage"][data-mode="center"] .lf-needle { display: block; }
+    .lf-root[data-rail="classic_carriage"][data-mode="pointer"] .lf-needle { display: block; }
 
     /* ---------- Barra Superior ---------- */
 
@@ -2913,15 +3026,22 @@ function buildReaderStyles() {
     .lf-reset-btn:hover { background: rgb(255 255 255 / 0.1); color: var(--accent-bright); }
 
     .lf-toast {
-      position: absolute; left: 50%; bottom: 22px; z-index: 80;
-      padding: 8px 16px; border-radius: 99px;
-      background: rgb(14 17 22 / 0.95); border: 1px solid var(--ui-line);
+      position: absolute; left: 50%; top: 60px; z-index: 80;
+      padding: 7px 15px; border-radius: 99px;
+      background: rgb(14 17 22 / 0.94); border: 1px solid var(--ui-line);
       color: var(--accent-bright); font-family: ${UI_SANS}; font-size: 12px; font-weight: 600; white-space: nowrap;
-      box-shadow: 0 10px 28px rgb(0 0 0 / 0.5);
-      transform: translate3d(-50%, 8px, 0); opacity: 0; pointer-events: none;
-      transition: opacity 0.2s ease, transform 0.22s ease;
+      box-shadow: 0 10px 28px rgb(0 0 0 / 0.45);
+      transform: translate3d(-50%, -8px, 0); opacity: 0; pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.2s ease;
     }
     .lf-toast.is-visible { opacity: 1; transform: translate3d(-50%, 0, 0); }
+
+    .lf-root[data-reduced-motion="true"] *,
+    .lf-root[data-reduced-motion="true"] *::before,
+    .lf-root[data-reduced-motion="true"] *::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+    }
 
     @media (max-width: 640px) {
       .lf-topbar { padding: 0 8px; gap: 4px; }
@@ -2960,7 +3080,8 @@ const ICONS = Object.freeze({
   text: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7V5h16v2M12 5v14M9 19h6"/></svg>',
   sliders: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="currentColor"/><circle cx="15" cy="12" r="2" fill="currentColor"/><circle cx="11" cy="18" r="2" fill="currentColor"/></svg>',
   clock: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/></svg>',
-  copy: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>'
+  copy: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
+  voice: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/></svg>'
 });
 
 function buildReaderMarkup(hostLabel) {
@@ -3020,11 +3141,12 @@ function buildReaderMarkup(hostLabel) {
   const safeHost = hostLabel || 'este sitio';
 
   return `
-    <div class="lf-root" id="lf-root" data-mode="band" data-rail="classic_carriage" data-lamp="on" data-light-stage="false" data-layout="sheet" data-dir="ltr">
+    <div class="lf-root" id="lf-root" data-mode="band" data-rail="classic_carriage" data-lamp="on" data-light-stage="false" data-dark-paper="false" data-reduced-motion="false" data-layout="sheet" data-dir="ltr">
       <div class="lf-stage" id="lf-stage">
         <div class="lf-ambient" aria-hidden="true"></div>
         <div class="lf-column lf-paper" id="lf-paper" aria-hidden="true"></div>
         <div class="lf-column lf-paper-light" id="lf-paper-light" aria-hidden="true">
+          <div class="lf-dark-glow"></div>
           <div class="lf-light-spot"></div>
           <div class="lf-light-band"></div>
           <div class="lf-light-lectern"></div>
@@ -3055,7 +3177,7 @@ function buildReaderMarkup(hostLabel) {
         <div class="lf-thin-ruler" aria-hidden="true"></div>
 
         <div class="lf-rail" aria-hidden="true">
-          <span class="lf-rail-bar"></span>
+          <span class="lf-rail-bar"><span class="lf-rail-progress" aria-hidden="true"></span></span>
           <span class="lf-stop lf-stop-left"></span>
           <span class="lf-stop lf-stop-right"></span>
         </div>
@@ -3096,8 +3218,9 @@ function buildReaderMarkup(hostLabel) {
             ${ICONS.note}
             <span class="lf-badge" id="lf-notes-badge">0</span>
           </button>
+          <button type="button" class="lf-icon-btn" id="lf-tts-btn" aria-pressed="false" aria-label="Leer en voz alta (V)" title="Leer en voz alta sincronizado (V)">${ICONS.voice}</button>
           <button type="button" class="lf-icon-btn" id="lf-lamp-btn" aria-pressed="true" aria-label="Modo Enfoque / Hoja completa" title="Encendida: Enfoque · Apagada: Hoja completa">${ICONS.bulb}</button>
-          <button type="button" class="lf-icon-btn" id="lf-play-btn" aria-pressed="false" aria-label="Avance automático (Espacio / P)" title="Pausar / Reanudar avance automático (Espacio / P)">${ICONS.play}</button>
+          <button type="button" class="lf-icon-btn" id="lf-play-btn" aria-pressed="false" aria-label="Barrido automático (Espacio / P)" title="Iniciar / Pausar barrido automático (Espacio / P)">${ICONS.play}</button>
           <button type="button" class="lf-icon-btn" id="lf-full-btn" aria-label="Pantalla completa (F)" title="Pantalla completa (F)">${ICONS.full}</button>
           <button type="button" class="lf-settings-pill-btn" id="lf-settings-btn" aria-expanded="false" aria-label="Panel de control" title="Abrir panel de control">
             ${ICONS.gear}
@@ -3179,17 +3302,12 @@ function buildReaderMarkup(hostLabel) {
               <div class="lf-card-head">
                 <span class="lf-card-title">Modo de enfoque</span>
               </div>
-              <label class="lf-field">
-                <select data-set="sweepMode" aria-label="Modo de enfoque">
-                  <option value="band">Banda de enfoque (recomendado)</option>
-                  <option value="lectern">Atril superior (luz fija)</option>
-                  <option value="paragraph">Párrafo activo</option>
-                  <option value="teleprompter">Teleprompter fluido</option>
-                  <option value="sweep">Barrido por línea</option>
-                  <option value="pointer">Seguir puntero</option>
-                  <option value="center">Foco suave centrado</option>
-                </select>
-              </label>
+              <div class="lf-seg-group cols-2">
+                <button type="button" class="lf-seg-btn" data-choice-key="sweepMode" data-choice-val="band">Banda</button>
+                <button type="button" class="lf-seg-btn" data-choice-key="sweepMode" data-choice-val="paragraph">Párrafo</button>
+                <button type="button" class="lf-seg-btn" data-choice-key="sweepMode" data-choice-val="sweep">Barrido</button>
+                <button type="button" class="lf-seg-btn" data-choice-key="sweepMode" data-choice-val="pointer">Puntero</button>
+              </div>
               <p class="lf-hint-text" id="lf-mode-desc"></p>
             </div>
           </section>
@@ -3329,26 +3447,32 @@ function buildReaderMarkup(hostLabel) {
                 <span class="lf-card-title">Hardware y marcador</span>
               </div>
               <div class="lf-seg-group cols-2">
-                <button type="button" class="lf-seg-btn" data-choice-key="railStyle" data-choice-val="classic_carriage">Carro clásico</button>
+                <button type="button" class="lf-seg-btn" data-choice-key="railStyle" data-choice-val="classic_carriage">Carro cinético</button>
                 <button type="button" class="lf-seg-btn" data-choice-key="railStyle" data-choice-val="top_bar">Atril superior</button>
-                <button type="button" class="lf-seg-btn" data-choice-key="railStyle" data-choice-val="thin_ruler">Regla ultrafina</button>
+                <button type="button" class="lf-seg-btn" data-choice-key="railStyle" data-choice-val="thin_ruler">Regleta acrílica</button>
                 <button type="button" class="lf-seg-btn" data-choice-key="railStyle" data-choice-val="hidden">Sin marcador</button>
               </div>
               <div class="lf-seg-group">${hardwareSwatches}</div>
               <label class="lf-field">
                 <span class="lf-field-head"><span class="lf-field-label">Altura de lectura / riel</span><output data-out="railY"></output></span>
-                <input type="range" data-set="railY" min="48" max="70" step="0.5">
+                <input type="range" data-set="railY" min="46" max="68" step="0.5">
               </label>
             </div>
 
             <div class="lf-card">
               <div class="lf-card-head">
-                <span class="lf-card-title">Ritmo y ayudas opcionales</span>
+                <span class="lf-card-title">Ritmo, voz y accesibilidad</span>
               </div>
-              <label class="lf-field">
-                <span class="lf-field-head"><span class="lf-field-label">Velocidad automática</span><output data-out="wpm"></output></span>
-                <input type="range" data-set="wpm" min="100" max="500" step="10">
-              </label>
+              <div class="lf-settings-grid">
+                <label class="lf-field">
+                  <span class="lf-field-head"><span class="lf-field-label">Velocidad barrido</span><output data-out="wpm"></output></span>
+                  <input type="range" data-set="wpm" min="100" max="500" step="10">
+                </label>
+                <label class="lf-field">
+                  <span class="lf-field-head"><span class="lf-field-label">Velocidad voz (TTS)</span><output data-out="ttsRate"></output></span>
+                  <input type="range" data-set="ttsRate" min="0.7" max="1.8" step="0.1">
+                </label>
+              </div>
               <div class="lf-toggle-list">
                 <label class="lf-toggle-row">
                   <span class="lf-toggle-info">
@@ -3356,6 +3480,13 @@ function buildReaderMarkup(hostLabel) {
                     <span class="lf-toggle-desc">Micro-pausas naturales en comas, puntos y saltos de párrafo.</span>
                   </span>
                   <input type="checkbox" data-set="humanPauses"><span class="lf-switch"></span>
+                </label>
+                <label class="lf-toggle-row">
+                  <span class="lf-toggle-info">
+                    <span class="lf-toggle-title">Reducir movimiento</span>
+                    <span class="lf-toggle-desc">Desactiva animaciones y suavizados para mayor calma visual.</span>
+                  </span>
+                  <input type="checkbox" data-set="reducedMotion"><span class="lf-switch"></span>
                 </label>
                 <label class="lf-toggle-row">
                   <span class="lf-toggle-info">
@@ -3405,9 +3536,9 @@ function buildReaderMarkup(hostLabel) {
         <div class="lf-settings-foot">
           <span class="lf-settings-hint">
             <span class="lf-kbd-item"><kbd>Espacio</kbd> pausa</span>
+            <span class="lf-kbd-item"><kbd>V</kbd> voz</span>
             <span class="lf-kbd-item"><kbd>/</kbd> buscar</span>
             <span class="lf-kbd-item"><kbd>H</kbd> subrayar</span>
-            <span class="lf-kbd-item"><kbd>T</kbd> índice</span>
           </span>
           <button type="button" class="lf-reset-btn" id="lf-reset-btn">Restablecer</button>
         </div>
@@ -3501,11 +3632,12 @@ function initLamparaLectora(adapter) {
     saveSettingsNow();
   }
 
-  function loadPageProgress() {
+  function loadPageProgress(expectedTitle) {
     const map = storage.getValue(PROGRESS_KEY, {});
     if (!map || typeof map !== 'object') return null;
     const entry = map[normalizedPageKey()];
     if (!entry || typeof entry.line !== 'number' || !Number.isFinite(entry.line)) return null;
+    if (entry.title && expectedTitle && entry.title !== String(expectedTitle).slice(0, 80)) return null;
     return entry;
   }
 
@@ -3516,7 +3648,12 @@ function initLamparaLectora(adapter) {
     const next = map && typeof map === 'object' ? Object.assign({}, map) : {};
     if (r.currentLine <= 0 || r.finished) delete next[key];
     else {
-      next[key] = { line: r.currentLine, total: r.totalLines, ts: Date.now() };
+      next[key] = {
+        line: r.currentLine,
+        total: r.totalLines,
+        title: String(r.docTitle || '').slice(0, 80),
+        ts: Date.now()
+      };
       const keys = Object.keys(next);
       if (keys.length > MAX_SAVED_URLS) {
         keys.sort(function (a, b) { return (next[a].ts || 0) - (next[b].ts || 0); });
@@ -3990,11 +4127,112 @@ function initLamparaLectora(adapter) {
   }
 
   /* ------------------------------------------------------------------ *
+   *  LECTURA EN VOZ ALTA SINCRONIZADA (TTS NATIVO)
+   * ------------------------------------------------------------------ */
+
+  function clearTtsHighlight(r) {
+    if (!r || !r.refs || !r.refs.content) return;
+    r.refs.content.querySelectorAll('.lf-tts-block').forEach(function (el) {
+      el.classList.remove('lf-tts-block');
+    });
+  }
+
+  function updateTtsUI(r) {
+    if (!r || !r.refs || !r.refs.ttsBtn) return;
+    const active = !!r.ttsActive;
+    r.refs.ttsBtn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    r.refs.ttsBtn.classList.toggle('is-active', active);
+    r.refs.ttsBtn.title = active ? 'Detener lectura en voz alta (V)' : 'Leer en voz alta sincronizado (V)';
+  }
+
+  function stopTts(r, silent) {
+    if (typeof window !== 'undefined' && window.speechSynthesis) {
+      try { window.speechSynthesis.cancel(); } catch (_) { /* nada */ }
+    }
+    if (!r) return;
+    r.ttsToken = (r.ttsToken || 0) + 1;
+    const wasActive = !!r.ttsActive;
+    r.ttsActive = false;
+    clearTtsHighlight(r);
+    updateTtsUI(r);
+    if (wasActive && !silent) showToast(r, 'Lectura en voz alta detenida');
+  }
+
+  function speakBlockAt(r, blockIdx, token) {
+    if (!r || reader !== r || !r.open || r.disposed || r.ttsToken !== token) return;
+    const synth = window.speechSynthesis;
+    if (!synth || typeof SpeechSynthesisUtterance === 'undefined') {
+      stopTts(r, true);
+      showToast(r, 'Voz no disponible en este navegador');
+      return;
+    }
+    const readable = r.blocks.filter(function (b) { return b.min >= 0 && b.el && collapseSpace(b.el.textContent || '').length > 0; });
+    if (blockIdx >= readable.length) {
+      stopTts(r, true);
+      showToast(r, 'Lectura en voz alta finalizada');
+      return;
+    }
+    const blk = readable[blockIdx];
+    const text = collapseSpace(blk.el.textContent || '');
+    clearTtsHighlight(r);
+    blk.el.classList.add('lf-tts-block');
+    setActiveLine(r, blk.min, { resetProgress: true, sound: false });
+
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.rate = clamp(Number(settings.ttsRate) || 1.0, 0.7, 1.8);
+    const docLang = (document.documentElement && document.documentElement.lang) || (r.dir === 'rtl' ? 'ar' : 'es');
+    if (docLang) utter.lang = docLang;
+    utter.onend = function () {
+      if (reader === r && r.open && r.ttsActive && r.ttsToken === token) {
+        speakBlockAt(r, blockIdx + 1, token);
+      }
+    };
+    utter.onerror = function () {
+      if (reader === r && r.ttsToken === token) stopTts(r, true);
+    };
+    try {
+      synth.speak(utter);
+    } catch (_) {
+      stopTts(r, true);
+      showToast(r, 'No se pudo iniciar la síntesis de voz');
+    }
+  }
+
+  function toggleTts(r) {
+    if (!r || reader !== r || !r.open) return;
+    if (r.ttsActive) {
+      stopTts(r, false);
+      return;
+    }
+    if (!window.speechSynthesis || typeof SpeechSynthesisUtterance === 'undefined') {
+      showToast(r, 'Tu navegador no soporta lectura en voz alta');
+      return;
+    }
+    r.playing = false;
+    updatePlayUI(r);
+    const readable = r.blocks.filter(function (b) { return b.min >= 0 && b.el && collapseSpace(b.el.textContent || '').length > 0; });
+    if (!readable.length) {
+      showToast(r, 'No hay texto para leer en voz alta');
+      return;
+    }
+    let startIdx = readable.findIndex(function (b) { return r.currentLine >= b.min && r.currentLine <= b.max; });
+    if (startIdx === -1) startIdx = readable.findIndex(function (b) { return b.min >= r.currentLine; });
+    if (startIdx === -1) startIdx = 0;
+
+    try { window.speechSynthesis.cancel(); } catch (_) { /* nada */ }
+    r.ttsToken = (r.ttsToken || 0) + 1;
+    r.ttsActive = true;
+    updateTtsUI(r);
+    showToast(r, 'Leyendo en voz alta (' + Number(settings.ttsRate || 1).toFixed(1) + '×)');
+    speakBlockAt(r, startIdx, r.ttsToken);
+  }
+
+  /* ------------------------------------------------------------------ *
    *  APERTURA, CIERRE Y APLICACIÓN DE MÓDULOS + ÓPTICA EN VIVO
    * ------------------------------------------------------------------ */
 
   function isAutoMode(mode) {
-    return mode === 'sweep' || mode === 'teleprompter';
+    return mode === 'sweep';
   }
 
   function openReader() {
@@ -4072,6 +4310,7 @@ function initLamparaLectora(adapter) {
       searchClose: shadow.getElementById('lf-search-close'),
       notesBtn: shadow.getElementById('lf-notes-btn'),
       notesBadge: shadow.getElementById('lf-notes-badge'),
+      ttsBtn: shadow.getElementById('lf-tts-btn'),
       lampBtn: shadow.getElementById('lf-lamp-btn'),
       lampHero: shadow.getElementById('lf-lamp-hero'),
       lampHeroState: shadow.getElementById('lf-lamp-hero-state'),
@@ -4127,11 +4366,13 @@ function initLamparaLectora(adapter) {
     const r = {
       open: true, host: host, shadow: shadow, refs: refs, lock: lock,
       docTitle: extracted.title || 'Documento',
+      totalWords: words,
       fromSelection: !!extracted.fromSelection,
       dir: extracted.dir === 'rtl' ? 'rtl' : 'ltr',
       highlights: savedHighlights,
       searchMatches: [], searchIndex: -1,
       searchOpen: false, tocOpen: false, notesOpen: false, settingsOpen: false,
+      ttsActive: false, ttsToken: 0,
       activeTab: 'quick',
       lines: [], totalLines: 0, currentLine: 0, lineProgress: 0,
       punctMeasured: false,
@@ -4141,7 +4382,8 @@ function initLamparaLectora(adapter) {
       targetLampPower: settings.lampOn ? 1 : 0,
       lampGain: settings.lampIntensity / 100,
       pointerX: null, pointerActive: false,
-      playing: isAutoMode(settings.sweepMode),
+      // Siempre abrir en pausa para que el texto no se escape al abrir en modo Barrido
+      playing: false,
       finished: false, pauseCooldown: 0,
       lastTs: 0, raf: 0,
       metrics: {
@@ -4151,7 +4393,7 @@ function initLamparaLectora(adapter) {
       },
       hideTimer: 0, toastTimer: 0, relayoutFrame: 0, resizeDebounce: 0,
       ro: null, audio: null, lastClickAt: 0, blocks: [],
-      lastPercent: -1, _lastLampX: null, _lastLampPower: null, _lastPaperY: null,
+      lastPercent: -1, _lastLampX: null, _lastLampPower: null, _lastPaperY: null, _lastWheelRot: null,
       lastOptics: null,
       disposed: false
     };
@@ -4161,7 +4403,6 @@ function initLamparaLectora(adapter) {
     diag.altL.toggles += 1;
     if (launcherHost) launcherHost.style.setProperty('display', 'none', 'important');
 
-    // Restaurar subrayados persistentes antes de aplicar ancla visual biónica
     if (r.highlights.length) restoreHighlightsInDOM(refs.content, r.highlights);
 
     applyAllModules(r, false);
@@ -4180,7 +4421,7 @@ function initLamparaLectora(adapter) {
     relayout(r, true);
 
     if (!r.fromSelection && r.totalLines > 3) {
-      const saved = loadPageProgress();
+      const saved = loadPageProgress(r.docTitle);
       if (saved && saved.line > 0 && saved.line < r.totalLines) {
         r.currentLine = saved.line;
         r.targetPaperY = paperTargetForLine(r, r.currentLine);
@@ -4194,6 +4435,7 @@ function initLamparaLectora(adapter) {
     updateProgressUI(r);
     updateLampUI(r);
     updatePlayUI(r);
+    updateTtsUI(r);
     updateNotesBadge(r);
     syncSettingsControls(r);
     showBar(r);
@@ -4215,6 +4457,7 @@ function initLamparaLectora(adapter) {
   function closeReader() {
     const r = reader;
     if (!r) return;
+    stopTts(r, true);
     savePageProgress(r);
     if (document.fullscreenElement === r.host && document.exitFullscreen) {
       try { document.exitFullscreen().catch(function () {}); } catch (_) { /* nada */ }
@@ -4296,12 +4539,12 @@ function initLamparaLectora(adapter) {
     const isRtl = optics.isRtl;
     const leadShift = (settings.parafovealBias / 100) * 20 * (isRtl ? -1 : 1);
     const soft = 35 + (settings.beamSoftness / 100) * 35;
-    const alpha = clamp((settings.lampIntensity / 100) * 0.48, 0.10, 0.62);
+    const alpha = clamp((settings.lampIntensity / 100) * 0.48, 0.14, 0.65);
     const cx = 50 + leadShift;
     r.refs.opticsBeam.style.background =
       'radial-gradient(ellipse ' + Math.round(soft) + '% 78% at ' + cx.toFixed(1) + '% 88%, ' +
       'rgb(' + lc.rgb + ' / ' + alpha.toFixed(2) + ') 0%, ' +
-      'rgb(' + lc.glowRgb + ' / ' + (alpha * 0.42).toFixed(2) + ') 46%, transparent 92%)';
+      'rgb(' + lc.glowRgb + ' / ' + (alpha * 0.45).toFixed(2) + ') 46%, transparent 92%)';
     r.refs.opticsKelvin.textContent = lc.kelvin + 'K · ' + settings.lampIntensity + '%';
     r.refs.opticsDir.textContent = isRtl ? '← RTL (auto)' : 'LTR →';
   }
@@ -4316,6 +4559,8 @@ function initLamparaLectora(adapter) {
     root.dataset.rail = settings.railStyle;
     root.dataset.lamp = settings.lampOn ? 'on' : 'off';
     root.dataset.lightStage = paper.isLightStage ? 'true' : 'false';
+    root.dataset.darkPaper = paper.isDarkPaper ? 'true' : 'false';
+    root.dataset.reducedMotion = settings.reducedMotion ? 'true' : 'false';
     root.dataset.layout = settings.pageLayout || 'sheet';
     root.dataset.dir = isRtl ? 'rtl' : 'ltr';
 
@@ -4708,13 +4953,14 @@ function initLamparaLectora(adapter) {
 
   function togglePlaying(r) {
     if (!r || reader !== r || !r.lines.length) return;
+    if (r.ttsActive) stopTts(r, true);
     if (!isAutoMode(settings.sweepMode)) {
-      settings.sweepMode = 'teleprompter';
+      settings.sweepMode = 'sweep';
       r.refs.root.dataset.mode = settings.sweepMode;
       r.playing = true; r.finished = false; r.lineProgress = 0;
       if (settings.humanPauses && !r.punctMeasured) relayout(r, false);
       saveSettings(); syncSettingsControls(r); applyAttenuation(r);
-      showToast(r, 'Teleprompter iniciado');
+      showToast(r, 'Barrido rítmico iniciado');
     } else if (r.playing) {
       r.playing = false;
       showToast(r, 'Lectura en pausa');
@@ -4733,6 +4979,7 @@ function initLamparaLectora(adapter) {
     settings.wpm = clamp(settings.wpm + delta, LIMITS.wpm[0], LIMITS.wpm[1]);
     saveSettings();
     syncSettingsControls(r);
+    updateProgressUI(r);
     showToast(r, 'Velocidad: ' + settings.wpm + ' ppm');
   }
 
@@ -4751,7 +4998,7 @@ function initLamparaLectora(adapter) {
     saveSettings();
     if (!r) return;
     r.targetLampPower = settings.lampOn ? 1 : 0;
-    r.playing = isAutoMode(settings.sweepMode);
+    r.playing = false;
     r.finished = false; r.lineProgress = 0;
     applyAllModules(r, true);
     syncSettingsControls(r);
@@ -4783,7 +5030,8 @@ function initLamparaLectora(adapter) {
     const keepBlocked = Array.isArray(settings.blockedHosts) ? settings.blockedHosts.slice() : [];
     settings = sanitizeSettings(Object.assign({}, DEFAULTS, { blockedHosts: keepBlocked }));
     saveSettings();
-    r.playing = isAutoMode(settings.sweepMode);
+    stopTts(r, true);
+    r.playing = false;
     r.finished = false; r.lineProgress = 0;
     r.targetLampPower = settings.lampOn ? 1 : 0;
     applyBionicReading(r, settings.bionicMode);
@@ -4818,86 +5066,59 @@ function initLamparaLectora(adapter) {
         if (line) {
           const charsPerSecond = Math.max(1, settings.wpm * 5 / 60);
           const paceScale = clamp(230 / Math.max(100, settings.wpm), 0.55, 1.45);
-          if (settings.sweepMode === 'teleprompter') {
-            const extra = settings.humanPauses ? (line.extraPause || 0) * 0.7 * paceScale : 0;
-            const lineDuration = Math.max(0.25, (line.chars / charsPerSecond) + extra);
-            const nextLine = r.lines[r.currentLine + 1];
-            r.lineProgress += dt / lineDuration;
-            if (r.lineProgress >= 1) {
+          let remaining = dt * charsPerSecond;
+          let guard = 0;
+          while (remaining > 0 && r.playing && guard < 6) {
+            guard += 1;
+            const prevProg = r.lineProgress;
+            const charsNeeded = line.chars * Math.max(0, 1 - prevProg);
+            if (remaining < charsNeeded) {
+              const nextProg = prevProg + remaining / line.chars;
+              let hitStop = null;
+              if (settings.humanPauses && line.pauses && line.pauses.length) {
+                for (let s = 0; s < line.pauses.length; s++) {
+                  const st = line.pauses[s];
+                  if (st.p > prevProg + 0.001 && st.p <= nextProg) { hitStop = st; break; }
+                }
+              }
+              if (hitStop) {
+                r.lineProgress = hitStop.p;
+                r.pauseCooldown = hitStop.dur * paceScale;
+                remaining = 0;
+              } else {
+                r.lineProgress = nextProg;
+                remaining = 0;
+              }
+            } else {
+              let tailStop = null;
+              if (settings.humanPauses && line.pauses && line.pauses.length) {
+                for (let s = 0; s < line.pauses.length; s++) {
+                  const st = line.pauses[s];
+                  if (st.p > prevProg + 0.001 && st.p < 0.96) { tailStop = st; break; }
+                }
+              }
+              if (tailStop) {
+                r.lineProgress = tailStop.p;
+                r.pauseCooldown = tailStop.dur * paceScale;
+                remaining = 0;
+                break;
+              }
+              remaining -= charsNeeded;
               const prevBlock = line.block;
               const hadPunct = line.pauseEnd;
               if (r.currentLine < r.lines.length - 1) {
-                r.currentLine += 1; r.lineProgress -= 1;
-                const newLine = r.lines[r.currentLine];
-                if (settings.humanPauses) {
-                  if (newLine.block !== prevBlock) r.pauseCooldown = 0.55 * paceScale;
-                  else if (hadPunct) r.pauseCooldown = 0.34 * paceScale;
-                }
+                r.currentLine += 1; r.lineProgress = 0;
+                line = r.lines[r.currentLine];
+                r.targetPaperY = paperTargetForLine(r, r.currentLine);
                 applyAttenuation(r); updateProgressUI(r);
+                if (settings.clickSound) playClick(r, 0.5);
+                if (settings.humanPauses) {
+                  if (line.block !== prevBlock) { r.pauseCooldown = 0.55 * paceScale; break; }
+                  if (hadPunct) { r.pauseCooldown = 0.34 * paceScale; break; }
+                }
               } else {
-                r.lineProgress = 1; r.finished = true; r.playing = false;
+                r.lineProgress = 1; r.finished = true; r.playing = false; remaining = 0;
                 updatePlayUI(r); updateProgressUI(r); showToast(r, 'Fin del documento');
-              }
-            }
-            const curY = paperTargetForLine(r, r.currentLine);
-            const nxtY = nextLine ? paperTargetForLine(r, r.currentLine + 1) : curY;
-            r.targetPaperY = curY + (nxtY - curY) * clamp(r.lineProgress, 0, 1);
-            r.paperY = r.targetPaperY;
-          } else {
-            let remaining = dt * charsPerSecond;
-            let guard = 0;
-            while (remaining > 0 && r.playing && guard < 6) {
-              guard += 1;
-              const prevProg = r.lineProgress;
-              const charsNeeded = line.chars * Math.max(0, 1 - prevProg);
-              if (remaining < charsNeeded) {
-                const nextProg = prevProg + remaining / line.chars;
-                let hitStop = null;
-                if (settings.humanPauses && line.pauses && line.pauses.length) {
-                  for (let s = 0; s < line.pauses.length; s++) {
-                    const st = line.pauses[s];
-                    if (st.p > prevProg + 0.001 && st.p <= nextProg) { hitStop = st; break; }
-                  }
-                }
-                if (hitStop) {
-                  r.lineProgress = hitStop.p;
-                  r.pauseCooldown = hitStop.dur * paceScale;
-                  remaining = 0;
-                } else {
-                  r.lineProgress = nextProg;
-                  remaining = 0;
-                }
-              } else {
-                let tailStop = null;
-                if (settings.humanPauses && line.pauses && line.pauses.length) {
-                  for (let s = 0; s < line.pauses.length; s++) {
-                    const st = line.pauses[s];
-                    if (st.p > prevProg + 0.001 && st.p < 0.96) { tailStop = st; break; }
-                  }
-                }
-                if (tailStop) {
-                  r.lineProgress = tailStop.p;
-                  r.pauseCooldown = tailStop.dur * paceScale;
-                  remaining = 0;
-                  break;
-                }
-                remaining -= charsNeeded;
-                const prevBlock = line.block;
-                const hadPunct = line.pauseEnd;
-                if (r.currentLine < r.lines.length - 1) {
-                  r.currentLine += 1; r.lineProgress = 0;
-                  line = r.lines[r.currentLine];
-                  r.targetPaperY = paperTargetForLine(r, r.currentLine);
-                  applyAttenuation(r); updateProgressUI(r);
-                  if (settings.clickSound) playClick(r, 0.5);
-                  if (settings.humanPauses) {
-                    if (line.block !== prevBlock) { r.pauseCooldown = 0.55 * paceScale; break; }
-                    if (hadPunct) { r.pauseCooldown = 0.34 * paceScale; break; }
-                  }
-                } else {
-                  r.lineProgress = 1; r.finished = true; r.playing = false; remaining = 0;
-                  updatePlayUI(r); updateProgressUI(r); showToast(r, 'Fin del documento');
-                }
               }
             }
           }
@@ -4914,19 +5135,20 @@ function initLamparaLectora(adapter) {
       targetX = r.metrics.centerX;
     }
 
-    const xEase = 1 - Math.exp(-dt * (settings.sweepMode === 'sweep' ? 18 : 12));
+    const snap = !!settings.reducedMotion;
+    const xEase = snap ? 1 : (1 - Math.exp(-dt * (settings.sweepMode === 'sweep' ? 18 : 12)));
     const dx = targetX - r.lampX;
-    if (Math.abs(dx) < 0.08) r.lampX = targetX;
+    if (Math.abs(dx) < 0.08 || snap) r.lampX = targetX;
     else { r.lampX += dx * xEase; keepGoing = true; }
 
-    const yEase = 1 - Math.exp(-dt * 10.5);
+    const yEase = snap ? 1 : (1 - Math.exp(-dt * 10.5));
     const dy = r.targetPaperY - r.paperY;
-    if (Math.abs(dy) < 0.14) r.paperY = r.targetPaperY;
+    if (Math.abs(dy) < 0.14 || snap) r.paperY = r.targetPaperY;
     else { r.paperY += dy * yEase; keepGoing = true; }
 
-    const pEase = 1 - Math.exp(-dt * 7.0);
+    const pEase = snap ? 1 : (1 - Math.exp(-dt * 7.0));
     const dp = r.targetLampPower - r.lampPower;
-    if (Math.abs(dp) < 0.004) r.lampPower = r.targetLampPower;
+    if (Math.abs(dp) < 0.004 || snap) r.lampPower = r.targetLampPower;
     else { r.lampPower += dp * pEase; keepGoing = true; }
 
     applyLampPosition(r);
@@ -4940,11 +5162,20 @@ function initLamparaLectora(adapter) {
     if (keepGoing) r.raf = window.requestAnimationFrame(function (nextTs) { frame(r, nextTs); });
   }
 
+  function applyKineticWheel(r) {
+    if (settings.reducedMotion) return;
+    const rot = Math.round((r.lampX * 1.15 + r.paperY * 0.55) * 10) / 10;
+    if (r._lastWheelRot === rot) return;
+    r._lastWheelRot = rot;
+    r.refs.root.style.setProperty('--wheel-rot', rot + 'deg');
+  }
+
   function applyLampPosition(r) {
     const val = Math.round(r.lampX * 100) / 100;
     if (r._lastLampX === val) return;
     r._lastLampX = val;
     r.refs.root.style.setProperty('--lamp-x', val.toFixed(2) + 'px');
+    applyKineticWheel(r);
   }
 
   function applyLampPower(r) {
@@ -4959,6 +5190,7 @@ function initLamparaLectora(adapter) {
     if (!force && r._lastPaperY === y) return;
     r._lastPaperY = y;
     r.refs.track.style.transform = 'translateY(' + (-y) + 'px)';
+    applyKineticWheel(r);
   }
 
   function applyAttenuation(r) {
@@ -4983,11 +5215,19 @@ function initLamparaLectora(adapter) {
     const current = total ? clamp(r.currentLine, 0, total - 1) : 0;
     const fraction = total ? clamp((current + clamp(r.lineProgress, 0, 1)) / total, 0, 1) : 0;
     const percent = total ? Math.round(fraction * 100) : 0;
-    r.refs.progressText.textContent = (total ? current + 1 : 0) + ' / ' + total + ' · ' + percent + '%';
+    let timePart = '';
+    if (r.totalWords > 0 && fraction < 0.99) {
+      const remWords = Math.max(0, Math.round(r.totalWords * (1 - fraction)));
+      const remMin = Math.max(1, Math.round(remWords / Math.max(120, settings.wpm)));
+      timePart = ' · ~' + remMin + 'm';
+    }
+    r.refs.progressText.textContent = (total ? current + 1 : 0) + ' / ' + total + ' · ' + percent + '%' + timePart;
     r.refs.progressWrap.setAttribute('aria-valuenow', String(percent));
     if (r.lastPercent !== fraction) {
       r.lastPercent = fraction;
-      r.refs.progressFill.style.transform = 'scaleX(' + fraction.toFixed(4) + ')';
+      const fracStr = fraction.toFixed(4);
+      r.refs.progressFill.style.transform = 'scaleX(' + fracStr + ')';
+      r.refs.root.style.setProperty('--read-progress', fracStr);
     }
   }
 
@@ -5080,6 +5320,7 @@ function initLamparaLectora(adapter) {
         else if (info.level === 'high') out.classList.add('is-warn');
       }
       else if (key === 'wpm') out.textContent = val + ' ppm';
+      else if (key === 'ttsRate') out.textContent = Number(val).toFixed(1).replace('.', ',') + '×';
       else if (key === 'bandLines') out.textContent = val + (val === 1 ? ' línea' : ' líneas');
       else out.textContent = String(val);
     });
@@ -5168,6 +5409,9 @@ function initLamparaLectora(adapter) {
     });
     refs.notesClose.addEventListener('click', function (e) { e.preventDefault(); setNotesOpen(r, false); });
     refs.notesCopy.addEventListener('click', function (e) { e.preventDefault(); exportHighlightsMarkdown(r); });
+    if (refs.ttsBtn) {
+      refs.ttsBtn.addEventListener('click', function (e) { e.preventDefault(); toggleTts(r); if (e.detail > 0) refs.ttsBtn.blur(); });
+    }
 
     refs.lampBtn.addEventListener('click', function (e) { e.preventDefault(); toggleLamp(r); if (e.detail > 0) refs.lampBtn.blur(); });
     refs.lampHero.addEventListener('click', function (e) { e.preventDefault(); toggleLamp(r); });
@@ -5340,7 +5584,7 @@ function initLamparaLectora(adapter) {
       return;
     }
     if (key === 'sweepMode') {
-      r.playing = isAutoMode(settings.sweepMode);
+      r.playing = false;
       r.finished = false; r.lineProgress = 0;
       const needPunctRelayout = settings.humanPauses && isAutoMode(settings.sweepMode) && !r.punctMeasured;
       applyAllModules(r, needPunctRelayout);
@@ -5348,8 +5592,22 @@ function initLamparaLectora(adapter) {
       updatePlayUI(r);
       syncSettingsControls(r);
       saveSettings();
-      showToast(r, MODE_LABELS[settings.sweepMode] || settings.sweepMode);
+      const modeMsg = isAutoMode(settings.sweepMode)
+        ? 'Barrido rítmico · pulsa Espacio para iniciar'
+        : (MODE_LABELS[settings.sweepMode] || settings.sweepMode);
+      showToast(r, modeMsg);
       wakeAnimation(r);
+      return;
+    }
+    if (key === 'wpm') {
+      syncSettingsControls(r);
+      updateProgressUI(r);
+      saveSettings();
+      return;
+    }
+    if (key === 'ttsRate') {
+      syncSettingsControls(r);
+      saveSettings();
       return;
     }
     if (key === 'humanPauses') {
@@ -5405,7 +5663,9 @@ function initLamparaLectora(adapter) {
 
     if (diag.panel && (e.altKey || e.ctrlKey || e.metaKey)) logKey(e, 'captura');
 
-    if (isAltLShortcut(e)) {
+    const disableGlobalAltL = !!(adapter && adapter.disableGlobalShortcut);
+
+    if (!disableGlobalAltL && isAltLShortcut(e)) {
       if (isHostBlocked() && !reader) return;
       if (!diag.panel) logKey(e, 'captura');
       altLKeyDownAt = performance.now();
@@ -5452,6 +5712,7 @@ function initLamparaLectora(adapter) {
       else if (r.settingsOpen) setSettingsOpen(r, false);
       else if (r.notesOpen) setNotesOpen(r, false);
       else if (r.tocOpen) setTocOpen(r, false);
+      else if (r.ttsActive) stopTts(r, false);
       else closeReader();
       return;
     }
@@ -5466,6 +5727,8 @@ function initLamparaLectora(adapter) {
       else stepLine(r, e.shiftKey ? -1 : 1);
     } else if (lower === 'p' || code === 'KeyP') {
       if (!e.repeat) togglePlaying(r);
+    } else if (lower === 'v' || code === 'KeyV') {
+      if (!e.repeat) toggleTts(r);
     } else if (key === '/' || code === 'Slash') {
       if (!e.repeat) setSearchOpen(r, true);
     } else if (lower === 't' || code === 'KeyT') {
@@ -5496,6 +5759,7 @@ function initLamparaLectora(adapter) {
   }
 
   function onKeyUp(e) {
+    if (adapter && adapter.disableGlobalShortcut) return;
     if (!isAltLShortcut(e)) return;
     if (isHostBlocked() && !reader) return;
     diag.altL.keyup += 1;
@@ -5616,6 +5880,7 @@ function initLamparaLectora(adapter) {
   window.addEventListener('pagehide', function () {
     if (reader) {
       const r = reader;
+      stopTts(r, true);
       savePageProgress(r);
       r.open = false; r.disposed = true; reader = null;
       if (r.raf) window.cancelAnimationFrame(r.raf);
@@ -5736,6 +6001,7 @@ function initLamparaLectora(adapter) {
   hydrateStorage(function () {
     const ctrl = initLamparaLectora({
       kind: 'extension-mv3',
+      disableGlobalShortcut: true,
       storage: extStorage
     });
     window.__LAMPARA_LECTORA_CTRL__ = ctrl;

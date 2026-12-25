@@ -1,6 +1,6 @@
 {
   "name": "lampara-lectora",
-  "version": "4.0.0",
+  "version": "4.1.0",
   "description": "Lámpara de Lectura Nocturna — Instrumento ergonómico de lectura web con óptica parafoveal direccional, iluminación circadiana, espaciado WCAG 2.1 y compilación dual (Userscript + Extensión Manifest V3).",
   "type": "module",
   "private": true,

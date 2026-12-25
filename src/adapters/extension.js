@@ -72,6 +72,7 @@ import { initLamparaLectora } from '../core/reader.js';
   hydrateStorage(function () {
     const ctrl = initLamparaLectora({
       kind: 'extension-mv3',
+      disableGlobalShortcut: true,
       storage: extStorage
     });
     window.__LAMPARA_LECTORA_CTRL__ = ctrl;

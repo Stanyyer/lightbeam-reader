@@ -1,26 +1,24 @@
-# Lámpara de Lectura Nocturna `v4.0.0`
+# Lámpara de Lectura Nocturna `v4.1.0`
 
-Instrumento ergonómico de lectura web con **óptica parafoveal direccional (LTR/RTL)**, **iluminación circadiana Dim-to-Warm**, **texturas procedurales de 512×512**, **espaciado accesible WCAG 2.1**, **subrayados persistentes en Markdown** y **compilación dual** desde un solo núcleo modular hacia **Tampermonkey** y **Extensión Manifest V3** (Chrome, Edge, Brave, Firefox).
+Instrumento ergonómico de lectura web con **máscara óptica universal de enfoque (Día, Nocturno y OLED Ámbar)**, **óptica parafoveal direccional (LTR/RTL)**, **iluminación circadiana Dim-to-Warm**, **lectura en voz alta sincronizada (TTS)**, **espaciado accesible WCAG 2.1**, **subrayados persistentes en Markdown** y **compilación dual** desde un solo núcleo modular hacia **Tampermonkey** y **Extensión Manifest V3** (Chrome, Edge, Brave, Firefox).
 
 ---
 
 ## Características principales
 
 - **Dashboard modular con 4 pestañas (`Inicio`, `Luz`, `Texto`, `Más`):**
-  - Controles rápidos (encendido/apagado de enfoque, tamaño `A−`/`A+`, 6 tarjetas visuales de ambiente y botón **Circadiano según hora local**).
+  - Controles rápidos (encendido/apagado de enfoque, tamaño `A−`/`A+`, 6 tarjetas visuales de ambiente, selector 2×2 de los 4 modos de enfoque y botón **Circadiano según hora local**).
   - **Mini-visor óptico en vivo** en la pestaña *Luz* que muestra inclinación parafoveal, dirección LTR/RTL y temperatura efectiva en Kelvin.
   - Selectores visuales (swatches de papel con polaridad `☀ Día` / `☾ Noche`, temperatura de color y material de hardware).
-- **Iluminación direccional mejorada:**
-  - Proyectada debajo de la capa de texto (`z-index: 6` vs `10`) para mantener la tinta siempre nítida.
-  - Interacción **Luz × Grano de Papel** (`mix-blend-mode: soft-light`) sobre texturas procedurales 512×512 (`Algodón`, `Verjurado`, `Lino`, `Liso`) sin dependencias externas.
-  - **Acoplamiento circadiano Dim-to-Warm:** al atenuar el brillo bajo 90%, la lámpara calienta progresivamente su espectro hacia 2000K.
-  - **Inversión automática RTL (`dir="rtl"`):** detecta artículos en árabe o hebreo e invierte automáticamente el adelanto parafoveal y la dirección del barrido.
-  - **Calibración honesta del contraste de entorno** basada en ANSI/IES RP-1-20 (`≤3:1` óptimo inmediato, `4–6:1` enfoque medio, `7–10:1` túnel nocturno).
-- **Accesibilidad y extracción moderna:**
-  - Controles completos de espaciado **WCAG 2.1 SC 1.4.12** (`letter-spacing`, `word-spacing`, `paragraph-spacing`, `line-height`) + botón de 1 clic *WCAG AA*.
-  - Extracción con soporte **MathML nativo** (KaTeX/MathJax), **flattening de Shadow DOM** (Web Components) y detección de clases utilitarias ocultas (`hidden`, `sr-only`, `invisible`).
-  - **Subrayados persistentes multibloque:** funciona en selecciones que cruzan párrafos o estilos inline (`<em>`, `<strong>`, `<a>`), con píldora flotante contextual `"Subrayar"`, panel lateral de notas y exportación en Markdown.
-  - **Pausas humanas (*clause wrap-up*)** y clic mecánico opcional de tono fijo (sin variación de pitch para minimizar ISE).
+- **Iluminación direccional y marcadores táctiles:**
+  - **Máscara óptica universal en Día, Nocturno y OLED Ámbar** + halo luminoso dedicado en temas oscuros (`.lf-dark-glow`) para que el foco sea siempre nítido y visible sin deslumbrar.
+  - **Marcadores mejorados:** carro mecánico con **rueda dentada cinética** y **filamento de progreso integrado en el eje**, **regleta acrílica iluminada por el borde** y atril superior.
+  - Interacción **Luz × Grano de Papel** (`mix-blend-mode: soft-light`) sobre texturas procedurales 512×512 (`Algodón`, `Verjurado`, `Lino`, `Liso`).
+  - **Acoplamiento circadiano Dim-to-Warm** + **inversión automática RTL (`dir="rtl"`)** + calibración honesta de contraste (ANSI/IES RP-1-20).
+- **Voz, accesibilidad y extracción moderna:**
+  - **Lectura en voz alta sincronizada (`V`):** lee párrafo a párrafo con `window.speechSynthesis` avanzando automáticamente la lámpara (`0,7×–1,8×`).
+  - Controles completos de espaciado **WCAG 2.1 SC 1.4.12** + perfil *WCAG AA* de 1 clic + **Reducir movimiento**.
+  - Extracción con **MathML nativo**, *flattening* de **Shadow DOM** y **subrayados persistentes multibloque** con exportación Markdown.
 
 ---
 

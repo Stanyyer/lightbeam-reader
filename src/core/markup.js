@@ -26,7 +26,8 @@ export const ICONS = Object.freeze({
   text: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7V5h16v2M12 5v14M9 19h6"/></svg>',
   sliders: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="currentColor"/><circle cx="15" cy="12" r="2" fill="currentColor"/><circle cx="11" cy="18" r="2" fill="currentColor"/></svg>',
   clock: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/></svg>',
-  copy: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>'
+  copy: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
+  voice: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/></svg>'
 });
 
 export function buildReaderMarkup(hostLabel) {
@@ -86,11 +87,12 @@ export function buildReaderMarkup(hostLabel) {
   const safeHost = hostLabel || 'este sitio';
 
   return `
-    <div class="lf-root" id="lf-root" data-mode="band" data-rail="classic_carriage" data-lamp="on" data-light-stage="false" data-layout="sheet" data-dir="ltr">
+    <div class="lf-root" id="lf-root" data-mode="band" data-rail="classic_carriage" data-lamp="on" data-light-stage="false" data-dark-paper="false" data-reduced-motion="false" data-layout="sheet" data-dir="ltr">
       <div class="lf-stage" id="lf-stage">
         <div class="lf-ambient" aria-hidden="true"></div>
         <div class="lf-column lf-paper" id="lf-paper" aria-hidden="true"></div>
         <div class="lf-column lf-paper-light" id="lf-paper-light" aria-hidden="true">
+          <div class="lf-dark-glow"></div>
           <div class="lf-light-spot"></div>
           <div class="lf-light-band"></div>
           <div class="lf-light-lectern"></div>
@@ -121,7 +123,7 @@ export function buildReaderMarkup(hostLabel) {
         <div class="lf-thin-ruler" aria-hidden="true"></div>
 
         <div class="lf-rail" aria-hidden="true">
-          <span class="lf-rail-bar"></span>
+          <span class="lf-rail-bar"><span class="lf-rail-progress" aria-hidden="true"></span></span>
           <span class="lf-stop lf-stop-left"></span>
           <span class="lf-stop lf-stop-right"></span>
         </div>
@@ -162,8 +164,9 @@ export function buildReaderMarkup(hostLabel) {
             ${ICONS.note}
             <span class="lf-badge" id="lf-notes-badge">0</span>
           </button>
+          <button type="button" class="lf-icon-btn" id="lf-tts-btn" aria-pressed="false" aria-label="Leer en voz alta (V)" title="Leer en voz alta sincronizado (V)">${ICONS.voice}</button>
           <button type="button" class="lf-icon-btn" id="lf-lamp-btn" aria-pressed="true" aria-label="Modo Enfoque / Hoja completa" title="Encendida: Enfoque · Apagada: Hoja completa">${ICONS.bulb}</button>
-          <button type="button" class="lf-icon-btn" id="lf-play-btn" aria-pressed="false" aria-label="Avance automático (Espacio / P)" title="Pausar / Reanudar avance automático (Espacio / P)">${ICONS.play}</button>
+          <button type="button" class="lf-icon-btn" id="lf-play-btn" aria-pressed="false" aria-label="Barrido automático (Espacio / P)" title="Iniciar / Pausar barrido automático (Espacio / P)">${ICONS.play}</button>
           <button type="button" class="lf-icon-btn" id="lf-full-btn" aria-label="Pantalla completa (F)" title="Pantalla completa (F)">${ICONS.full}</button>
           <button type="button" class="lf-settings-pill-btn" id="lf-settings-btn" aria-expanded="false" aria-label="Panel de control" title="Abrir panel de control">
             ${ICONS.gear}
@@ -245,17 +248,12 @@ export function buildReaderMarkup(hostLabel) {
               <div class="lf-card-head">
                 <span class="lf-card-title">Modo de enfoque</span>
               </div>
-              <label class="lf-field">
-                <select data-set="sweepMode" aria-label="Modo de enfoque">
-                  <option value="band">Banda de enfoque (recomendado)</option>
-                  <option value="lectern">Atril superior (luz fija)</option>
-                  <option value="paragraph">Párrafo activo</option>
-                  <option value="teleprompter">Teleprompter fluido</option>
-                  <option value="sweep">Barrido por línea</option>
-                  <option value="pointer">Seguir puntero</option>
-                  <option value="center">Foco suave centrado</option>
-                </select>
-              </label>
+              <div class="lf-seg-group cols-2">
+                <button type="button" class="lf-seg-btn" data-choice-key="sweepMode" data-choice-val="band">Banda</button>
+                <button type="button" class="lf-seg-btn" data-choice-key="sweepMode" data-choice-val="paragraph">Párrafo</button>
+                <button type="button" class="lf-seg-btn" data-choice-key="sweepMode" data-choice-val="sweep">Barrido</button>
+                <button type="button" class="lf-seg-btn" data-choice-key="sweepMode" data-choice-val="pointer">Puntero</button>
+              </div>
               <p class="lf-hint-text" id="lf-mode-desc"></p>
             </div>
           </section>
@@ -395,26 +393,32 @@ export function buildReaderMarkup(hostLabel) {
                 <span class="lf-card-title">Hardware y marcador</span>
               </div>
               <div class="lf-seg-group cols-2">
-                <button type="button" class="lf-seg-btn" data-choice-key="railStyle" data-choice-val="classic_carriage">Carro clásico</button>
+                <button type="button" class="lf-seg-btn" data-choice-key="railStyle" data-choice-val="classic_carriage">Carro cinético</button>
                 <button type="button" class="lf-seg-btn" data-choice-key="railStyle" data-choice-val="top_bar">Atril superior</button>
-                <button type="button" class="lf-seg-btn" data-choice-key="railStyle" data-choice-val="thin_ruler">Regla ultrafina</button>
+                <button type="button" class="lf-seg-btn" data-choice-key="railStyle" data-choice-val="thin_ruler">Regleta acrílica</button>
                 <button type="button" class="lf-seg-btn" data-choice-key="railStyle" data-choice-val="hidden">Sin marcador</button>
               </div>
               <div class="lf-seg-group">${hardwareSwatches}</div>
               <label class="lf-field">
                 <span class="lf-field-head"><span class="lf-field-label">Altura de lectura / riel</span><output data-out="railY"></output></span>
-                <input type="range" data-set="railY" min="48" max="70" step="0.5">
+                <input type="range" data-set="railY" min="46" max="68" step="0.5">
               </label>
             </div>
 
             <div class="lf-card">
               <div class="lf-card-head">
-                <span class="lf-card-title">Ritmo y ayudas opcionales</span>
+                <span class="lf-card-title">Ritmo, voz y accesibilidad</span>
               </div>
-              <label class="lf-field">
-                <span class="lf-field-head"><span class="lf-field-label">Velocidad automática</span><output data-out="wpm"></output></span>
-                <input type="range" data-set="wpm" min="100" max="500" step="10">
-              </label>
+              <div class="lf-settings-grid">
+                <label class="lf-field">
+                  <span class="lf-field-head"><span class="lf-field-label">Velocidad barrido</span><output data-out="wpm"></output></span>
+                  <input type="range" data-set="wpm" min="100" max="500" step="10">
+                </label>
+                <label class="lf-field">
+                  <span class="lf-field-head"><span class="lf-field-label">Velocidad voz (TTS)</span><output data-out="ttsRate"></output></span>
+                  <input type="range" data-set="ttsRate" min="0.7" max="1.8" step="0.1">
+                </label>
+              </div>
               <div class="lf-toggle-list">
                 <label class="lf-toggle-row">
                   <span class="lf-toggle-info">
@@ -422,6 +426,13 @@ export function buildReaderMarkup(hostLabel) {
                     <span class="lf-toggle-desc">Micro-pausas naturales en comas, puntos y saltos de párrafo.</span>
                   </span>
                   <input type="checkbox" data-set="humanPauses"><span class="lf-switch"></span>
+                </label>
+                <label class="lf-toggle-row">
+                  <span class="lf-toggle-info">
+                    <span class="lf-toggle-title">Reducir movimiento</span>
+                    <span class="lf-toggle-desc">Desactiva animaciones y suavizados para mayor calma visual.</span>
+                  </span>
+                  <input type="checkbox" data-set="reducedMotion"><span class="lf-switch"></span>
                 </label>
                 <label class="lf-toggle-row">
                   <span class="lf-toggle-info">
@@ -471,9 +482,9 @@ export function buildReaderMarkup(hostLabel) {
         <div class="lf-settings-foot">
           <span class="lf-settings-hint">
             <span class="lf-kbd-item"><kbd>Espacio</kbd> pausa</span>
+            <span class="lf-kbd-item"><kbd>V</kbd> voz</span>
             <span class="lf-kbd-item"><kbd>/</kbd> buscar</span>
             <span class="lf-kbd-item"><kbd>H</kbd> subrayar</span>
-            <span class="lf-kbd-item"><kbd>T</kbd> índice</span>
           </span>
           <button type="button" class="lf-reset-btn" id="lf-reset-btn">Restablecer</button>
         </div>
