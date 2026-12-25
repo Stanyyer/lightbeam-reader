@@ -1,6 +1,6 @@
 {
   "name": "lightbeam-reader",
-  "version": "4.2.1",
+  "version": "4.2.2",
   "description": "Lightbeam Reader: lector web ergonómico con máscara óptica universal (Día y OLED), iluminación circadiana, voz sincronizada (TTS), WCAG 2.1 y compilación para Tampermonkey, Chromium y Firefox MV3.",
   "type": "module",
   "private": true,

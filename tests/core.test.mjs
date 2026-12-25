@@ -105,21 +105,23 @@ test('v4.1 migrates legacy focus modes and keeps default intensity synced with L
   assert.ok(LIGHT_PRESETS.some((p) => p.value === DEFAULTS.lampIntensity));
 });
 
-test('v4.1 dark/OLED optics generate visible dark-band glow and real text focus dimming', () => {
+test('v4.1 dark/OLED optics generate subtle dark-band glow and real text focus dimming without washing out text', () => {
   const settings = sanitizeSettings({ paperTone: 'oled_amber', lampIntensity: 65, surroundContrast: 60 });
   const oled = computeOptics(settings, PAPER_MODULES.oled_amber, false);
-  assert.ok(oled.darkBandGlow >= 0.18, `Expected visible OLED glow >= 0.18, got ${oled.darkBandGlow}`);
+  assert.ok(oled.darkBandGlow >= 0.08 && oled.darkBandGlow <= 0.16, `Expected subtle OLED glow in [0.08, 0.16], got ${oled.darkBandGlow}`);
   assert.ok(oled.focusDim <= 0.45, `Expected surrounding text dimming <= 0.45, got ${oled.focusDim}`);
-  assert.ok(parseFloat(oled.vars['--light-boost']) >= 0.30);
+  assert.ok(parseFloat(oled.vars['--light-boost']) >= 0.10 && parseFloat(oled.vars['--light-boost']) <= 0.20);
 });
 
-test('v4.2 presets only change light/paper/contrast and never overwrite user guide, font, or mode', async () => {
-  const { PRESETS, resolvePresetKey } = await import('../src/core/config.js');
+test('v4.2 presets only change light/paper/contrast, match LIGHT_PRESETS, and never overwrite user guide, font, or mode', async () => {
+  const { PRESETS, LIGHT_PRESETS, resolvePresetKey } = await import('../src/core/config.js');
+  const allowedIntensities = new Set(LIGHT_PRESETS.map((p) => p.value));
   assert.deepEqual(Object.keys(PRESETS), ['daylight', 'sepia_warm', 'studio_night', 'oled_night']);
   for (const [name, preset] of Object.entries(PRESETS)) {
     assert.equal('railStyle' in preset.patch, false, `${name} should not override railStyle`);
     assert.equal('fontFamily' in preset.patch, false, `${name} should not override fontFamily`);
     assert.equal('sweepMode' in preset.patch, false, `${name} should not override sweepMode`);
+    assert.ok(allowedIntensities.has(preset.patch.lampIntensity), `${name} intensity ${preset.patch.lampIntensity} must exist in LIGHT_PRESETS`);
   }
   assert.equal(resolvePresetKey('studio'), 'studio_night');
   assert.equal(resolvePresetKey('cotton_book'), 'sepia_warm');

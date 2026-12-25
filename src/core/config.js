@@ -2,7 +2,7 @@
  *  MÓDULO 1: CONFIGURACIÓN, PRESETS, ÓPTICA DIRECCIONAL Y CIRCADIANA
  * ------------------------------------------------------------------ */
 
-export const VERSION = '4.2.1';
+export const VERSION = '4.2.2';
 export const STORAGE_KEY = 'lampara-lectora.settings.v4';
 export const LEGACY_STORAGE_KEY = 'lampara-lectora.settings.v3';
 export const PROGRESS_KEY = 'lampara-lectora.progress.v1';
@@ -324,7 +324,7 @@ export const PRESETS = Object.freeze({
     previewBeam: 'rgba(255, 232, 186, 0.45)',
     patch: {
       paperTone: 'dark_neutral', paperTexture: 'linen', textureStrength: 22,
-      lightTemp: 'neutral_white', lampOn: true, lampIntensity: 85,
+      lightTemp: 'neutral_white', lampOn: true, lampIntensity: 65,
       surroundContrast: 55, dimToWarm: true, hardwareMaterial: 'steel'
     }
   },
@@ -618,10 +618,10 @@ export function computeOptics(settings, paper, isRtl) {
   const dirSign = isRtl ? -1 : 1;
   const gain = clamp((Number(settings.lampIntensity) || 90) / 100, 0.15, 1.40);
 
-  // En papel oscuro/OLED usamos curva de raíz suave para que el haz cálido sea claramente visible
-  // incluso al 45-65% de intensidad sin deslumbrar la retina.
+  // En papel oscuro/OLED usamos un resplandor muy sutil para mantener el máximo contraste
+  // del texto claro sin generar franjas blanquecinas sobre el fondo oscuro.
   const realBoost = paper.isDarkPaper
-    ? clamp(0.16 + Math.pow(gain, 0.78) * 0.24, 0.14, 0.46)
+    ? clamp(0.06 + Math.pow(gain, 0.75) * 0.10, 0.05, 0.18)
     : (paper.isLightStage ? 0.36 : 0.56) * Math.pow(gain, 1.28);
 
   // Atenuación física del papel claro al bajar el brillo; en papel oscuro atenuamos el texto si es muy bajo
@@ -638,9 +638,9 @@ export function computeOptics(settings, paper, isRtl) {
   const focusDim = clamp(0.72 - surround * 0.58, 0.14, 0.62);
   const focusMid = clamp(focusDim + (1 - focusDim) * 0.48, 0.45, 0.84);
 
-  // Halo dedicado de banda en papel oscuro/OLED para iluminar suavemente el fondo tras la línea activa
+  // Halo dedicado de banda en papel oscuro/OLED: tenue y elegante tras la línea activa
   const darkBandGlow = paper.isDarkPaper
-    ? clamp(0.11 + gain * 0.16, 0.10, 0.32)
+    ? clamp(0.05 + gain * 0.08, 0.05, 0.15)
     : 0;
 
   const slitGlow = clamp(paper.isDarkPaper ? Math.max(0.55, gain) : gain, 0.25, 1.35);

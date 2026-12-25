@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.2.2] — 2026-12-25
+
+### Correcciones visuales (carro cinético, Solo luz y modo oscuro)
+- **Carro cinético sin tocar letras:** rediseñado con perfil ultradelgado (`14 px`, centrado exactamente en `--lamp-y`) e interlineado efectivo mínimo (`2.05`) cuando el carro está activo, dejando aire limpio arriba y abajo incluso con ajustes previos guardados.
+- **Sin franja blanca dura en *Estudio noche* + *Solo luz* + *Barrido*:** añadido un haz ovalado suave sin corte de deflector cuando `Solo luz` está activo, y recalibrado el resplandor de papel oscuro/OLED para mantener el texto claro nítido y sin apilar luz blanca detrás.
+- **Sincronización de presets con la barra superior:** `Estudio noche` usa `65%` (*Luz serena*) para que ningún ambiente muestre `"Personalizada"`.
+
 ## [4.2.1] — 2026-12-25
 
 ### Correcciones de auditoría y estabilidad

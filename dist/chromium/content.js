@@ -1,4 +1,4 @@
-/* Lightbeam Reader v4.2.1 · Content Script (Manifest V3) */
+/* Lightbeam Reader v4.2.2 · Content Script (Manifest V3) */
 
 (function () {
   'use strict';
@@ -8,7 +8,7 @@
  *  MÓDULO 1: CONFIGURACIÓN, PRESETS, ÓPTICA DIRECCIONAL Y CIRCADIANA
  * ------------------------------------------------------------------ */
 
-const VERSION = '4.2.1';
+const VERSION = '4.2.2';
 const STORAGE_KEY = 'lampara-lectora.settings.v4';
 const LEGACY_STORAGE_KEY = 'lampara-lectora.settings.v3';
 const PROGRESS_KEY = 'lampara-lectora.progress.v1';
@@ -330,7 +330,7 @@ const PRESETS = Object.freeze({
     previewBeam: 'rgba(255, 232, 186, 0.45)',
     patch: {
       paperTone: 'dark_neutral', paperTexture: 'linen', textureStrength: 22,
-      lightTemp: 'neutral_white', lampOn: true, lampIntensity: 85,
+      lightTemp: 'neutral_white', lampOn: true, lampIntensity: 65,
       surroundContrast: 55, dimToWarm: true, hardwareMaterial: 'steel'
     }
   },
@@ -624,10 +624,10 @@ function computeOptics(settings, paper, isRtl) {
   const dirSign = isRtl ? -1 : 1;
   const gain = clamp((Number(settings.lampIntensity) || 90) / 100, 0.15, 1.40);
 
-  // En papel oscuro/OLED usamos curva de raíz suave para que el haz cálido sea claramente visible
-  // incluso al 45-65% de intensidad sin deslumbrar la retina.
+  // En papel oscuro/OLED usamos un resplandor muy sutil para mantener el máximo contraste
+  // del texto claro sin generar franjas blanquecinas sobre el fondo oscuro.
   const realBoost = paper.isDarkPaper
-    ? clamp(0.16 + Math.pow(gain, 0.78) * 0.24, 0.14, 0.46)
+    ? clamp(0.06 + Math.pow(gain, 0.75) * 0.10, 0.05, 0.18)
     : (paper.isLightStage ? 0.36 : 0.56) * Math.pow(gain, 1.28);
 
   // Atenuación física del papel claro al bajar el brillo; en papel oscuro atenuamos el texto si es muy bajo
@@ -644,9 +644,9 @@ function computeOptics(settings, paper, isRtl) {
   const focusDim = clamp(0.72 - surround * 0.58, 0.14, 0.62);
   const focusMid = clamp(focusDim + (1 - focusDim) * 0.48, 0.45, 0.84);
 
-  // Halo dedicado de banda en papel oscuro/OLED para iluminar suavemente el fondo tras la línea activa
+  // Halo dedicado de banda en papel oscuro/OLED: tenue y elegante tras la línea activa
   const darkBandGlow = paper.isDarkPaper
-    ? clamp(0.11 + gain * 0.16, 0.10, 0.32)
+    ? clamp(0.05 + gain * 0.08, 0.05, 0.15)
     : 0;
 
   const slitGlow = clamp(paper.isDarkPaper ? Math.max(0.55, gain) : gain, 0.25, 1.35);
@@ -2312,12 +2312,24 @@ function buildReaderStyles() {
       mask-composite: intersect;
     }
 
+    .lf-root[data-rail="hidden"] .lf-light-spot {
+      background: radial-gradient(
+        ellipse calc(44vmin * var(--beam-spread) * 0.72) calc(var(--line-h) * (var(--band-lines) * 1.45 + 1.8))
+        at calc(var(--emit-x) + var(--lead-x) * 0.45) var(--fc),
+        rgb(var(--light-rgb) / calc(var(--light-boost) * 0.92)) 0%,
+        rgb(var(--glow-rgb) / calc(var(--light-boost) * 0.42)) 48%,
+        transparent 88%
+      );
+      -webkit-mask-image: none;
+      mask-image: none;
+    }
+
     .lf-root[data-rail="hidden"] .lf-light-band {
       background: linear-gradient(180deg,
-        transparent max(0px, calc(var(--fc) - var(--line-h) * (var(--band-lines) * 1.15 + 1.3))),
-        rgb(var(--light-rgb) / calc(var(--light-boost) * 0.56)) max(0px, calc(var(--fc) - var(--line-h) * 0.45)),
-        rgb(var(--light-rgb) / calc(var(--light-boost) * 0.92)) calc(var(--fc) + var(--line-h) * 0.52),
-        transparent calc(var(--fc) + var(--line-h) * 1.3)
+        transparent max(0px, calc(var(--fc) - var(--line-h) * (var(--band-lines) * 1.1 + 1.1))),
+        rgb(var(--light-rgb) / calc(var(--light-boost) * 0.65)) max(0px, calc(var(--fc) - var(--line-h) * 0.45)),
+        rgb(var(--light-rgb) / calc(var(--light-boost) * 0.85)) calc(var(--fc) + var(--line-h) * 0.45),
+        transparent calc(var(--fc) + var(--line-h) * (var(--band-lines) * 1.1 + 1.1))
       );
       -webkit-mask-image: none;
       mask-image: none;
@@ -2360,6 +2372,12 @@ function buildReaderStyles() {
 
     .lf-root[data-lamp="on"][data-mode="paragraph"] .lf-light-lectern { opacity: var(--lamp-power); }
 
+    /* En papel oscuro/OLED evitamos doble apilado de blanco tras texto blanco: .lf-dark-glow lleva la luz suave */
+    .lf-root[data-dark-paper="true"][data-lamp="on"] .lf-light-spot,
+    .lf-root[data-dark-paper="true"][data-lamp="on"] .lf-light-band {
+      opacity: calc(0.32 * var(--lamp-power));
+    }
+
     /* ---------- Penumbra Calibrada para Papeles Claros (debajo del texto) ---------- */
 
     .lf-vignette-spot, .lf-vignette-band {
@@ -2387,6 +2405,27 @@ function buildReaderStyles() {
           rgb(var(--vig-rgb) / 0.13) 62%,
           rgb(var(--vig-rgb) / 0.28) 86%,
           rgb(var(--vig-rgb) / 0.34) 100%
+        );
+    }
+
+    .lf-root[data-rail="hidden"] .lf-vignette-spot,
+    .lf-root[data-rail="top_bar"] .lf-vignette-spot {
+      background:
+        linear-gradient(180deg,
+          rgb(var(--vig-rgb) / 0.34) 0%,
+          rgb(var(--vig-rgb) / 0.12) max(0px, calc(var(--fc) - var(--line-h) * (var(--band-lines) * 0.8 + 1.4))),
+          rgb(var(--vig-rgb) / 0) max(0px, calc(var(--fc) - var(--line-h) * 0.65)),
+          rgb(var(--vig-rgb) / 0) calc(var(--fc) + var(--line-h) * 0.65),
+          rgb(var(--vig-rgb) / 0.14) calc(var(--fc) + var(--line-h) * (var(--band-lines) * 0.8 + 1.4)),
+          rgb(var(--vig-rgb) / 0.36) 100%
+        ),
+        radial-gradient(
+          ellipse calc(48vmin * var(--vig-spread) * 0.86) calc(var(--line-h) * (var(--band-lines) * 1.8 + 2.4))
+          at calc(var(--emit-x) + var(--lead-x) * 0.45) var(--fc),
+          rgb(var(--vig-rgb) / 0) 0%,
+          rgb(var(--vig-rgb) / 0) 36%,
+          rgb(var(--vig-rgb) / 0.14) 70%,
+          rgb(var(--vig-rgb) / 0.26) 100%
         );
     }
 
@@ -2631,85 +2670,83 @@ function buildReaderStyles() {
 
     .lf-carriage {
       position: absolute; left: 0; top: 0; z-index: 45;
-      width: 84px; height: 26px; padding: 0; border: 0; margin: 0; border-radius: 8px;
+      width: 72px; height: 14px; padding: 0; border: 0; margin: 0; border-radius: 7px;
       background: transparent; cursor: pointer; pointer-events: auto;
-      transform: translate3d(calc(var(--lamp-x) - 42px), calc(var(--lamp-y) - 14px), 0);
+      transform: translate3d(calc(var(--lamp-x) - 36px), calc(var(--lamp-y) - 7px), 0);
       will-change: transform; touch-action: manipulation; display: none;
     }
     .lf-bushing {
-      position: absolute; top: 10px; width: 6px; height: 7px; border-radius: 2px;
+      position: absolute; top: 4.5px; width: 5px; height: 5px; border-radius: 1.5px;
       background: linear-gradient(180deg, #ecd0a4 0%, #b98c52 46%, #684924 100%);
-      box-shadow: 0 1px 3px rgb(0 0 0 / 0.52), inset 0 1px 0 rgb(255 245 224 / 0.55);
+      box-shadow: 0 1px 2px rgb(0 0 0 / 0.50), inset 0 1px 0 rgb(255 245 224 / 0.55);
     }
     .lf-bushing-left { left: 1px; }
     .lf-bushing-right { right: 1px; }
     .lf-acrylic-lip {
-      position: absolute; left: 15px; right: 11px; top: 0px; height: 6px;
-      border-radius: 4px 4px 1px 1px;
-      background: linear-gradient(180deg, rgba(255,255,255,0.34) 0%, rgba(255,255,255,0.08) 55%, rgba(255,255,255,0.16) 100%);
-      border-top: 1px solid rgba(255,255,255,0.48);
-      border-left: 1px solid rgba(255,255,255,0.20);
-      border-right: 1px solid rgba(255,255,255,0.20);
-      box-shadow: 0 -1px 3px rgb(var(--light-rgb) / calc(0.24 * var(--lamp-power)));
+      position: absolute; left: 14px; right: 10px; top: 0px; height: 2.5px;
+      border-radius: 3px 3px 1px 1px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.40) 0%, rgba(255,255,255,0.12) 100%);
+      border-top: 0.75px solid rgba(255,255,255,0.52);
+      box-shadow: 0 -1px 3px rgb(var(--light-rgb) / calc(0.26 * var(--lamp-power)));
       pointer-events: none;
     }
     .lf-carriage-body {
-      position: absolute; left: 14px; right: 8px; top: 6px; height: 16px;
-      border-radius: 6px 8px 8px 6px;
+      position: absolute; left: 12px; right: 7px; top: 2px; height: 10px;
+      border-radius: 4px 6px 6px 4px;
       background: var(--body-grad);
       border: 1px solid var(--ui-line);
-      box-shadow: 0 6px 14px rgb(0 0 0 / 0.52), 0 2px 4px rgb(0 0 0 / 0.38), inset 0 1px 0 rgb(255 255 255 / 0.34), inset 0 -1.5px 0 rgb(0 0 0 / 0.72);
+      box-shadow: 0 3px 8px rgb(0 0 0 / 0.48), 0 1px 2px rgb(0 0 0 / 0.36), inset 0 1px 0 rgb(255 255 255 / 0.34), inset 0 -1px 0 rgb(0 0 0 / 0.70);
       overflow: hidden;
     }
     .lf-carriage-body::before {
-      content: ""; position: absolute; left: 6px; right: 6px; top: 11px; height: 1px;
+      content: ""; position: absolute; left: 5px; right: 5px; top: 6.5px; height: 1px;
       background: linear-gradient(90deg, transparent, var(--ui-line), transparent);
     }
     .lf-carriage-body::after {
-      content: ""; position: absolute; left: 7px; top: 4px; width: 3px; height: 3px; border-radius: 50%;
+      content: ""; position: absolute; left: 6px; top: 3px; width: 2.5px; height: 2.5px; border-radius: 50%;
       background: radial-gradient(circle at 35% 30%, #ffffff, var(--rivet-color) 55%, #181818);
-      box-shadow: 30px 0 0 -0.1px var(--rivet-color); opacity: 0.85;
+      box-shadow: 24px 0 0 -0.1px var(--rivet-color); opacity: 0.85;
     }
-    /* Rueda dentada cinética: rota suavemente con el avance de lectura */
+    /* Rueda dentada cinética compacta: rota suavemente con el avance de lectura */
     .lf-wheel {
-      position: absolute; left: 5px; top: 5px; width: 19px; height: 19px; border-radius: 50%;
+      position: absolute; left: 4px; top: 0.5px; width: 13px; height: 13px; border-radius: 50%;
       background: repeating-conic-gradient(from 0deg, var(--wheel-tooth-a) 0 10deg, var(--wheel-tooth-b) 10deg 20deg);
-      border: 1.5px solid var(--wheel-rim);
-      box-shadow: 0 2px 5px rgb(0 0 0 / 0.55), inset 0 0 0 1.5px #1a1c20, 0 0 0 1px rgb(0 0 0 / 0.45);
+      border: 1px solid var(--wheel-rim);
+      box-shadow: 0 1.5px 4px rgb(0 0 0 / 0.52), inset 0 0 0 1px #1a1c20, 0 0 0 1px rgb(0 0 0 / 0.42);
       transform: rotate(var(--wheel-rot));
       will-change: transform;
     }
     .lf-wheel::before {
-      content: ""; position: absolute; inset: 5px; border-radius: 50%;
+      content: ""; position: absolute; inset: 3.5px; border-radius: 50%;
       background: var(--wheel-hub); box-shadow: inset 0 0 0 1px rgb(15 15 18 / 0.6);
     }
     .lf-wheel::after {
-      content: ""; position: absolute; left: 50%; top: 50%; width: 7px; height: 1.2px;
+      content: ""; position: absolute; left: 50%; top: 50%; width: 5px; height: 1px;
       background: rgb(20 20 24 / 0.72); transform: translate(-50%, -50%) rotate(-32deg); border-radius: 2px;
     }
     .lf-slit {
-      position: absolute; left: 50%; top: 5px; width: var(--slit-w); height: 3px; transform: translateX(-50%); border-radius: 99px;
+      position: absolute; left: 50%; top: 2.5px; width: var(--slit-w); height: 2.5px; transform: translateX(-50%); border-radius: 99px;
       transition: width 0.12s ease-out;
       background:
-        radial-gradient(circle 2.4px at 20% 50%, #ffffff 0%, rgb(var(--light-rgb) / 0.88) 55%, transparent 100%),
-        radial-gradient(circle 2.6px at 50% 50%, #ffffff 0%, rgb(var(--light-rgb) / 0.94) 55%, transparent 100%),
-        radial-gradient(circle 2.4px at 80% 50%, #ffffff 0%, rgb(var(--light-rgb) / 0.88) 55%, transparent 100%),
+        radial-gradient(circle 2px at 20% 50%, #ffffff 0%, rgb(var(--light-rgb) / 0.88) 55%, transparent 100%),
+        radial-gradient(circle 2.2px at 50% 50%, #ffffff 0%, rgb(var(--light-rgb) / 0.94) 55%, transparent 100%),
+        radial-gradient(circle 2px at 80% 50%, #ffffff 0%, rgb(var(--light-rgb) / 0.88) 55%, transparent 100%),
         linear-gradient(180deg, rgb(var(--light-rgb) / 0.46) 0%, rgb(var(--light-rgb) / 0.86) 55%, rgb(var(--light-rgb) / 0.38) 100%);
       border: 0;
       box-shadow:
-        inset 0 1px 1.2px rgba(0, 0, 0, 0.38),
+        inset 0 0.8px 1px rgba(0, 0, 0, 0.36),
         0 0.5px 0 rgba(255, 255, 255, 0.28),
-        0 -1px calc(7px * var(--slit-glow)) rgb(var(--light-rgb) / calc(0.72 * var(--slit-glow) * var(--lamp-power)));
+        0 -1px calc(6px * var(--slit-glow)) rgb(var(--light-rgb) / calc(0.70 * var(--slit-glow) * var(--lamp-power)));
       opacity: calc(0.22 + 0.78 * var(--slit-glow) * var(--lamp-power));
     }
     .lf-lever {
-      position: absolute; right: 6px; top: 11px; width: 8px; height: 3.5px; border-radius: 2px;
-      background: var(--lever-grad); box-shadow: 0 1px 3px rgb(0 0 0 / 0.55), inset 0 1px 0 rgb(255 255 255 / 0.35);
-      transform: rotate(-24deg); transform-origin: left center;
+      position: absolute; right: 5px; top: 6px; width: 6px; height: 2.5px; border-radius: 1.5px;
+      background: var(--lever-grad); box-shadow: 0 1px 2px rgb(0 0 0 / 0.50), inset 0 1px 0 rgb(255 255 255 / 0.35);
+      transform: rotate(-22deg); transform-origin: left center;
     }
     .lf-knob {
-      position: absolute; right: 14px; top: 8px; width: 6px; height: 6px; border-radius: 50%;
-      background: var(--knob-grad); box-shadow: 0 1px 2px rgb(0 0 0 / 0.6);
+      position: absolute; right: 12px; top: 4.5px; width: 4.5px; height: 4.5px; border-radius: 50%;
+      background: var(--knob-grad); box-shadow: 0 1px 2px rgb(0 0 0 / 0.55);
     }
     .lf-carriage[aria-pressed="false"] .lf-knob { filter: brightness(0.7); }
 
@@ -4784,9 +4821,12 @@ function initLamparaLectora(adapter) {
     const mTex = getMetalTextureUrl(hw.texKind);
     root.style.setProperty('--metal-tex', mTex ? 'url("' + mTex + '")' : 'none');
 
+    const effectiveLeading = settings.railStyle === 'classic_carriage'
+      ? Math.max(Number(settings.lineHeight) || 1.85, 2.05)
+      : settings.lineHeight;
     root.style.setProperty('--reading-font', FONT_STACKS[settings.fontFamily] || FONT_STACKS.sans);
     root.style.setProperty('--font-size', settings.fontSize + 'px');
-    root.style.setProperty('--leading', String(settings.lineHeight));
+    root.style.setProperty('--leading', String(effectiveLeading));
     root.style.setProperty('--letter-spacing', settings.letterSpacing + 'em');
     root.style.setProperty('--word-spacing', settings.wordSpacing + 'em');
     root.style.setProperty('--para-spacing', settings.paragraphSpacing + 'em');

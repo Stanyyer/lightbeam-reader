@@ -33,15 +33,15 @@ Cuando abres una página larga llena de anuncios, menús o fondos muy brillantes
 
 ---
 
-## Descarga rápida (`v4.2.1`)
+## Descarga rápida (`v4.2.2`)
 
 Todos los archivos listos para usar están en la sección de **[Releases](https://github.com/Stanyyer/lightbeam-reader/releases/latest)**:
 
 | Navegador / Formato | Archivo |
 |---|---|
-| **Chrome, Edge, Brave, Opera, Vivaldi** | [`lightbeam-reader-chromium-v4.2.1.zip`](https://github.com/Stanyyer/lightbeam-reader/releases/download/v4.2.1/lightbeam-reader-chromium-v4.2.1.zip) |
-| **Firefox (109+)** | [`lightbeam-reader-firefox-v4.2.1.xpi`](https://github.com/Stanyyer/lightbeam-reader/releases/download/v4.2.1/lightbeam-reader-firefox-v4.2.1.xpi) |
-| **Tampermonkey / Violentmonkey** | [`lightbeam-reader.user.js`](https://github.com/Stanyyer/lightbeam-reader/releases/download/v4.2.1/lightbeam-reader.user.js) |
+| **Chrome, Edge, Brave, Opera, Vivaldi** | [`lightbeam-reader-chromium-v4.2.2.zip`](https://github.com/Stanyyer/lightbeam-reader/releases/download/v4.2.2/lightbeam-reader-chromium-v4.2.2.zip) |
+| **Firefox (109+)** | [`lightbeam-reader-firefox-v4.2.2.xpi`](https://github.com/Stanyyer/lightbeam-reader/releases/download/v4.2.2/lightbeam-reader-firefox-v4.2.2.xpi) |
+| **Tampermonkey / Violentmonkey** | [`lightbeam-reader.user.js`](https://github.com/Stanyyer/lightbeam-reader/releases/download/v4.2.2/lightbeam-reader.user.js) |
 
 > **Nota:** por ahora no está publicada en Chrome Web Store ni en Firefox Add-ons, así que se instala manualmente en menos de 1 minuto siguiendo los pasos de abajo.
 
@@ -50,7 +50,7 @@ Todos los archivos listos para usar están en la sección de **[Releases](https:
 ## Instrucciones de instalación
 
 ### Opción 1: Chrome, Edge, Brave, Opera o Vivaldi (Chromium)
-1. Descarga **`lightbeam-reader-chromium-v4.2.1.zip`** desde el [Release v4.2.1](https://github.com/Stanyyer/lightbeam-reader/releases/latest) y **descomprímelo** en una carpeta (por ejemplo, `Documentos/lightbeam-reader`).
+1. Descarga **`lightbeam-reader-chromium-v4.2.2.zip`** desde el [Release v4.2.2](https://github.com/Stanyyer/lightbeam-reader/releases/latest) y **descomprímelo** en una carpeta (por ejemplo, `Documentos/lightbeam-reader`).
 2. Abre la página de extensiones de tu navegador:
    - Chrome: `chrome://extensions`
    - Edge: `edge://extensions`
@@ -60,16 +60,16 @@ Todos los archivos listos para usar están en la sección de **[Releases](https:
 5. *(Opcional)* Fija el icono de la lámpara en tu barra de herramientas para tenerlo siempre a mano.
 
 ### Opción 2: Firefox (109 o superior)
-1. Descarga **`lightbeam-reader-firefox-v4.2.1.xpi`** desde el [Release v4.2.1](https://github.com/Stanyyer/lightbeam-reader/releases/latest) (o clona el repo y usa `dist/firefox/`).
+1. Descarga **`lightbeam-reader-firefox-v4.2.2.xpi`** desde el [Release v4.2.2](https://github.com/Stanyyer/lightbeam-reader/releases/latest) (o clona el repo y usa `dist/firefox/`).
 2. En la barra de direcciones, abre: `about:debugging#/runtime/this-firefox`
-3. Haz clic en **Cargar complemento temporal…** y selecciona el archivo **`lightbeam-reader-firefox-v4.2.1.xpi`** (o `dist/firefox/manifest.json` si usas la carpeta descomprimida).
+3. Haz clic en **Cargar complemento temporal…** y selecciona el archivo **`lightbeam-reader-firefox-v4.2.2.xpi`** (o `dist/firefox/manifest.json` si usas la carpeta descomprimida).
 4. ¡Listo! Ya verás el icono de la lámpara en la barra superior.
 
 > **Tip Firefox:** en la versión estándar de Firefox, los complementos temporales sin firma de tienda se desactivan al cerrar el navegador. Si usas *Firefox Developer Edition* o *Nightly*, puedes instalar el `.xpi` de forma permanente activando `xpinstall.signatures.required = false` en `about:config`.
 
 ### Opción 3: Userscript (Tampermonkey / Violentmonkey)
 1. Asegúrate de tener instalada la extensión **Tampermonkey** o **Violentmonkey**.
-2. Abre **[`lightbeam-reader.user.js`](https://github.com/Stanyyer/lightbeam-reader/releases/download/v4.2.1/lightbeam-reader.user.js)** (o el archivo [Raw](https://raw.githubusercontent.com/Stanyyer/lightbeam-reader/main/dist/lightbeam-reader.user.js)).
+2. Abre **[`lightbeam-reader.user.js`](https://github.com/Stanyyer/lightbeam-reader/releases/download/v4.2.2/lightbeam-reader.user.js)** (o el archivo [Raw](https://raw.githubusercontent.com/Stanyyer/lightbeam-reader/main/dist/lightbeam-reader.user.js)).
 3. Tu gestor te preguntará si deseas instalar el script: haz clic en **Instalar**.
 
 ---

@@ -1169,9 +1169,12 @@ export function initLamparaLectora(adapter) {
     const mTex = getMetalTextureUrl(hw.texKind);
     root.style.setProperty('--metal-tex', mTex ? 'url("' + mTex + '")' : 'none');
 
+    const effectiveLeading = settings.railStyle === 'classic_carriage'
+      ? Math.max(Number(settings.lineHeight) || 1.85, 2.05)
+      : settings.lineHeight;
     root.style.setProperty('--reading-font', FONT_STACKS[settings.fontFamily] || FONT_STACKS.sans);
     root.style.setProperty('--font-size', settings.fontSize + 'px');
-    root.style.setProperty('--leading', String(settings.lineHeight));
+    root.style.setProperty('--leading', String(effectiveLeading));
     root.style.setProperty('--letter-spacing', settings.letterSpacing + 'em');
     root.style.setProperty('--word-spacing', settings.wordSpacing + 'em');
     root.style.setProperty('--para-spacing', settings.paragraphSpacing + 'em');
