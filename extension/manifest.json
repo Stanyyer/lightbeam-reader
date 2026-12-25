@@ -1,0 +1,38 @@
+{
+  "manifest_version": 3,
+  "name": "Lámpara de Lectura Nocturna",
+  "short_name": "Lámpara Lectora",
+  "version": "4.0.0",
+  "description": "Instrumento ergonómico de lectura web con óptica parafoveal direccional (LTR/RTL), iluminación circadiana Dim-to-Warm, espaciado WCAG 2.1 y notas en Markdown.",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "Lámpara de Lectura (Alt+L)",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "commands": {
+    "toggle-reader": {
+      "suggested_key": {
+        "default": "Alt+L",
+        "mac": "Alt+L"
+      },
+      "description": "Activar o cerrar Lámpara de Lectura en la pestaña actual"
+    }
+  }
+}

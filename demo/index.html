@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2312161e'/%3E%3Ccircle cx='16' cy='15' r='8' fill='%23e8c27a' opacity='.35'/%3E%3Crect x='7' y='21' width='18' height='3' rx='1.5' fill='%23e8c27a'/%3E%3C/svg%3E">
+  <title>Demo · Lámpara de Lectura Nocturna v4.0</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+      background: #f5f7fa;
+      color: #18202c;
+      line-height: 1.7;
+    }
+    .banner {
+      background: #101319;
+      color: #eef2f6;
+      padding: 16px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    .banner button {
+      background: #e8c27a;
+      color: #121316;
+      border: 0;
+      border-radius: 8px;
+      padding: 9px 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .banner button.sec {
+      background: rgba(255,255,255,0.1);
+      color: #eef2f6;
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+    main {
+      max-width: 780px;
+      margin: 36px auto 80px;
+      padding: 0 24px;
+    }
+    article {
+      background: #ffffff;
+      padding: 40px 44px;
+      border-radius: 14px;
+      box-shadow: 0 8px 30px rgba(15, 23, 42, 0.06);
+    }
+    .hidden { display: none; }
+    .ad-banner { background: #fee2e2; padding: 12px; margin: 16px 0; border-radius: 8px; }
+    blockquote { border-left: 3px solid #64748b; padding-left: 16px; color: #334155; font-style: italic; }
+  </style>
+</head>
+<body>
+  <header class="banner">
+    <div>
+      <strong>Lámpara de Lectura Nocturna v4.0</strong> · Banco de pruebas interactivo
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button type="button" id="open-reader-btn">Abrir Lámpara (Alt+L)</button>
+      <button type="button" class="sec" id="toggle-rtl-btn">Probar artículo RTL (Árabe)</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="ad-banner">Anuncio simulado que el extractor debe eliminar automáticamente.</div>
+    <div class="hidden">Texto oculto con clase utilitaria Tailwind (debe ser ignorado).</div>
+
+    <article id="demo-article">
+      <h1>Ergonomía óptica, rango perceptual y diseño de lectores digitales</h1>
+      <p>
+        La lectura prolongada en pantalla impone exigencias perceptuales muy distintas a las del papel impreso.
+        Mientras el papel refleja la luz ambiental de manera difusa, un monitor emite radiación directa hacia la retina,
+        rodeando frecuentemente el texto principal con barras laterales, alertas y elementos de recirculación que
+        compiten por la atención visual.
+      </p>
+
+      <h2>1. El rango perceptual asimétrico de Rayner</h2>
+      <p>
+        En lectores competentes de lenguas alfabéticas escritas de izquierda a derecha, la ventana efectiva de información
+        captada durante cada fijación ocular no es simétrica: abarca aproximadamente <em>3 a 4 caracteres a la izquierda</em>
+        del punto de fijación y entre <strong>14 y 15 espacios hacia la derecha</strong>. Esta asimetría permite
+        previsualizar la longitud y las letras iniciales de la palabra siguiente antes de ejecutar el movimiento sacádico.
+      </p>
+      <blockquote>
+        La orientación del adelanto parafoveal responde a la asignación direccional de la atención lectora: se invierte
+        hacia la izquierda en idiomas como el árabe o el hebreo.
+      </blockquote>
+
+      <h2>2. Luminancia, contraste de entorno e higiene circadiana</h2>
+      <p>
+        Las normas internacionales de ergonomía lumínica (ANSI/IES RP-1-20 y DIN EN 12464-1) recomiendan mantener una
+        razón de luminancia de hasta 3:1 entre la tarea visual y su entorno inmediato, reservando relaciones de hasta
+        10:1 únicamente para superficies remotas. Asimismo, el consenso circadiano de Brown et al. (2022) establece que
+        durante las tres horas previas al descanso nocturno conviene mantener la iluminancia melanópica por debajo de
+        10 lux melanopic EDI.
+      </p>
+
+      <h2>3. Preservación de fórmulas matemáticas (MathML)</h2>
+      <p>
+        A diferencia de los extractores clásicos que descartan cualquier fórmula científica, la versión 4.0 conserva
+        estructuras MathML nativas como la relación de iluminancia efectiva y el decaimiento exponencial:
+      </p>
+      <math display="block" xmlns="http://www.w3.org/1998/Math/MathML">
+        <mrow>
+          <msub><mi>E</mi><mtext>mel</mtext></msub>
+          <mo>=</mo>
+          <mfrac>
+            <mrow><msub><mi>E</mi><mi>v</mi></msub><mo>⋅</mo><msub><mi>γ</mi><mtext>mel</mtext></msub></mrow>
+            <msup><mi>d</mi><mn>2</mn></msup>
+          </mfrac>
+        </mrow>
+      </math>
+
+      <h2>4. Extracción desde Shadow DOM (Web Components)</h2>
+      <demo-shadow-note></demo-shadow-note>
+
+      <h2>5. Espaciado accesible WCAG 2.1 y pausas sintácticas</h2>
+      <p>
+        El criterio WCAG 2.1 SC 1.4.12 exige soportar interlineado de al menos 1,5×, espacio entre párrafos de 2×,
+        espaciado entre letras de 0,12 em y espaciado entre palabras de 0,16 em sin pérdida de legibilidad. Al mismo
+        tiempo, las micro-pausas en comas, puntos y saltos de párrafo reflejan el efecto cognitivo de cierre de cláusula
+        (<em>clause wrap-up</em>).
+      </p>
+    </article>
+
+    <article id="rtl-article" dir="rtl" lang="ar" style="display:none;">
+      <h1>بيئة القراءة المريحة والمدى الإدراكي في اللغة العربية</h1>
+      <p>
+        تُظهر دراسات تتبع حركة العين في القراءة العربية والعبرية أن المدى الإدراكي الفعّال يتسع بشكل غير متماثل نحو اليسار،
+        حيث يسبق الانتباه البصري الكلمات القادمة في اتجاه القراءة من اليمين إلى اليسار.
+      </p>
+      <p>
+        تقوم أداة مصباح القراءة الليلي تلقائيًا بعكس ميل الشعاع الضوئي والانحياز الجارمركزي نحو اليسار لتوفير معاينة بصرية
+        مريحة دون إجهاد العين أثناء القراءة الطويلة.
+      </p>
+    </article>
+  </main>
+
+  <script>
+    // Web Component de prueba con Shadow DOM abierto para verificar el flattening del extractor
+    class DemoShadowNote extends HTMLElement {
+      constructor() {
+        super();
+        const shadow = this.attachShadow({ mode: 'open' });
+        shadow.innerHTML = '<p>Este párrafo vive dentro de un <strong>Web Component con Shadow DOM abierto</strong> y es extraído e integrado automáticamente por Lámpara de Lectura v4.0.</p>';
+      }
+    }
+    customElements.define('demo-shadow-note', DemoShadowNote);
+  </script>
+  <script src="/dist/lampara-lectora.user.js"></script>
+  <script>
+    document.getElementById('open-reader-btn').addEventListener('click', function () {
+      if (window.__LAMPARA_LECTORA_CTRL__) window.__LAMPARA_LECTORA_CTRL__.toggleReader(true);
+    });
+    let rtlMode = false;
+    document.getElementById('toggle-rtl-btn').addEventListener('click', function () {
+      rtlMode = !rtlMode;
+      document.getElementById('demo-article').style.display = rtlMode ? 'none' : 'block';
+      document.getElementById('rtl-article').style.display = rtlMode ? 'block' : 'none';
+      this.textContent = rtlMode ? 'Volver al artículo LTR (Español)' : 'Probar artículo RTL (Árabe)';
+    });
+  </script>
+</body>
+</html>

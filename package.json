@@ -1,0 +1,26 @@
+{
+  "name": "lampara-lectora",
+  "version": "4.0.0",
+  "description": "Lámpara de Lectura Nocturna — Instrumento ergonómico de lectura web con óptica parafoveal direccional, iluminación circadiana, espaciado WCAG 2.1 y compilación dual (Userscript + Extensión Manifest V3).",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "check": "npm run build && node --check dist/lampara-lectora.user.js && node --check dist/extension/content.js && node --check dist/extension/background.js && node --check dist/extension/popup.js && npm test",
+    "preview": "node scripts/preview.mjs"
+  },
+  "keywords": [
+    "reader-mode",
+    "tampermonkey",
+    "userscript",
+    "chrome-extension",
+    "manifest-v3",
+    "accessibility",
+    "wcag",
+    "ergonomics",
+    "reading"
+  ],
+  "author": "Freebuff",
+  "license": "MIT"
+}
