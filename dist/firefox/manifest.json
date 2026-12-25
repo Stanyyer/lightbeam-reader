@@ -1,0 +1,54 @@
+{
+  "manifest_version": 3,
+  "name": "Lámpara de Lectura Nocturna",
+  "short_name": "Lámpara Lectora",
+  "version": "4.1.0",
+  "description": "Instrumento ergonómico de lectura web con máscara óptica universal (Día y OLED), óptica parafoveal LTR/RTL, Dim-to-Warm, voz sincronizada (TTS) y notas en Markdown.",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage"
+  ],
+  "background": {
+    "scripts": [
+      "background.js"
+    ]
+  },
+  "action": {
+    "default_title": "Lámpara de Lectura (Alt+L)",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "96": "icons/icon96.png",
+    "128": "icons/icon128.png"
+  },
+  "commands": {
+    "toggle-reader": {
+      "suggested_key": {
+        "default": "Alt+L",
+        "mac": "Alt+L"
+      },
+      "description": "Activar o cerrar Lámpara de Lectura en la pestaña actual"
+    }
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "lampara-lectora@stanyyer.github.io",
+      "strict_min_version": "109.0",
+      "data_collection_permissions": {
+        "required": [
+          "none"
+        ]
+      }
+    }
+  }
+}

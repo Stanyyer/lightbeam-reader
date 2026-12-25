@@ -21,11 +21,13 @@ const CORE_FILES = [
   'src/core/reader.js'
 ];
 
+const ICON_SIZES = [16, 32, 48, 96, 128];
+
 const USERSCRIPT_BANNER = `// ==UserScript==
 // @name         Lámpara de Lectura Nocturna
 // @namespace    https://github.com/Stanyyer/lampara-lectora
 // @version      ${VERSION}
-// @description  Instrumento ergonómico de lectura modular con óptica parafoveal direccional (LTR/RTL), iluminación circadiana Dim-to-Warm, texturas procedurales 512px, espaciado WCAG 2.1, subrayado persistente en Markdown y extracción MathML/Shadow DOM.
+// @description  Instrumento ergonómico de lectura modular con máscara óptica universal (Día y OLED), óptica parafoveal LTR/RTL, Dim-to-Warm, voz sincronizada (TTS), espaciado WCAG 2.1 y subrayado persistente en Markdown.
 // @author       Freebuff
 // @match        *://*/*
 // @grant        GM_getValue
@@ -38,11 +40,8 @@ const USERSCRIPT_BANNER = `// ==UserScript==
 
 function stripModuleSyntax(source, relPath) {
   let out = source;
-  // Eliminar imports multi-línea y de una sola línea
   out = out.replace(/^import\s+[\s\S]*?from\s+['"][^'"]+['"];\s*$/gm, '');
-  // Eliminar bloques `export { ... };`
   out = out.replace(/^export\s+\{[\s\S]*?\};\s*$/gm, '');
-  // Convertir `export const/let/var/function` en declaraciones locales dentro del IIFE
   out = out.replace(/^export\s+(?=(?:const|let|var|function|async\s+function|class)\b)/gm, '');
   return `\n  // === ${relPath} ===\n` + out.trim() + '\n';
 }
@@ -62,7 +61,7 @@ ${parts.join('\n')}
 `;
 }
 
-// Generador PNG puro (sin dependencias externas) para los iconos 16/48/128 de la extensión
+// Empaquetador ZIP/XPI puro en Node.js (0 dependencias externas)
 function crc32(buf) {
   let c = 0xffffffff;
   for (let i = 0; i < buf.length; i++) {
@@ -72,128 +71,169 @@ function crc32(buf) {
   return (c ^ 0xffffffff) >>> 0;
 }
 
-function pngChunk(type, data) {
-  const len = Buffer.alloc(4);
-  len.writeUInt32BE(data.length, 0);
-  const typeBuf = Buffer.from(type, 'ascii');
-  const crcBuf = Buffer.alloc(4);
-  crcBuf.writeUInt32BE(crc32(Buffer.concat([typeBuf, data])), 0);
-  return Buffer.concat([len, typeBuf, data, crcBuf]);
-}
-
-function generateIconPng(size) {
-  const raw = Buffer.alloc((size * 4 + 1) * size);
-  const cx = size / 2;
-  const cy = size * 0.62;
-  const radius = size * 0.46;
-
-  for (let y = 0; y < size; y++) {
-    const rowStart = y * (size * 4 + 1);
-    raw[rowStart] = 0; // filter None
-    for (let x = 0; x < size; x++) {
-      const px = rowStart + 1 + x * 4;
-      // Esquinas redondeadas
-      const corner = size * 0.22;
-      const dxCorner = Math.max(0, Math.abs(x + 0.5 - size / 2) - (size / 2 - corner));
-      const dyCorner = Math.max(0, Math.abs(y + 0.5 - size / 2) - (size / 2 - corner));
-      const distCorner = Math.hypot(dxCorner, dyCorner);
-      if (distCorner > corner) {
-        raw[px] = 0; raw[px + 1] = 0; raw[px + 2] = 0; raw[px + 3] = 0;
-        continue;
-      }
-
-      // Fondo grafito nocturno + cono cálido ascendente desde la rendija de la lámpara
-      const dx = x + 0.5 - cx;
-      const dy = y + 0.5 - cy;
-      const dist = Math.hypot(dx, dy);
-      let r = 18;
-      let g = 22;
-      let b = 30;
-
-      // Haz ascendente cónico
-      if (y < cy + size * 0.06) {
-        const upDist = Math.max(0.01, (cy - y) / size);
-        const halfWidth = size * (0.14 + upDist * 0.72);
-        const horiz = Math.max(0, 1 - Math.abs(dx) / halfWidth);
-        const vert = Math.max(0, 1 - dist / (radius * 1.45));
-        const glow = Math.pow(horiz, 1.4) * Math.pow(vert, 0.85);
-        r += glow * 238;
-        g += glow * 198;
-        b += glow * 124;
-      }
-
-      // Barra metálica del carro en la parte inferior
-      if (Math.abs(y - size * 0.69) <= Math.max(1, size * 0.045) && Math.abs(dx) <= size * 0.34) {
-        r = 212; g = 184; b = 132;
-      }
-
-      // Rendija luminosa central
-      if (Math.abs(y - size * 0.64) <= Math.max(1, size * 0.028) && Math.abs(dx) <= size * 0.16) {
-        r = 255; g = 247; b = 224;
-      }
-
-      raw[px] = Math.min(255, Math.round(r));
-      raw[px + 1] = Math.min(255, Math.round(g));
-      raw[px + 2] = Math.min(255, Math.round(b));
-      raw[px + 3] = 255;
+function collectFilesRecursive(baseDir, relPrefix = '') {
+  const entries = [];
+  for (const name of fs.readdirSync(baseDir).sort()) {
+    const full = path.join(baseDir, name);
+    const rel = relPrefix ? `${relPrefix}/${name}` : name;
+    const stat = fs.statSync(full);
+    if (stat.isDirectory()) {
+      entries.push(...collectFilesRecursive(full, rel));
+    } else {
+      entries.push({ rel, data: fs.readFileSync(full) });
     }
   }
+  return entries;
+}
 
-  const ihdr = Buffer.alloc(13);
-  ihdr.writeUInt32BE(size, 0);
-  ihdr.writeUInt32BE(size, 4);
-  ihdr[8] = 8; // bit depth
-  ihdr[9] = 6; // RGBA
-  ihdr[10] = 0; ihdr[11] = 0; ihdr[12] = 0;
+function createZipFromDir(sourceDir, outFile) {
+  const files = collectFilesRecursive(sourceDir);
+  const localParts = [];
+  const centralParts = [];
+  let offset = 0;
 
-  const idat = zlib.deflateSync(raw);
-  const sig = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
-  return Buffer.concat([sig, pngChunk('IHDR', ihdr), pngChunk('IDAT', idat), pngChunk('IEND', Buffer.alloc(0))]);
+  for (const file of files) {
+    const nameBuf = Buffer.from(file.rel, 'utf8');
+    const crc = crc32(file.data);
+    const deflated = zlib.deflateRawSync(file.data, { level: 9 });
+    const useDeflate = deflated.length < file.data.length;
+    const method = useDeflate ? 8 : 0;
+    const payload = useDeflate ? deflated : file.data;
+
+    const localHeader = Buffer.alloc(30);
+    localHeader.writeUInt32LE(0x04034b50, 0);
+    localHeader.writeUInt16LE(20, 4);
+    localHeader.writeUInt16LE(0, 6);
+    localHeader.writeUInt16LE(method, 8);
+    localHeader.writeUInt16LE(0, 10);
+    localHeader.writeUInt16LE(0x0021, 12);
+    localHeader.writeUInt32LE(crc, 14);
+    localHeader.writeUInt32LE(payload.length, 18);
+    localHeader.writeUInt32LE(file.data.length, 22);
+    localHeader.writeUInt16LE(nameBuf.length, 26);
+    localHeader.writeUInt16LE(0, 28);
+    localParts.push(localHeader, nameBuf, payload);
+
+    const centralHeader = Buffer.alloc(46);
+    centralHeader.writeUInt32LE(0x02014b50, 0);
+    centralHeader.writeUInt16LE(20, 4);
+    centralHeader.writeUInt16LE(20, 6);
+    centralHeader.writeUInt16LE(0, 8);
+    centralHeader.writeUInt16LE(method, 10);
+    centralHeader.writeUInt16LE(0, 12);
+    centralHeader.writeUInt16LE(0x0021, 14);
+    centralHeader.writeUInt32LE(crc, 16);
+    centralHeader.writeUInt32LE(payload.length, 20);
+    centralHeader.writeUInt32LE(file.data.length, 24);
+    centralHeader.writeUInt16LE(nameBuf.length, 28);
+    centralHeader.writeUInt16LE(0, 30);
+    centralHeader.writeUInt16LE(0, 32);
+    centralHeader.writeUInt16LE(0, 34);
+    centralHeader.writeUInt16LE(0, 36);
+    centralHeader.writeUInt32LE(0, 38);
+    centralHeader.writeUInt32LE(offset, 42);
+    centralParts.push(centralHeader, nameBuf);
+
+    offset += localHeader.length + nameBuf.length + payload.length;
+  }
+
+  const centralBuf = Buffer.concat(centralParts);
+  const eocd = Buffer.alloc(22);
+  eocd.writeUInt32LE(0x06054b50, 0);
+  eocd.writeUInt16LE(0, 4);
+  eocd.writeUInt16LE(0, 6);
+  eocd.writeUInt16LE(files.length, 8);
+  eocd.writeUInt16LE(files.length, 10);
+  eocd.writeUInt32LE(centralBuf.length, 12);
+  eocd.writeUInt32LE(offset, 16);
+  eocd.writeUInt16LE(0, 20);
+
+  fs.mkdirSync(path.dirname(outFile), { recursive: true });
+  fs.writeFileSync(outFile, Buffer.concat([...localParts, centralBuf, eocd]));
+}
+
+function buildExtensionTarget(targetName, outDir, contentCode, baseManifest) {
+  const iconsDir = path.join(outDir, 'icons');
+  fs.rmSync(outDir, { recursive: true, force: true });
+  fs.mkdirSync(iconsDir, { recursive: true });
+
+  // Copiar iconos PNG 3D reales
+  for (const size of ICON_SIZES) {
+    const srcIcon = path.join(ROOT, 'extension', 'icons', `icon${size}.png`);
+    if (!fs.existsSync(srcIcon)) {
+      throw new Error(`Missing icon asset: ${srcIcon}`);
+    }
+    fs.copyFileSync(srcIcon, path.join(iconsDir, `icon${size}.png`));
+  }
+
+  // Escribir content.js
+  fs.writeFileSync(path.join(outDir, 'content.js'), contentCode, 'utf8');
+
+  // Copiar background y popup
+  for (const asset of ['background.js', 'popup.html', 'popup.css', 'popup.js']) {
+    fs.copyFileSync(path.join(ROOT, 'extension', asset), path.join(outDir, asset));
+  }
+
+  // Generar manifest específico del navegador
+  const manifest = JSON.parse(JSON.stringify(baseManifest));
+  manifest.version = VERSION;
+
+  if (targetName === 'firefox') {
+    manifest.background = {
+      scripts: ['background.js']
+    };
+    manifest.browser_specific_settings = {
+      gecko: {
+        id: 'lampara-lectora@stanyyer.github.io',
+        strict_min_version: '109.0',
+        data_collection_permissions: {
+          required: ['none']
+        }
+      }
+    };
+  }
+
+  fs.writeFileSync(path.join(outDir, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n', 'utf8');
 }
 
 function build() {
   const distDir = path.join(ROOT, 'dist');
-  const extDistDir = path.join(distDir, 'extension');
-  const extIconsDistDir = path.join(extDistDir, 'icons');
-  const extIconsSrcDir = path.join(ROOT, 'extension', 'icons');
+  const legacyExtDir = path.join(distDir, 'extension');
+  if (fs.existsSync(legacyExtDir)) fs.rmSync(legacyExtDir, { recursive: true, force: true });
 
-  fs.mkdirSync(extIconsDistDir, { recursive: true });
-  fs.mkdirSync(extIconsSrcDir, { recursive: true });
+  const chromiumDir = path.join(distDir, 'chromium');
+  const firefoxDir = path.join(distDir, 'firefox');
+  const packagesDir = path.join(distDir, 'packages');
 
-  // 1. Generar iconos PNG 16, 48 y 128
-  for (const size of [16, 48, 128]) {
-    const png = generateIconPng(size);
-    fs.writeFileSync(path.join(extIconsSrcDir, `icon${size}.png`), png);
-    fs.writeFileSync(path.join(extIconsDistDir, `icon${size}.png`), png);
-  }
+  fs.mkdirSync(distDir, { recursive: true });
+  fs.mkdirSync(packagesDir, { recursive: true });
 
-  // 2. Compilar Userscript Tampermonkey
+  // 1. Compilar Userscript Tampermonkey
   const userscriptCode = bundleTarget('src/adapters/userscript.js', USERSCRIPT_BANNER);
   const userscriptOut = path.join(distDir, 'lampara-lectora.user.js');
   fs.writeFileSync(userscriptOut, userscriptCode, 'utf8');
 
-  // 3. Compilar Extensión Manifest V3
+  // 2. Compilar Content Script compartido para extensiones
   const extContentCode = bundleTarget(
     'src/adapters/extension.js',
     `/* Lámpara de Lectura Nocturna v${VERSION} · Content Script (Manifest V3) */\n`
   );
-  fs.writeFileSync(path.join(extDistDir, 'content.js'), extContentCode, 'utf8');
+  const baseManifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'extension', 'manifest.json'), 'utf8'));
 
-  for (const asset of ['manifest.json', 'background.js', 'popup.html', 'popup.css', 'popup.js']) {
-    const src = path.join(ROOT, 'extension', asset);
-    const dst = path.join(extDistDir, asset);
-    let content = fs.readFileSync(src, 'utf8');
-    if (asset === 'manifest.json') {
-      const parsed = JSON.parse(content);
-      parsed.version = VERSION;
-      content = JSON.stringify(parsed, null, 2) + '\n';
-    }
-    fs.writeFileSync(dst, content, 'utf8');
-  }
+  // 3. Compilar target Chromium (Chrome / Edge / Brave / Opera / Vivaldi)
+  buildExtensionTarget('chromium', chromiumDir, extContentCode, baseManifest);
+  const chromiumZip = path.join(packagesDir, `lampara-lectora-chromium-v${VERSION}.zip`);
+  createZipFromDir(chromiumDir, chromiumZip);
+
+  // 4. Compilar target Firefox (Gecko MV3 109+)
+  buildExtensionTarget('firefox', firefoxDir, extContentCode, baseManifest);
+  const firefoxXpi = path.join(packagesDir, `lampara-lectora-firefox-v${VERSION}.xpi`);
+  createZipFromDir(firefoxDir, firefoxXpi);
 
   console.log(`✔ Built v${VERSION}:`);
   console.log(`  - Userscript: ${path.relative(ROOT, userscriptOut)} (${(userscriptCode.length / 1024).toFixed(1)} KB)`);
-  console.log(`  - Extension:  ${path.relative(ROOT, extDistDir)}/ (MV3 unpacked, ready to load)`);
+  console.log(`  - Chromium:   ${path.relative(ROOT, chromiumDir)}/ + ${path.relative(ROOT, chromiumZip)} (${(fs.statSync(chromiumZip).size / 1024).toFixed(1)} KB)`);
+  console.log(`  - Firefox:    ${path.relative(ROOT, firefoxDir)}/ + ${path.relative(ROOT, firefoxXpi)} (${(fs.statSync(firefoxXpi).size / 1024).toFixed(1)} KB)`);
 }
 
 build();

@@ -1,6 +1,7 @@
 (function () {
   'use strict';
 
+  const api = typeof browser !== 'undefined' && browser.runtime ? browser : chrome;
   const hostLabel = document.getElementById('host-label');
   const toggleBtn = document.getElementById('toggle-btn');
   const circadianBtn = document.getElementById('circadian-btn');
@@ -14,13 +15,17 @@
     statusMsg.textContent = text || '';
   }
 
-  function sendToTab(payload) {
-    if (!activeTabId) return Promise.resolve(null);
-    return chrome.runtime.sendMessage({
-      target: 'background',
-      tabId: activeTabId,
-      payload: payload
-    });
+  async function sendToTab(payload) {
+    if (!activeTabId) return null;
+    try {
+      return await api.runtime.sendMessage({
+        target: 'background',
+        tabId: activeTabId,
+        payload: payload
+      });
+    } catch (err) {
+      return { ok: false, error: String(err && err.message || err) };
+    }
   }
 
   function updateUI(status) {
@@ -30,29 +35,34 @@
     blockBtn.textContent = status.blocked ? 'Reactivar en este sitio' : 'Restringir este sitio';
   }
 
-  chrome.tabs.query({ active: true, currentWindow: true }, function (tabs) {
-    const tab = tabs && tabs[0];
-    if (!tab || !tab.id) {
-      setStatus('No hay pestaña activa disponible.');
-      return;
-    }
-    activeTabId = tab.id;
+  (async function init() {
     try {
-      const u = new URL(tab.url || '');
-      if (u.protocol !== 'http:' && u.protocol !== 'https:' && u.protocol !== 'file:') {
-        hostLabel.textContent = 'Página interna del navegador';
-        toggleBtn.disabled = true;
-        setStatus('Chrome no permite lectores en páginas internas.');
+      const tabs = await api.tabs.query({ active: true, currentWindow: true });
+      const tab = tabs && tabs[0];
+      if (!tab || !tab.id) {
+        setStatus('No hay pestaña activa disponible.');
         return;
       }
-      hostLabel.textContent = u.hostname.replace(/^www\./, '') || 'Archivo local';
-    } catch (_) { /* nada */ }
+      activeTabId = tab.id;
+      try {
+        const u = new URL(tab.url || '');
+        if (u.protocol !== 'http:' && u.protocol !== 'https:' && u.protocol !== 'file:') {
+          hostLabel.textContent = 'Página interna del navegador';
+          toggleBtn.disabled = true;
+          setStatus('El navegador no permite lectores en páginas internas.');
+          return;
+        }
+        hostLabel.textContent = u.hostname.replace(/^www\./, '') || 'Archivo local';
+      } catch (_) { /* nada */ }
 
-    chrome.tabs.sendMessage(activeTabId, { type: 'get-status' }, function (res) {
-      if (chrome.runtime.lastError) return;
-      if (res && res.status) updateUI(res.status);
-    });
-  });
+      try {
+        const res = await api.tabs.sendMessage(activeTabId, { type: 'get-status' });
+        if (res && res.status) updateUI(res.status);
+      } catch (_) { /* aún no inyectado */ }
+    } catch (_) {
+      setStatus('No se pudo consultar la pestaña.');
+    }
+  })();
 
   toggleBtn.addEventListener('click', function () {
     sendToTab({ type: 'toggle-reader' }).then(function (res) {

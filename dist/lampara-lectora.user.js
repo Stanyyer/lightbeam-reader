@@ -2,7 +2,7 @@
 // @name         Lámpara de Lectura Nocturna
 // @namespace    https://github.com/Stanyyer/lampara-lectora
 // @version      4.1.0
-// @description  Instrumento ergonómico de lectura modular con óptica parafoveal direccional (LTR/RTL), iluminación circadiana Dim-to-Warm, texturas procedurales 512px, espaciado WCAG 2.1, subrayado persistente en Markdown y extracción MathML/Shadow DOM.
+// @description  Instrumento ergonómico de lectura modular con máscara óptica universal (Día y OLED), óptica parafoveal LTR/RTL, Dim-to-Warm, voz sincronizada (TTS), espaciado WCAG 2.1 y subrayado persistente en Markdown.
 // @author       Freebuff
 // @match        *://*/*
 // @grant        GM_getValue

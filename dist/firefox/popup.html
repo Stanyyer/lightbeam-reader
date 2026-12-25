@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lámpara de Lectura Nocturna</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <main class="popup">
+    <header class="head">
+      <div class="brand">
+        <img class="lamp-icon" src="icons/icon48.png" alt="Lámpara de Lectura" width="32" height="32">
+        <div>
+          <h1>Lámpara de Lectura</h1>
+          <p class="sub" id="host-label">Pestaña activa</p>
+        </div>
+      </div>
+      <span class="ver">v4.1</span>
+    </header>
+
+    <button type="button" class="primary-btn" id="toggle-btn">
+      <span>Abrir modo lectura</span>
+      <kbd>Alt+L</kbd>
+    </button>
+
+    <section class="section">
+      <h2>Ambientes rápidos</h2>
+      <div class="preset-grid">
+        <button type="button" class="preset" data-preset="daylight">☀ Día</button>
+        <button type="button" class="preset" data-preset="studio">◈ Estudio</button>
+        <button type="button" class="preset" data-preset="cotton_book">◐ Algodón</button>
+        <button type="button" class="preset" data-preset="oled_night">☾ OLED Ámbar</button>
+      </div>
+      <button type="button" class="secondary-btn" id="circadian-btn">Adaptar ahora a la hora local</button>
+    </section>
+
+    <footer class="foot">
+      <button type="button" class="link-btn" id="block-btn">Restringir sitio</button>
+      <div class="foot-right">
+        <button type="button" class="link-btn" id="diag-btn">Diagnóstico</button>
+        <a class="link-btn kofi-link" href="https://ko-fi.com/stanyyergarcia" target="_blank" rel="noopener noreferrer" title="Apoyar en Ko-fi">Apoyar ☕</a>
+      </div>
+    </footer>
+
+    <p class="status" id="status-msg" role="status"></p>
+  </main>
+  <script src="popup.js"></script>
+</body>
+</html>
