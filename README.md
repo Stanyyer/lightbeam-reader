@@ -39,9 +39,9 @@ Todos los archivos listos para usar están en la sección de **[Releases](https:
 
 | Navegador / Formato | Archivo |
 |---|---|
-| **Chrome, Edge, Brave, Opera, Vivaldi** | [`lampara-lectora-chromium-v4.1.0.zip`](https://github.com/Stanyyer/lampara-lectora/releases/download/v4.1.0/lampara-lectora-chromium-v4.1.0.zip) |
-| **Firefox (109+)** | [`lampara-lectora-firefox-v4.1.0.xpi`](https://github.com/Stanyyer/lampara-lectora/releases/download/v4.1.0/lampara-lectora-firefox-v4.1.0.xpi) |
-| **Tampermonkey / Violentmonkey** | [`lampara-lectora.user.js`](https://github.com/Stanyyer/lampara-lectora/releases/download/v4.1.0/lampara-lectora.user.js) |
+| **Chrome, Edge, Brave, Opera, Vivaldi** | [`lampara-lectora-chromium-v4.1.0.zip`](https://github.com/Stanyyer/lampara-lectora/raw/v4.1.0/dist/packages/lampara-lectora-chromium-v4.1.0.zip) |
+| **Firefox (109+)** | [`lampara-lectora-firefox-v4.1.0.xpi`](https://github.com/Stanyyer/lampara-lectora/raw/v4.1.0/dist/packages/lampara-lectora-firefox-v4.1.0.xpi) |
+| **Tampermonkey / Violentmonkey** | [`lampara-lectora.user.js`](https://github.com/Stanyyer/lampara-lectora/raw/v4.1.0/dist/lampara-lectora.user.js) |
 
 > **Nota:** por ahora no está publicada en Chrome Web Store ni en Firefox Add-ons, así que se instala manualmente en menos de 1 minuto siguiendo los pasos de abajo.
 
@@ -69,7 +69,7 @@ Todos los archivos listos para usar están en la sección de **[Releases](https:
 
 ### Opción 3: Userscript (Tampermonkey / Violentmonkey)
 1. Asegúrate de tener instalada la extensión **Tampermonkey** o **Violentmonkey**.
-2. Abre **[`lampara-lectora.user.js`](https://github.com/Stanyyer/lampara-lectora/releases/download/v4.1.0/lampara-lectora.user.js)** (o el archivo [Raw](https://raw.githubusercontent.com/Stanyyer/lampara-lectora/main/dist/lampara-lectora.user.js)).
+2. Abre **[`lampara-lectora.user.js`](https://github.com/Stanyyer/lampara-lectora/raw/v4.1.0/dist/lampara-lectora.user.js)** (o el archivo [Raw](https://raw.githubusercontent.com/Stanyyer/lampara-lectora/main/dist/lampara-lectora.user.js)).
 3. Tu gestor te preguntará si deseas instalar el script: haz clic en **Instalar**.
 
 ---
