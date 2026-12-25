@@ -1830,7 +1830,6 @@ export function initLamparaLectora(adapter) {
       r.lastPercent = fraction;
       const fracStr = fraction.toFixed(4);
       r.refs.progressFill.style.transform = 'scaleX(' + fracStr + ')';
-      r.refs.root.style.setProperty('--read-progress', fracStr);
     }
   }
 

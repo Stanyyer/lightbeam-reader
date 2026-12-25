@@ -1,5 +1,10 @@
 # Changelog
 
+## [4.2.3] — 2026-12-25
+
+### Refinamiento del riel del carro cinético
+- **Riel metálico uniforme sin cambio de color al avanzar:** eliminado el filamento luminoso de progreso (`.lf-rail-progress`) sobre el eje del carro cinético para que el riel conserve siempre su tono metálico limpio a lo largo de toda la lectura (el progreso sigue disponible en la barra superior).
+
 ## [4.2.2] — 2026-12-25
 
 ### Correcciones visuales (carro cinético, Solo luz y modo oscuro)

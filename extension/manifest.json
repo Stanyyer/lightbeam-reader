@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Lightbeam Reader",
   "short_name": "Lightbeam Reader",
-  "version": "4.2.2",
+  "version": "4.2.3",
   "description": "Convierte cualquier artículo web en una hoja cómoda de leer con luz cálida, sepia, modo oscuro OLED, subrayados y voz sincronizada.",
   "permissions": [
     "activeTab",

@@ -109,7 +109,6 @@ export function buildReaderStyles() {
       --focus-mid: 0.72;
       --dark-band-glow: 0;
       --wheel-rot: 0deg;
-      --read-progress: 0;
       --led-l-gain: 0.34;
       --led-r-gain: 0.52;
 
@@ -672,16 +671,6 @@ export function buildReaderStyles() {
       content: ""; position: absolute; left: 16px; right: 16px; top: 50%; height: 1px;
       background: repeating-linear-gradient(90deg, rgb(15 15 18 / 0.36) 0 1px, transparent 1px 12px);
       opacity: 0.55;
-    }
-    /* Filamento de progreso integrado en el eje metálico (visible aunque la barra superior se oculte) */
-    .lf-rail-progress {
-      position: absolute; left: 8px; right: 8px; top: 0; height: 1.5px; z-index: 2;
-      border-radius: 99px;
-      background: rgb(var(--light-rgb) / calc(0.45 + 0.45 * var(--lamp-power)));
-      box-shadow: 0 0 6px rgb(var(--glow-rgb) / 0.55);
-      transform-origin: 0 50%;
-      transform: scaleX(var(--read-progress));
-      transition: transform 0.2s linear;
     }
     .lf-stop {
       position: absolute; top: 0; width: 14px; height: 14px; transform: translateY(-50%); border-radius: 50%;

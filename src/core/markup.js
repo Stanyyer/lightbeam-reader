@@ -123,7 +123,7 @@ export function buildReaderMarkup(hostLabel) {
         </button>
 
         <div class="lf-rail" aria-hidden="true">
-          <span class="lf-rail-bar"><span class="lf-rail-progress" aria-hidden="true"></span></span>
+          <span class="lf-rail-bar"></span>
           <span class="lf-stop lf-stop-left"></span>
           <span class="lf-stop lf-stop-right"></span>
         </div>
