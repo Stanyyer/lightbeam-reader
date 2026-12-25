@@ -1,6 +1,6 @@
 <div align="center">
-  <img src="assets/logo-512.png" alt="Light Reader — Reading Lamp" width="144" height="144">
-  <h1>Light Reader — Reading Lamp</h1>
+  <img src="assets/logo-512.png" alt="Lightbeam Reader" width="144" height="144">
+  <h1>Lightbeam Reader</h1>
   <p>
     <strong>Convierte cualquier artículo web en una hoja tranquila, fácil de leer y sin distracciones.</strong><br>
     Ilumina solo la parte que estás leyendo, cuida tu vista de día y de noche, te deja subrayar frases y hasta te lee el texto en voz alta.
@@ -22,7 +22,7 @@
 
 ## ¿Qué hace esta extensión?
 
-Cuando abres una página larga llena de anuncios, menús o fondos muy brillantes, **Light Reader — Reading Lamp** limpia la pantalla y abre un modo lectura cómodo en un solo clic (o pulsando `Alt + L`):
+Cuando abres una página larga llena de anuncios, menús o fondos muy brillantes, **Lightbeam Reader** limpia la pantalla y abre un modo lectura cómodo en un solo clic (o pulsando `Alt + L`):
 
 - **Enfoca lo que estás leyendo:** resalta la línea o el párrafo actual con una luz suave y atenúa el resto para no perder el hilo.
 - **Cuida tus ojos a cualquier hora:** incluye ambientes listos para el **día**, la **tarde** y la **noche** (incluyendo modo oscuro profundo *OLED Ámbar*), y puede ajustarse automáticamente según la hora local.

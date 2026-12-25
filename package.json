@@ -1,7 +1,7 @@
 {
   "name": "lampara-lectora",
   "version": "4.1.0",
-  "description": "Light Reader — Reading Lamp: lector web ergonómico con máscara óptica universal (Día y OLED), iluminación circadiana, voz sincronizada (TTS), WCAG 2.1 y compilación para Tampermonkey, Chromium y Firefox MV3.",
+  "description": "Lightbeam Reader: lector web ergonómico con máscara óptica universal (Día y OLED), iluminación circadiana, voz sincronizada (TTS), WCAG 2.1 y compilación para Tampermonkey, Chromium y Firefox MV3.",
   "type": "module",
   "private": true,
   "scripts": {

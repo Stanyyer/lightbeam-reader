@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
-  "name": "Light Reader — Reading Lamp",
-  "short_name": "Light Reader",
+  "name": "Lightbeam Reader",
+  "short_name": "Lightbeam Reader",
   "version": "4.1.0",
   "description": "Instrumento ergonómico de lectura web con máscara óptica universal (Día y OLED), óptica parafoveal LTR/RTL, Dim-to-Warm, voz sincronizada (TTS) y notas en Markdown.",
   "permissions": [
@@ -15,7 +15,7 @@
     ]
   },
   "action": {
-    "default_title": "Light Reader — Reading Lamp (Alt+L)",
+    "default_title": "Lightbeam Reader (Alt+L)",
     "default_popup": "popup.html",
     "default_icon": {
       "16": "icons/icon16.png",
@@ -37,7 +37,7 @@
         "default": "Alt+L",
         "mac": "Alt+L"
       },
-      "description": "Activar o cerrar Light Reader en la pestaña actual"
+      "description": "Activar o cerrar Lightbeam Reader en la pestaña actual"
     }
   },
   "browser_specific_settings": {

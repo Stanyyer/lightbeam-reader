@@ -1,0 +1,42 @@
+name: Release Assets
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag de release existente (ej. v4.1.0)'
+        required: true
+        default: 'v4.1.0'
+
+permissions:
+  contents: write
+
+jobs:
+  attach-assets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref_name }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Build & verify packages
+        run: npm run check
+
+      - name: Upload compiled assets to GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.inputs.tag || github.ref_name }}
+        run: |
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "Lightbeam Reader $TAG" --generate-notes
+          gh release upload "$TAG" \
+            dist/packages/*.zip \
+            dist/packages/*.xpi \
+            dist/lampara-lectora.user.js \
+            --clobber
