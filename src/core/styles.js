@@ -53,7 +53,7 @@ export function buildReaderStyles() {
 
       --reading-font: ${FONT_STACKS.sans};
       --font-size: 20px;
-      --leading: 1.75;
+      --leading: 1.85;
       --letter-spacing: 0em;
       --word-spacing: 0em;
       --para-spacing: 1.25em;
@@ -129,6 +129,10 @@ export function buildReaderStyles() {
 
     button, select, input { font: inherit; color: inherit; }
     button { -webkit-tap-highlight-color: transparent; }
+    button:focus-visible, select:focus-visible, input:focus-visible, summary:focus-visible, a:focus-visible {
+      outline: 2px solid var(--accent-bright);
+      outline-offset: 2px;
+    }
     svg { display: block; width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
 
     /* ---------- Escenario ---------- */
@@ -348,7 +352,6 @@ export function buildReaderStyles() {
       mask-composite: intersect;
     }
 
-    .lf-root[data-rail="thin_ruler"] .lf-light-band,
     .lf-root[data-rail="hidden"] .lf-light-band {
       background: linear-gradient(180deg,
         transparent max(0px, calc(var(--fc) - var(--line-h) * (var(--band-lines) * 1.15 + 1.3))),
@@ -361,7 +364,19 @@ export function buildReaderStyles() {
     }
 
     .lf-root[data-rail="top_bar"] .lf-light-spot,
-    .lf-root[data-rail="top_bar"] .lf-light-band,
+    .lf-root[data-rail="top_bar"] .lf-light-band {
+      background:
+        linear-gradient(180deg,
+          rgb(var(--light-rgb) / calc(var(--light-boost) * 0.24)) 0%,
+          rgb(var(--light-rgb) / calc(var(--light-boost) * 0.14)) max(0px, calc(var(--fc) - var(--line-h) * (var(--band-lines) * 0.9 + 0.9))),
+          rgb(var(--light-rgb) / calc(var(--light-boost) * 0.90)) max(0px, calc(var(--fc) - var(--line-h) * 0.42)),
+          rgb(var(--light-rgb) / calc(var(--light-boost) * 0.94)) calc(var(--fc) + var(--line-h) * 0.46),
+          transparent calc(var(--fc) + var(--line-h) * 1.15)
+        );
+      -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 10%, #000 90%, transparent 100%);
+      mask-image: linear-gradient(90deg, transparent 0%, #000 10%, #000 90%, transparent 100%);
+    }
+
     .lf-light-lectern {
       background: conic-gradient(
         from 180deg at 50% -2%,
@@ -429,8 +444,7 @@ export function buildReaderStyles() {
     }
 
     .lf-root[data-rail="top_bar"] .lf-vignette-band,
-    .lf-root[data-rail="hidden"] .lf-vignette-band,
-    .lf-root[data-rail="thin_ruler"] .lf-vignette-band {
+    .lf-root[data-rail="hidden"] .lf-vignette-band {
       background: linear-gradient(180deg,
         rgb(var(--vig-rgb) / 0.34) 0%,
         rgb(var(--vig-rgb) / 0.14) max(0px, calc(var(--fc) - var(--line-h) * (var(--band-lines) * 0.72 + 1.4))),
@@ -605,48 +619,14 @@ export function buildReaderStyles() {
     }
     .lf-root[data-rail="top_bar"] .lf-topbar-lamp { display: block; }
 
-    /* Regleta óptica acrílica iluminada por el borde (visible y elegante en Día y OLED) */
-    .lf-thin-ruler {
-      position: absolute; left: 50%; top: calc(var(--focus-y) + var(--line-h) * 0.52);
-      width: var(--rail-px); height: 3.5px; transform: translateX(-50%); z-index: 33; border-radius: 99px;
-      background: linear-gradient(90deg,
-        transparent 0%,
-        rgb(var(--light-rgb) / calc(0.18 + 0.34 * var(--lamp-power))) 14%,
-        rgb(var(--light-rgb) / calc(0.32 + 0.48 * var(--lamp-power))) 50%,
-        rgb(var(--light-rgb) / calc(0.18 + 0.34 * var(--lamp-power))) 86%,
-        transparent 100%
-      );
-      border-top: 1px solid rgb(var(--light-rgb) / calc(0.35 + 0.42 * var(--lamp-power)));
-      box-shadow:
-        0 1px 10px rgb(var(--glow-rgb) / calc(0.42 * var(--lamp-power))),
-        0 -1px 5px rgb(var(--light-rgb) / calc(0.18 * var(--lamp-power)));
-      pointer-events: none; display: none; opacity: calc(0.40 + 0.60 * var(--lamp-power));
-    }
-    .lf-thin-ruler::before {
-      content: ""; position: absolute; left: 50%; top: 0; width: 32px; height: 3.5px;
-      transform: translateX(-50%); border-radius: 99px;
-      background: linear-gradient(180deg, rgb(var(--light-rgb) / 0.92), rgb(var(--glow-rgb) / 0.36));
-      box-shadow: 0 0 8px rgb(var(--glow-rgb) / 0.55);
-    }
-    .lf-root[data-light-stage="true"] .lf-thin-ruler {
-      background: linear-gradient(90deg, transparent 0%, rgba(15, 23, 42, 0.14) 15%, rgba(15, 23, 42, 0.28) 50%, rgba(15, 23, 42, 0.14) 85%, transparent 100%);
-      border-top-color: rgba(15, 23, 42, 0.22);
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.10);
-    }
-    .lf-root[data-light-stage="true"] .lf-thin-ruler::before {
-      background: linear-gradient(180deg, rgba(15, 23, 42, 0.45), rgba(15, 23, 42, 0.16));
-      box-shadow: none;
-    }
-    .lf-root[data-rail="thin_ruler"] .lf-thin-ruler { display: block; }
-
     .lf-rail {
       position: absolute; left: 50%; top: var(--lamp-y); z-index: 32;
       width: var(--rail-px); height: 0; transform: translateX(-50%); pointer-events: none; display: none;
     }
     .lf-rail-bar {
-      position: absolute; left: 0; right: 0; top: 0; height: 4px; transform: translateY(-50%);
+      position: absolute; left: 0; right: 0; top: 0; height: 3.5px; transform: translateY(-50%);
       border-radius: 999px; background: var(--bar-grad); overflow: hidden;
-      box-shadow: 0 4px 10px -1px rgb(0 0 0 / 0.48), 0 1px 1px rgb(0 0 0 / 0.28), inset 0 1px 0 rgb(255 255 255 / 0.58), inset 0 -1px 0 rgb(0 0 0 / 0.42);
+      box-shadow: 0 3px 8px -1px rgb(0 0 0 / 0.44), 0 1px 1px rgb(0 0 0 / 0.26), inset 0 1px 0 rgb(255 255 255 / 0.56), inset 0 -1px 0 rgb(0 0 0 / 0.40);
     }
     .lf-rail-bar::before { content: ""; position: absolute; inset: 0; background-image: var(--metal-tex); background-size: 256px 48px; opacity: 0.72; }
     .lf-rail-bar::after {
@@ -665,17 +645,17 @@ export function buildReaderStyles() {
       transition: transform 0.2s linear;
     }
     .lf-stop {
-      position: absolute; top: 0; width: 16px; height: 16px; transform: translateY(-50%); border-radius: 50%;
+      position: absolute; top: 0; width: 14px; height: 14px; transform: translateY(-50%); border-radius: 50%;
       background: var(--stop-grad);
-      box-shadow: 0 2px 6px rgb(0 0 0 / 0.52), inset 0 1px 1px rgb(255 255 255 / 0.38), 0 0 0 1px rgb(0 0 0 / 0.42);
+      box-shadow: 0 2px 6px rgb(0 0 0 / 0.50), inset 0 1px 1px rgb(255 255 255 / 0.38), 0 0 0 1px rgb(0 0 0 / 0.42);
     }
     .lf-stop::after {
-      content: ""; position: absolute; inset: 5px; border-radius: 50%;
+      content: ""; position: absolute; inset: 4px; border-radius: 50%;
       border: 1px solid rgb(15 15 18 / 0.52);
       background: linear-gradient(135deg, rgba(255,255,255,0.22) 0%, rgba(0,0,0,0.45) 50%, rgba(255,255,255,0.2) 100%);
     }
-    .lf-stop-left { left: -8px; }
-    .lf-stop-right { right: -8px; }
+    .lf-stop-left { left: -7px; }
+    .lf-stop-right { right: -7px; }
 
     .lf-needle {
       position: absolute; left: 0; top: 0; z-index: 8; pointer-events: none; display: none;
@@ -691,10 +671,10 @@ export function buildReaderStyles() {
 
     .lf-carriage {
       position: absolute; left: 0; top: 0; z-index: 45;
-      width: 84px; height: 30px; padding: 0; border: 0; margin: 0;
+      width: 84px; height: 26px; padding: 0; border: 0; margin: 0; border-radius: 8px;
       background: transparent; cursor: pointer; pointer-events: auto;
-      transform: translate3d(calc(var(--lamp-x) - 42px), calc(var(--lamp-y) - 13px), 0);
-      will-change: transform; touch-action: manipulation; outline: none; display: none;
+      transform: translate3d(calc(var(--lamp-x) - 42px), calc(var(--lamp-y) - 14px), 0);
+      will-change: transform; touch-action: manipulation; display: none;
     }
     .lf-bushing {
       position: absolute; top: 10px; width: 6px; height: 7px; border-radius: 2px;
@@ -959,7 +939,7 @@ export function buildReaderStyles() {
 
     /* Barra de pestañas */
     .lf-tabs {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px;
       padding: 0 12px 10px; border-bottom: 1px solid var(--ui-line);
     }
     .lf-tab-btn {
@@ -1022,6 +1002,11 @@ export function buildReaderStyles() {
       cursor: pointer; transition: border-color 0.15s ease, background 0.15s ease, transform 0.12s ease;
     }
     .lf-preset-card:hover { background: var(--ui-card-hover); border-color: var(--accent); transform: translateY(-1px); }
+    .lf-preset-card.is-active {
+      background: color-mix(in srgb, var(--accent) 16%, transparent);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 35%, transparent);
+    }
     .lf-preset-swatch {
       position: relative; width: 32px; height: 32px; border-radius: 8px; flex: none; overflow: hidden;
       border: 1px solid rgb(255 255 255 / 0.18);
@@ -1184,9 +1169,26 @@ export function buildReaderStyles() {
     .lf-reset-btn { flex: none; height: 30px; padding: 0 11px; border: 1px solid var(--ui-line); border-radius: 8px; background: transparent; color: var(--ui-text); font-size: 11.5px; font-weight: 600; cursor: pointer; }
     .lf-reset-btn:hover { background: rgb(255 255 255 / 0.1); color: var(--accent-bright); }
 
+    .lf-adv-details {
+      border-radius: 12px; background: var(--ui-card); border: 1px solid var(--ui-line);
+      overflow: hidden;
+    }
+    .lf-adv-details > summary {
+      list-style: none; cursor: pointer; user-select: none;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 11px 12px; font-size: 12px; font-weight: 700; color: var(--ui-muted);
+      letter-spacing: 0.03em; text-transform: uppercase;
+    }
+    .lf-adv-details > summary::-webkit-details-marker { display: none; }
+    .lf-adv-details > summary::after { content: '▸'; font-size: 12px; transition: transform 0.16s ease; }
+    .lf-adv-details[open] > summary { color: var(--accent-bright); border-bottom: 1px solid var(--ui-line); }
+    .lf-adv-details[open] > summary::after { transform: rotate(90deg); }
+    .lf-adv-body { padding: 12px; display: flex; flex-direction: column; gap: 12px; }
+
     .lf-toast {
       position: absolute; left: 50%; top: 60px; z-index: 80;
-      padding: 7px 15px; border-radius: 99px;
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 7px 14px; border-radius: 99px;
       background: rgb(14 17 22 / 0.94); border: 1px solid var(--ui-line);
       color: var(--accent-bright); font-family: ${UI_SANS}; font-size: 12px; font-weight: 600; white-space: nowrap;
       box-shadow: 0 10px 28px rgb(0 0 0 / 0.45);
@@ -1194,6 +1196,14 @@ export function buildReaderStyles() {
       transition: opacity 0.18s ease, transform 0.2s ease;
     }
     .lf-toast.is-visible { opacity: 1; transform: translate3d(-50%, 0, 0); }
+    .lf-toast.has-action.is-visible { pointer-events: auto; }
+    .lf-toast-undo {
+      border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+      background: color-mix(in srgb, var(--accent) 18%, transparent);
+      color: var(--accent-bright); border-radius: 99px;
+      padding: 2px 9px; font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .lf-toast-undo:hover { background: color-mix(in srgb, var(--accent) 32%, transparent); }
 
     .lf-root[data-reduced-motion="true"] *,
     .lf-root[data-reduced-motion="true"] *::before,

@@ -24,7 +24,9 @@ import {
   sanitizeSettings,
   computeOptics,
   describeSurroundContrast,
-  resolveCircadianPresetKey
+  resolveCircadianPresetKey,
+  resolvePresetKey,
+  computeAdaptiveBlockPause
 } from './config.js';
 
 import { getPaperTextureUrl, getMetalTextureUrl } from './textures.js';
@@ -38,6 +40,7 @@ import {
 import { extractDocument } from './extractor.js';
 import {
   createHighlightId,
+  escapeHighlightId,
   wrapRangeWithMarks,
   buildHighlightAnchor,
   restoreHighlightsInDOM,
@@ -518,7 +521,7 @@ export function initLamparaLectora(adapter) {
       jumpBtn.className = 'lf-mini-btn';
       jumpBtn.textContent = 'Ir al texto';
       jumpBtn.addEventListener('click', function () {
-        const mark = r.refs.content.querySelector('mark.lf-hl[data-hl-id="' + item.id + '"]');
+        const mark = r.refs.content.querySelector('mark.lf-hl[data-hl-id="' + escapeHighlightId(item.id) + '"]');
         if (mark) {
           const rect = mark.getBoundingClientRect();
           jumpToNearestLineAtClientY(r, rect.top + rect.height / 2);
@@ -633,6 +636,10 @@ export function initLamparaLectora(adapter) {
   }
 
   function stopTts(r, silent) {
+    if (r && r.ttsFallbackTimer) {
+      window.clearInterval(r.ttsFallbackTimer);
+      r.ttsFallbackTimer = 0;
+    }
     if (typeof window !== 'undefined' && window.speechSynthesis) {
       try { window.speechSynthesis.cancel(); } catch (_) { /* nada */ }
     }
@@ -647,6 +654,10 @@ export function initLamparaLectora(adapter) {
 
   function speakBlockAt(r, blockIdx, token) {
     if (!r || reader !== r || !r.open || r.disposed || r.ttsToken !== token) return;
+    if (r.ttsFallbackTimer) {
+      window.clearInterval(r.ttsFallbackTimer);
+      r.ttsFallbackTimer = 0;
+    }
     const synth = window.speechSynthesis;
     if (!synth || typeof SpeechSynthesisUtterance === 'undefined') {
       stopTts(r, true);
@@ -661,20 +672,65 @@ export function initLamparaLectora(adapter) {
     }
     const blk = readable[blockIdx];
     const text = collapseSpace(blk.el.textContent || '');
+    const textLen = Math.max(1, text.length);
+    const lineSpan = Math.max(1, (blk.max - blk.min) + 1);
+    const rate = clamp(Number(settings.ttsRate) || 1.0, 0.7, 1.8);
     clearTtsHighlight(r);
     blk.el.classList.add('lf-tts-block');
     setActiveLine(r, blk.min, { resetProgress: true, sound: false });
 
     const utter = new SpeechSynthesisUtterance(text);
-    utter.rate = clamp(Number(settings.ttsRate) || 1.0, 0.7, 1.8);
+    utter.rate = rate;
     const docLang = (document.documentElement && document.documentElement.lang) || (r.dir === 'rtl' ? 'ar' : 'es');
     if (docLang) utter.lang = docLang;
+
+    let sawBoundary = false;
+    let lastSyncedLine = blk.min;
+    const syncToRatio = function (ratio) {
+      if (reader !== r || !r.open || !r.ttsActive || r.ttsToken !== token) return;
+      const clamped = clamp(ratio, 0, 0.999);
+      const targetLine = clamp(blk.min + Math.floor(clamped * lineSpan), blk.min, blk.max);
+      if (targetLine !== lastSyncedLine) {
+        lastSyncedLine = targetLine;
+        setActiveLine(r, targetLine, { resetProgress: false, sound: false });
+      }
+      r.lineProgress = (clamped * lineSpan) - Math.floor(clamped * lineSpan);
+      wakeAnimation(r);
+    };
+
+    utter.onboundary = function (ev) {
+      if (typeof ev.charIndex === 'number' && ev.charIndex >= 0) {
+        sawBoundary = true;
+        if (r.ttsFallbackTimer) {
+          window.clearInterval(r.ttsFallbackTimer);
+          r.ttsFallbackTimer = 0;
+        }
+        syncToRatio(ev.charIndex / textLen);
+      }
+    };
+
+    // Respaldo por tiempo para navegadores/voces que no disparan onboundary
+    const estDurationMs = Math.max(900, (textLen / (14.5 * rate)) * 1000);
+    const startedAt = performance.now();
+    if (lineSpan > 1) {
+      r.ttsFallbackTimer = window.setInterval(function () {
+        if (sawBoundary || reader !== r || !r.open || !r.ttsActive || r.ttsToken !== token) {
+          if (r.ttsFallbackTimer) { window.clearInterval(r.ttsFallbackTimer); r.ttsFallbackTimer = 0; }
+          return;
+        }
+        const elapsed = performance.now() - startedAt;
+        syncToRatio(elapsed / estDurationMs);
+      }, 140);
+    }
+
     utter.onend = function () {
+      if (r.ttsFallbackTimer) { window.clearInterval(r.ttsFallbackTimer); r.ttsFallbackTimer = 0; }
       if (reader === r && r.open && r.ttsActive && r.ttsToken === token) {
         speakBlockAt(r, blockIdx + 1, token);
       }
     };
     utter.onerror = function () {
+      if (r.ttsFallbackTimer) { window.clearInterval(r.ttsFallbackTimer); r.ttsFallbackTimer = 0; }
       if (reader === r && r.ttsToken === token) stopTts(r, true);
     };
     try {
@@ -712,6 +768,18 @@ export function initLamparaLectora(adapter) {
     updateTtsUI(r);
     showToast(r, 'Leyendo en voz alta (' + Number(settings.ttsRate || 1).toFixed(1) + '×)');
     speakBlockAt(r, startIdx, r.ttsToken);
+  }
+
+  function restartTtsFromCurrentLine(r) {
+    if (!r || reader !== r || !r.open || !r.ttsActive) return;
+    const readable = r.blocks.filter(function (b) { return b.min >= 0 && b.el && collapseSpace(b.el.textContent || '').length > 0; });
+    if (!readable.length) return;
+    let targetIdx = readable.findIndex(function (b) { return r.currentLine >= b.min && r.currentLine <= b.max; });
+    if (targetIdx === -1) targetIdx = readable.findIndex(function (b) { return b.min >= r.currentLine; });
+    if (targetIdx === -1) targetIdx = readable.length - 1;
+    try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (_) { /* nada */ }
+    r.ttsToken = (r.ttsToken || 0) + 1;
+    speakBlockAt(r, targetIdx, r.ttsToken);
   }
 
   /* ------------------------------------------------------------------ *
@@ -757,7 +825,8 @@ export function initLamparaLectora(adapter) {
     host.style.cssText = 'all: initial !important; position: fixed !important; inset: 0 !important; width: 100% !important; height: 100% !important; z-index: 2147483647 !important; display: block !important; margin: 0 !important; padding: 0 !important; border: 0 !important; overflow: hidden !important; pointer-events: auto !important; contain: layout style paint !important;';
     host.setAttribute('role', 'dialog');
     host.setAttribute('aria-modal', 'true');
-    host.setAttribute('aria-label', 'Lámpara de lectura');
+    host.setAttribute('aria-label', 'Lightbeam Reader');
+    host.tabIndex = -1;
     const shadow = host.attachShadow({ mode: 'open' });
     setSafeHTML(shadow, '<style>' + buildReaderStyles() + '</style>' + buildReaderMarkup(currentHost()));
 
@@ -820,7 +889,9 @@ export function initLamparaLectora(adapter) {
       blockInput: shadow.getElementById('lf-block-input'),
       blockAdd: shadow.getElementById('lf-block-add'),
       blockList: shadow.getElementById('lf-block-list'),
-      toast: shadow.getElementById('lf-toast')
+      toast: shadow.getElementById('lf-toast'),
+      toastMsg: shadow.getElementById('lf-toast-msg'),
+      toastUndo: shadow.getElementById('lf-toast-undo')
     };
 
     refs.title.textContent = extracted.title || 'Documento';
@@ -939,6 +1010,7 @@ export function initLamparaLectora(adapter) {
       try { r.ro.observe(host); } catch (_) { /* nada */ }
     }
     wakeAnimation(r);
+    try { host.focus({ preventScroll: true }); } catch (_) { /* nada */ }
   }
 
   function closeReader() {
@@ -987,7 +1059,13 @@ export function initLamparaLectora(adapter) {
     syncLauncherVisibility();
   }
 
+  let lastToggleAt = 0;
+
   function toggleReader(forceFromMenu) {
+    const now = performance.now();
+    if (now - lastToggleAt < 280) return;
+    lastToggleAt = now;
+    altLKeyDownAt = now;
     if (reader) { closeReader(); return; }
     if (!forceFromMenu && isHostBlocked()) return;
     if (document.readyState === 'loading' || !document.documentElement) {
@@ -1135,7 +1213,7 @@ export function initLamparaLectora(adapter) {
     m.railLeft = (vw - railPx) / 2;
     m.railRight = m.railLeft + railPx;
     m.centerX = vw / 2; m.lineH = lineHeightPx;
-    m.focusY = settings.railStyle === 'classic_carriage' ? (railY - lineHeightPx * 0.78) : railY;
+    m.focusY = settings.railStyle === 'classic_carriage' ? (railY - lineHeightPx * 0.50) : railY;
     m.focusInClip = m.focusY - clipRect.top;
 
     refs.root.style.setProperty('--lamp-y', Math.round(railY) + 'px');
@@ -1478,9 +1556,29 @@ export function initLamparaLectora(adapter) {
     saveSettings();
   }
 
+  let lastPresetSnapshot = null;
+
+  function undoLastPreset(r) {
+    if (!lastPresetSnapshot) return;
+    Object.assign(settings, lastPresetSnapshot);
+    lastPresetSnapshot = null;
+    saveSettings();
+    if (!r) return;
+    r.targetLampPower = settings.lampOn ? 1 : 0;
+    applyAllModules(r, true);
+    syncSettingsControls(r);
+    updateLampUI(r);
+    updatePlayUI(r);
+    showToast(r, 'Ambiente anterior restaurado');
+  }
+
   function applyPreset(r, key) {
-    const preset = PRESETS[key];
+    const resolved = resolvePresetKey(key);
+    const preset = resolved ? PRESETS[resolved] : null;
     if (!preset) return;
+    const prev = {};
+    Object.keys(preset.patch).forEach(function (k) { prev[k] = settings[k]; });
+    lastPresetSnapshot = prev;
     Object.assign(settings, preset.patch);
     saveSettings();
     if (!r) return;
@@ -1491,7 +1589,9 @@ export function initLamparaLectora(adapter) {
     syncSettingsControls(r);
     updateLampUI(r);
     updatePlayUI(r);
-    showToast(r, 'Ambiente: ' + preset.label);
+    showToast(r, 'Ambiente: ' + preset.label, {
+      undo: function () { undoLastPreset(r); }
+    });
   }
 
   function applyCircadianNow(r) {
@@ -1500,7 +1600,9 @@ export function initLamparaLectora(adapter) {
     applyPreset(r, key);
     if (r) {
       const label = PRESETS[key] ? PRESETS[key].label : key;
-      showToast(r, 'Circadiano (' + hour + 'h): ' + label);
+      showToast(r, 'Automático (' + hour + 'h): ' + label, {
+        undo: function () { undoLastPreset(r); }
+      });
     }
   }
 
@@ -1600,7 +1702,18 @@ export function initLamparaLectora(adapter) {
                 applyAttenuation(r); updateProgressUI(r);
                 if (settings.clickSound) playClick(r, 0.5);
                 if (settings.humanPauses) {
-                  if (line.block !== prevBlock) { r.pauseCooldown = 0.55 * paceScale; break; }
+                  if (line.block !== prevBlock) {
+                    const prevBlk = r.blocks.find(function (b) { return b.el === prevBlock; });
+                    const prevText = prevBlk && prevBlk.el ? collapseSpace(prevBlk.el.textContent || '') : '';
+                    const endChar = prevText ? prevText.slice(-1) : '';
+                    const prevLines = prevBlk && prevBlk.max >= prevBlk.min ? (prevBlk.max - prevBlk.min + 1) : 1;
+                    r.pauseCooldown = computeAdaptiveBlockPause({
+                      tag: prevBlk && prevBlk.el ? prevBlk.el.tagName : 'P',
+                      lines: prevLines,
+                      endPunct: endChar
+                    }, paceScale, settings.pauseStyle);
+                    break;
+                  }
                   if (hadPunct) { r.pauseCooldown = 0.34 * paceScale; break; }
                 }
               } else {
@@ -1782,6 +1895,14 @@ export function initLamparaLectora(adapter) {
       btn.classList.toggle('is-active', String(settings[key]) === String(val));
     });
 
+    panel.querySelectorAll('[data-preset]').forEach(function (btn) {
+      const key = btn.getAttribute('data-preset');
+      const preset = PRESETS[key];
+      const active = !!(preset && preset.patch.paperTone === settings.paperTone && preset.patch.lightTemp === settings.lightTemp);
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+
     if (r.refs.fontQuick) r.refs.fontQuick.textContent = settings.fontSize + ' px';
     if (r.refs.modeDesc) r.refs.modeDesc.textContent = MODE_DESCS[settings.sweepMode] || '';
 
@@ -1834,12 +1955,24 @@ export function initLamparaLectora(adapter) {
     }
   }
 
-  function showToast(r, text) {
-    if (!r || !r.refs) return;
-    r.refs.toast.textContent = text;
+  function showToast(r, text, opts) {
+    if (!r || !r.refs || !r.refs.toast) return;
+    if (r.refs.toastMsg) r.refs.toastMsg.textContent = text;
+    else r.refs.toast.textContent = text;
+    const hasUndo = !!(opts && typeof opts.undo === 'function' && r.refs.toastUndo);
+    r.refs.toast.classList.toggle('has-action', hasUndo);
+    if (r.refs.toastUndo) {
+      r.refs.toastUndo.hidden = !hasUndo;
+      r.refs.toastUndo.onclick = hasUndo ? function () {
+        opts.undo();
+      } : null;
+    }
     r.refs.toast.classList.add('is-visible');
     if (r.toastTimer) window.clearTimeout(r.toastTimer);
-    r.toastTimer = window.setTimeout(function () { r.refs.toast.classList.remove('is-visible'); }, 1850);
+    r.toastTimer = window.setTimeout(function () {
+      r.refs.toast.classList.remove('is-visible');
+      r.refs.toast.classList.remove('has-action');
+    }, hasUndo ? 3800 : 1850);
   }
 
   function showBar(r) {
@@ -1997,15 +2130,16 @@ export function initLamparaLectora(adapter) {
       const sel = getShadowSelection(r);
       if (sel && collapseSpace(sel.toString()).length > 0) return;
       jumpToNearestLineAtClientY(r, e.clientY);
+      if (r.ttsActive) restartTtsFromCurrentLine(r);
     });
 
     refs.root.addEventListener('wheel', function (e) {
+      if (e.ctrlKey || e.metaKey) return;
       const origin = e.composedPath ? e.composedPath()[0] : e.target;
       if (origin && origin.closest && origin.closest('.lf-settings, .lf-topbar, .lf-toc, .lf-notes-drawer')) return;
       if (origin && origin.closest && origin.closest('table') && Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
       e.preventDefault();
       hideSelectionPill(r);
-      if (e.ctrlKey) return;
       let delta = e.deltaY;
       if (e.deltaMode === 1) delta *= 32;
       else if (e.deltaMode === 2) delta *= r.metrics.vh * 0.8;
@@ -2140,7 +2274,31 @@ export function initLamparaLectora(adapter) {
 
   function isAltLShortcut(e) {
     if (!e || !e.altKey || e.ctrlKey || e.metaKey) return false;
+    if (typeof e.getModifierState === 'function' && e.getModifierState('AltGraph')) return false;
     return e.code === 'KeyL' || String(e.key || '').toLowerCase() === 'l' || (e.keyCode || e.which) === 76;
+  }
+
+  function trapFocusInReader(r, e) {
+    if (!r || !r.shadow) return;
+    const focusables = Array.from(r.shadow.querySelectorAll(
+      'button:not([disabled]):not([hidden]), input:not([disabled]):not([hidden]), select:not([disabled]):not([hidden]), a[href], summary, [tabindex]:not([tabindex="-1"])'
+    )).filter(function (el) {
+      if (el.closest('[aria-hidden="true"]')) return false;
+      const rect = el.getBoundingClientRect();
+      return rect.width > 0 && rect.height > 0;
+    });
+    if (!focusables.length) return;
+    const active = r.shadow.activeElement;
+    const idx = focusables.indexOf(active);
+    if (e.shiftKey) {
+      if (idx <= 0) {
+        e.preventDefault();
+        focusables[focusables.length - 1].focus();
+      }
+    } else if (idx === -1 || idx >= focusables.length - 1) {
+      e.preventDefault();
+      focusables[0].focus();
+    }
   }
 
   function onKeyDown(e) {
@@ -2151,8 +2309,11 @@ export function initLamparaLectora(adapter) {
     if (diag.panel && (e.altKey || e.ctrlKey || e.metaKey)) logKey(e, 'captura');
 
     const disableGlobalAltL = !!(adapter && adapter.disableGlobalShortcut);
+    const rawPath = typeof e.composedPath === 'function' ? e.composedPath() : [e.target];
+    const rawOrigin = rawPath && rawPath[0] && rawPath[0].nodeType === 1 ? rawPath[0] : null;
 
     if (!disableGlobalAltL && isAltLShortcut(e)) {
+      if (!reader && rawOrigin && isTypingTarget(rawOrigin)) return;
       if (isHostBlocked() && !reader) return;
       if (!diag.panel) logKey(e, 'captura');
       altLKeyDownAt = performance.now();
@@ -2172,13 +2333,24 @@ export function initLamparaLectora(adapter) {
     const r = reader;
     if (!r || !r.open) return;
 
-    const path = typeof e.composedPath === 'function' ? e.composedPath() : [e.target];
-    const origin = path && path[0] && path[0].nodeType === 1 ? path[0] : null;
+    const origin = rawOrigin;
+
+    if (key === 'Tab' || code === 'Tab') {
+      trapFocusInReader(r, e);
+      return;
+    }
 
     if ((e.ctrlKey || e.metaKey) && (lower === 'f' || code === 'KeyF')) {
       e.preventDefault(); e.stopPropagation();
       if (typeof e.stopImmediatePropagation === 'function') e.stopImmediatePropagation();
       setSearchOpen(r, true);
+      return;
+    }
+
+    if ((e.ctrlKey || e.metaKey) && !e.shiftKey && (lower === 'z' || code === 'KeyZ') && lastPresetSnapshot) {
+      if (origin && (origin.tagName === 'INPUT' || origin.tagName === 'TEXTAREA')) return;
+      e.preventDefault(); e.stopPropagation();
+      undoLastPreset(r);
       return;
     }
 
@@ -2246,8 +2418,11 @@ export function initLamparaLectora(adapter) {
   }
 
   function onKeyUp(e) {
-    if (adapter && adapter.disableGlobalShortcut) return;
+    if (adapter && (adapter.disableGlobalShortcut || adapter.kind === 'extension-mv3')) return;
     if (!isAltLShortcut(e)) return;
+    const rawPath = typeof e.composedPath === 'function' ? e.composedPath() : [e.target];
+    const rawOrigin = rawPath && rawPath[0] && rawPath[0].nodeType === 1 ? rawPath[0] : null;
+    if (!reader && rawOrigin && isTypingTarget(rawOrigin)) return;
     if (isHostBlocked() && !reader) return;
     diag.altL.keyup += 1;
     refreshDiagPanel();
@@ -2278,12 +2453,12 @@ export function initLamparaLectora(adapter) {
 
   function buildDiagnosticReport() {
     const out = [
-      'DIAGNÓSTICO · LÁMPARA DE LECTURA ' + VERSION,
+      'DIAGNÓSTICO · LIGHTBEAM READER ' + VERSION,
       'Entorno: ' + (adapter && adapter.kind ? adapter.kind : 'standalone'),
       'URL: ' + location.href + ' (restringido: ' + (isHostBlocked() ? 'sí' : 'no') + ')',
       'Ventana: ' + window.innerWidth + '×' + window.innerHeight + ' · readyState=' + document.readyState,
       'Atajo Alt+L: keydown=' + diag.altL.keydown + ' atendidos=' + diag.altL.handled + ' toggles=' + diag.altL.toggles,
-      'Módulos: papel=' + settings.paperTone + ' · textura=' + settings.paperTexture + ' · luz=' + settings.lightTemp + ' (dimToWarm=' + settings.dimToWarm + ') · hw=' + settings.hardwareMaterial + ' · marcador=' + settings.railStyle + ' · modo=' + settings.sweepMode,
+      'Módulos: papel=' + settings.paperTone + ' · textura=' + settings.paperTexture + ' · luz=' + settings.lightTemp + ' (dimToWarm=' + settings.dimToWarm + ') · hw=' + settings.hardwareMaterial + ' · guía=' + settings.railStyle + ' · modo=' + settings.sweepMode,
       'Sitios restringidos (' + settings.blockedHosts.length + '): ' + (settings.blockedHosts.join(', ') || 'ninguno')
     ];
     if (diag.lastError) out.push('Último error:\n' + diag.lastError);
@@ -2304,7 +2479,7 @@ export function initLamparaLectora(adapter) {
       .f{border-bottom:0;border-top:1px solid rgba(207,216,227,.16);gap:8px}
       button{all:unset;cursor:pointer;padding:5px 10px;border-radius:7px;border:1px solid rgba(207,216,227,.26);color:#f4f8fc}
       pre{flex:1;margin:0;padding:12px 14px;overflow:auto;white-space:pre-wrap;line-height:1.5}
-    </style><div class="d"><div class="h"><strong>Diagnóstico · Lámpara ${VERSION}</strong><button type="button" data-a="c">✕</button></div><pre></pre><div class="f"><button type="button" data-a="cp">Copiar</button><button type="button" data-a="r">Actualizar</button><span class="m"></span></div></div>`);
+    </style><div class="d"><div class="h"><strong>Diagnóstico · Lightbeam Reader ${VERSION}</strong><button type="button" data-a="c">✕</button></div><pre></pre><div class="f"><button type="button" data-a="cp">Copiar</button><button type="button" data-a="r">Actualizar</button><span class="m"></span></div></div>`);
     diag.panel = { host: host, body: shadow.querySelector('pre'), msg: shadow.querySelector('.m'), report: '' };
     shadow.querySelector('[data-a="c"]').addEventListener('click', closeDiagPanel);
     shadow.querySelector('[data-a="r"]').addEventListener('click', refreshDiagPanel);

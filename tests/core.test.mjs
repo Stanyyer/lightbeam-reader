@@ -73,8 +73,8 @@ test('describeSurroundContrast categorizes <=3:1 safe vs high tunnel honestly', 
 
 test('resolveCircadianPresetKey selects appropriate preset by local hour', () => {
   assert.equal(resolveCircadianPresetKey(10), 'daylight');
-  assert.equal(resolveCircadianPresetKey(18), 'cotton_book');
-  assert.equal(resolveCircadianPresetKey(21), 'night_calm');
+  assert.equal(resolveCircadianPresetKey(18), 'sepia_warm');
+  assert.equal(resolveCircadianPresetKey(21), 'studio_night');
   assert.equal(resolveCircadianPresetKey(23), 'oled_night');
   assert.equal(resolveCircadianPresetKey(3), 'oled_night');
 });
@@ -111,5 +111,72 @@ test('v4.1 dark/OLED optics generate visible dark-band glow and real text focus 
   assert.ok(oled.darkBandGlow >= 0.18, `Expected visible OLED glow >= 0.18, got ${oled.darkBandGlow}`);
   assert.ok(oled.focusDim <= 0.45, `Expected surrounding text dimming <= 0.45, got ${oled.focusDim}`);
   assert.ok(parseFloat(oled.vars['--light-boost']) >= 0.30);
+});
+
+test('v4.2 presets only change light/paper/contrast and never overwrite user guide, font, or mode', async () => {
+  const { PRESETS, resolvePresetKey } = await import('../src/core/config.js');
+  assert.deepEqual(Object.keys(PRESETS), ['daylight', 'sepia_warm', 'studio_night', 'oled_night']);
+  for (const [name, preset] of Object.entries(PRESETS)) {
+    assert.equal('railStyle' in preset.patch, false, `${name} should not override railStyle`);
+    assert.equal('fontFamily' in preset.patch, false, `${name} should not override fontFamily`);
+    assert.equal('sweepMode' in preset.patch, false, `${name} should not override sweepMode`);
+  }
+  assert.equal(resolvePresetKey('studio'), 'studio_night');
+  assert.equal(resolvePresetKey('cotton_book'), 'sepia_warm');
+});
+
+test('v4.2 migrates removed thin_ruler railStyle and calculates adaptive paragraph pauses', async () => {
+  const { computeAdaptiveBlockPause } = await import('../src/core/config.js');
+  assert.equal(sanitizeSettings({ railStyle: 'thin_ruler' }).railStyle, 'classic_carriage');
+  assert.equal(sanitizeSettings({ pauseStyle: 'invalid' }).pauseStyle, 'natural');
+
+  const heading = computeAdaptiveBlockPause({ tag: 'H2', lines: 1, endPunct: '' }, 1, 'natural');
+  const shortP = computeAdaptiveBlockPause({ tag: 'P', lines: 2, endPunct: '.' }, 1, 'natural');
+  const longP = computeAdaptiveBlockPause({ tag: 'P', lines: 6, endPunct: '.' }, 1, 'natural');
+  const questionP = computeAdaptiveBlockPause({ tag: 'P', lines: 6, endPunct: '?' }, 1, 'natural');
+  const fastP = computeAdaptiveBlockPause({ tag: 'P', lines: 6, endPunct: '.' }, 1, 'fast');
+  const calmP = computeAdaptiveBlockPause({ tag: 'P', lines: 6, endPunct: '.' }, 1, 'calm');
+
+  assert.ok(heading < shortP, `Expected heading (${heading}) < shortP (${shortP})`);
+  assert.ok(shortP < longP, `Expected shortP (${shortP}) < longP (${longP})`);
+  assert.ok(longP < questionP, `Expected longP (${longP}) < questionP (${questionP})`);
+  assert.ok(fastP < longP && longP < calmP);
+});
+
+test('v4.2.1 block-aware highlight index restores multi-block quotes and escapes IDs safely', async () => {
+  const {
+    buildBlockAwareTextIndex,
+    matchHighlightInText,
+    escapeHighlightId
+  } = await import('../src/core/highlights.js');
+
+  const blockA = { tagName: 'P' };
+  const blockB = { tagName: 'P' };
+  const idx = buildBlockAwareTextIndex([
+    { node: { id: 'n1' }, text: 'Primera frase.', block: blockA },
+    { node: { id: 'n2' }, text: 'Segunda frase.', block: blockB }
+  ]);
+
+  assert.equal(idx.combined, 'Primera frase. Segunda frase.');
+  assert.equal(idx.entries[0].start, 0);
+  assert.equal(idx.entries[0].end, 14);
+  assert.equal(idx.entries[1].start, 15);
+  assert.equal(idx.entries[1].end, 29);
+
+  const m = matchHighlightInText(idx.combined, { text: 'frase. Segunda' });
+  assert.ok(m, 'Expected multi-block highlight to match across block boundary');
+  assert.equal(idx.combined.slice(m.index, m.index + m.length), 'frase. Segunda');
+
+  const escaped = escapeHighlightId('hl_1" data-x="1');
+  assert.ok(!escaped.includes('"') || escaped.includes('\\"'), `Expected quotes to be escaped, got ${escaped}`);
+});
+
+test('v4.2.1 buildReaderMarkup escapes HTML in hostLabel and uses Lightbeam Reader branding', async () => {
+  const { buildReaderMarkup } = await import('../src/core/markup.js');
+  const html = buildReaderMarkup('evil"><img src=x onerror=alert(1)>');
+  assert.ok(!html.includes('<img src=x'), 'Host label must be HTML-escaped');
+  assert.ok(html.includes('&lt;img src=x'), 'Expected escaped HTML entities');
+  assert.ok(html.includes('<span>Lightbeam Reader</span>'));
+  assert.ok(!html.includes('lf-thin-ruler'), 'Removed thin_ruler markup should not remain');
 });
 

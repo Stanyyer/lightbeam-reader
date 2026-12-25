@@ -488,6 +488,7 @@ function sanitizeDetachedFragment(frag) {
         img.setAttribute('loading', 'eager');
         img.setAttribute('decoding', 'async');
         img.setAttribute('draggable', 'false');
+        if (child.hasAttribute('title')) img.setAttribute('title', child.getAttribute('title'));
         out.appendChild(img);
         continue;
       }
@@ -507,6 +508,14 @@ function sanitizeDetachedFragment(frag) {
       if (ALLOWED_TAGS.has(tag)) {
         const clean = document.createElement(tag.toLowerCase());
         copySafeAttributes(child, clean);
+        if (tag === 'TD' || tag === 'TH') {
+          if (child.hasAttribute('colspan')) clean.setAttribute('colspan', child.getAttribute('colspan'));
+          if (child.hasAttribute('rowspan')) clean.setAttribute('rowspan', child.getAttribute('rowspan'));
+        }
+        if (tag === 'OL' && child.hasAttribute('start')) {
+          const start = parseInt(child.getAttribute('start'), 10);
+          if (Number.isFinite(start)) clean.setAttribute('start', String(start));
+        }
         clean.appendChild(walk(child));
         out.appendChild(clean);
         continue;
@@ -561,7 +570,7 @@ export function extractDocument() {
       if (firstHeading) title = collapseSpace(firstHeading.textContent || '');
       if (!title) title = extractTitle(null);
 
-      const dir = detectDocumentDirection(range.commonAncestorContainer.nodeType === 1 ? range.commonAncestorContainer : range.commonAncestorContainer.parentElement, holder, title);
+      const dir = detectDocumentDirection(selAnchorEl, holder, title);
       const fragment = document.createDocumentFragment();
       while (holder.firstChild) fragment.appendChild(holder.firstChild);
       if (firstHeading) {
@@ -576,8 +585,6 @@ export function extractDocument() {
   const title = extractTitle(bestEl);
   const fragment = cloneSanitized(bestEl, { checkComputed: true });
   cleanupLeadingNoise(fragment, title);
-  const tmpHolder = document.createElement('div');
-  tmpHolder.appendChild(fragment.cloneNode(true));
-  const dir = detectDocumentDirection(bestEl, tmpHolder, title);
+  const dir = detectDocumentDirection(bestEl, fragment, title);
   return { title: title, fragment: fragment, fromSelection: false, dir: dir };
 }

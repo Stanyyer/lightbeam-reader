@@ -21,12 +21,13 @@ const MIME = {
 };
 
 const server = http.createServer((req, res) => {
-  const urlPath = (req.url || '/').split('?')[0];
+  let urlPath = (req.url || '/').split('?')[0];
+  try { urlPath = decodeURIComponent(urlPath); } catch (_) { /* mantener original */ }
   const rel = urlPath === '/' ? 'demo/index.html' : urlPath.replace(/^\/+/, '');
   const safePath = path.normalize(rel).replace(/^(\.\.(\/|\\|$))+/, '');
-  const fullPath = path.join(ROOT, safePath);
+  const fullPath = path.resolve(ROOT, safePath);
 
-  if (!fullPath.startsWith(ROOT) || !fs.existsSync(fullPath) || fs.statSync(fullPath).isDirectory()) {
+  if (!fullPath.startsWith(ROOT + path.sep) || !fs.existsSync(fullPath) || fs.statSync(fullPath).isDirectory()) {
     res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
     res.end('404 Not Found');
     return;

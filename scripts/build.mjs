@@ -25,10 +25,10 @@ const ICON_SIZES = [16, 32, 48, 96, 128];
 
 const USERSCRIPT_BANNER = `// ==UserScript==
 // @name         Lightbeam Reader
-// @namespace    https://github.com/Stanyyer/lampara-lectora
+// @namespace    https://github.com/Stanyyer/lightbeam-reader
 // @version      ${VERSION}
-// @description  Instrumento ergonómico de lectura modular con máscara óptica universal (Día y OLED), óptica parafoveal LTR/RTL, Dim-to-Warm, voz sincronizada (TTS), espaciado WCAG 2.1 y subrayado persistente en Markdown.
-// @author       Freebuff
+// @description  Convierte cualquier artículo web en una hoja cómoda de leer con luz cálida, sepia, modo oscuro OLED, subrayados y voz sincronizada.
+// @author       Stanyyer
 // @match        *://*/*
 // @grant        GM_getValue
 // @grant        GM_setValue
@@ -184,7 +184,7 @@ function buildExtensionTarget(targetName, outDir, contentCode, baseManifest) {
     };
     manifest.browser_specific_settings = {
       gecko: {
-        id: 'lampara-lectora@stanyyer.github.io',
+        id: 'lightbeam-reader@stanyyer.github.io',
         strict_min_version: '109.0',
         data_collection_permissions: {
           required: ['none']
@@ -200,17 +200,20 @@ function build() {
   const distDir = path.join(ROOT, 'dist');
   const legacyExtDir = path.join(distDir, 'extension');
   if (fs.existsSync(legacyExtDir)) fs.rmSync(legacyExtDir, { recursive: true, force: true });
+  const legacyUserscript = path.join(distDir, 'lampara-lectora.user.js');
+  if (fs.existsSync(legacyUserscript)) fs.rmSync(legacyUserscript, { force: true });
 
   const chromiumDir = path.join(distDir, 'chromium');
   const firefoxDir = path.join(distDir, 'firefox');
   const packagesDir = path.join(distDir, 'packages');
 
   fs.mkdirSync(distDir, { recursive: true });
+  fs.rmSync(packagesDir, { recursive: true, force: true });
   fs.mkdirSync(packagesDir, { recursive: true });
 
   // 1. Compilar Userscript Tampermonkey
   const userscriptCode = bundleTarget('src/adapters/userscript.js', USERSCRIPT_BANNER);
-  const userscriptOut = path.join(distDir, 'lampara-lectora.user.js');
+  const userscriptOut = path.join(distDir, 'lightbeam-reader.user.js');
   fs.writeFileSync(userscriptOut, userscriptCode, 'utf8');
 
   // 2. Compilar Content Script compartido para extensiones
@@ -222,12 +225,12 @@ function build() {
 
   // 3. Compilar target Chromium (Chrome / Edge / Brave / Opera / Vivaldi)
   buildExtensionTarget('chromium', chromiumDir, extContentCode, baseManifest);
-  const chromiumZip = path.join(packagesDir, `lampara-lectora-chromium-v${VERSION}.zip`);
+  const chromiumZip = path.join(packagesDir, `lightbeam-reader-chromium-v${VERSION}.zip`);
   createZipFromDir(chromiumDir, chromiumZip);
 
   // 4. Compilar target Firefox (Gecko MV3 109+)
   buildExtensionTarget('firefox', firefoxDir, extContentCode, baseManifest);
-  const firefoxXpi = path.join(packagesDir, `lampara-lectora-firefox-v${VERSION}.xpi`);
+  const firefoxXpi = path.join(packagesDir, `lightbeam-reader-firefox-v${VERSION}.xpi`);
   createZipFromDir(firefoxDir, firefoxXpi);
 
   console.log(`✔ Built v${VERSION}:`);

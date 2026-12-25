@@ -1,5 +1,24 @@
 # Changelog
 
+## [4.2.1] — 2026-12-25
+
+### Correcciones de auditoría y estabilidad
+- **Pausas adaptativas reales entre párrafos:** corregida la búsqueda del bloque previo (`b.el === prevBlock` en lugar de `b.id`) para que títulos, párrafos largos, citas y preguntas apliquen realmente su respiro calibrado.
+- **`Alt + L` seguro en formularios y macOS:** el atajo en página ya no intercepta escritura dentro de `<input>` / `<textarea>` / `contentEditable` ni `AltGraph` (evitando bloquear `@` en teclados macOS español), se desactivó el disparo por `keyup` en MV3 y se asignó `Alt+Shift+L` en macOS.
+- **Sin race condition en Popup MV3:** `extension.js` registra `onMessage` inmediatamente con cola de mensajes durante la hidratación de `storage`, unifica Promises/callbacks para Firefox y cae a `storage.local` si `sync` supera la cuota de 8 KB.
+- **Restauración de subrayados multibloque (`O(N+M)`):** `highlights.js` inserta separadores virtuales entre bloques distintos, envuelve en orden inverso en una sola pasada y escapa los selectores `data-hl-id` con `CSS.escape`.
+- **Voz en alta (TTS) interactiva:** hacer clic en cualquier línea mientras lee salta la voz a ese párrafo al instante.
+- **Accesibilidad y UX:** habilitado `Ctrl + rueda` para zoom del navegador, añadido `:focus-visible`, gestión de foco y *focus trap* (`Tab`) en el diálogo, botón `Deshacer` preservado en modo *Automático según la hora*, indicador visual del ambiente activo, limpieza de código muerto (`.lf-thin-ruler`) y metadatos actualizados (`Lightbeam Reader`, `@author Stanyyer`).
+
+## [4.2.0] — 2026-12-25
+
+### Simplificación y confiabilidad
+- Nueva filosofía enfocada en **4 ambientes curados** (`Día`, `Sepia cálido`, `Estudio noche`, `OLED ámbar`) que solo modifican luz, papel y contraste sin sobrescribir tu guía, fuente ni modo, con botón **`Deshacer`** (`Ctrl + Z`).
+- Panel reorganizado en **2 pestañas (`Lectura` + `Ajustes`)** y sección **`Avanzado`** plegable.
+- **3 guías coherentes** (`Carro cinético`, `Haz cenital` con haz de arriba hacia abajo línea por línea, y `Solo luz`).
+- Riel del carro cinético realineado al hueco entre líneas (`0.50 × lineHeight` e interlineado base `1.85`).
+- Lectura en voz alta sincronizada línea por línea (`onboundary` + respaldo por tiempo) y selector de ritmo de pausas (`Ágil` / `Natural` / `Calma`).
+
 ## [4.1.0] — 2026-12-25
 
 ### Iluminación Nocturna / OLED y Máscara Universal de Enfoque

@@ -1,13 +1,13 @@
 {
-  "name": "lampara-lectora",
-  "version": "4.1.0",
+  "name": "lightbeam-reader",
+  "version": "4.2.1",
   "description": "Lightbeam Reader: lector web ergonómico con máscara óptica universal (Día y OLED), iluminación circadiana, voz sincronizada (TTS), WCAG 2.1 y compilación para Tampermonkey, Chromium y Firefox MV3.",
   "type": "module",
   "private": true,
   "scripts": {
     "build": "node scripts/build.mjs",
     "test": "node --test tests/*.test.mjs",
-    "check": "npm run build && node --check dist/lampara-lectora.user.js && node --check dist/chromium/content.js && node --check dist/chromium/background.js && node --check dist/chromium/popup.js && node --check dist/firefox/content.js && node --check dist/firefox/background.js && node --check dist/firefox/popup.js && npm test",
+    "check": "npm run build && node --check dist/lightbeam-reader.user.js && node --check dist/chromium/content.js && node --check dist/chromium/background.js && node --check dist/chromium/popup.js && node --check dist/firefox/content.js && node --check dist/firefox/background.js && node --check dist/firefox/popup.js && npm test",
     "preview": "node scripts/preview.mjs"
   },
   "keywords": [

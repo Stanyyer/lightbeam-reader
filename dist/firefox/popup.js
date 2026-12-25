@@ -10,6 +10,7 @@
   const statusMsg = document.getElementById('status-msg');
 
   let activeTabId = null;
+  let activeTabUrl = '';
 
   function setStatus(text) {
     statusMsg.textContent = text || '';
@@ -21,6 +22,7 @@
       return await api.runtime.sendMessage({
         target: 'background',
         tabId: activeTabId,
+        tabUrl: activeTabUrl,
         payload: payload
       });
     } catch (err) {
@@ -32,7 +34,7 @@
     if (!status) return;
     if (status.host) hostLabel.textContent = status.host;
     toggleBtn.querySelector('span').textContent = status.open ? 'Cerrar modo lectura' : 'Abrir modo lectura';
-    blockBtn.textContent = status.blocked ? 'Reactivar en este sitio' : 'Restringir este sitio';
+    blockBtn.textContent = status.blocked ? 'Reactivar en este sitio' : 'Restringir sitio';
   }
 
   (async function init() {
@@ -44,6 +46,7 @@
         return;
       }
       activeTabId = tab.id;
+      activeTabUrl = tab.url || '';
       try {
         const u = new URL(tab.url || '');
         if (u.protocol !== 'http:' && u.protocol !== 'https:' && u.protocol !== 'file:') {

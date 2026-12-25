@@ -2,8 +2,8 @@
   "manifest_version": 3,
   "name": "Lightbeam Reader",
   "short_name": "Lightbeam Reader",
-  "version": "4.1.0",
-  "description": "Instrumento ergonómico de lectura web con máscara óptica universal (Día y OLED), óptica parafoveal LTR/RTL, Dim-to-Warm, voz sincronizada (TTS) y notas en Markdown.",
+  "version": "4.2.1",
+  "description": "Convierte cualquier artículo web en una hoja cómoda de leer con luz cálida, sepia, modo oscuro OLED, subrayados y voz sincronizada.",
   "permissions": [
     "activeTab",
     "scripting",
@@ -33,7 +33,7 @@
     "toggle-reader": {
       "suggested_key": {
         "default": "Alt+L",
-        "mac": "Alt+L"
+        "mac": "Alt+Shift+L"
       },
       "description": "Activar o cerrar Lightbeam Reader en la pestaña actual"
     }

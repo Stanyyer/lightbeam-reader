@@ -19,5 +19,5 @@ jobs:
       - name: Upload built artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: lampara-lectora-dist
+          name: lightbeam-reader-dist
           path: dist/

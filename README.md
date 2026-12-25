@@ -6,10 +6,10 @@
     Ilumina solo la parte que estás leyendo, cuida tu vista de día y de noche, te deja subrayar frases y hasta te lee el texto en voz alta.
   </p>
   <p>
-    <a href="https://github.com/Stanyyer/lampara-lectora/releases/latest">
-      <img src="https://img.shields.io/github/v/release/Stanyyer/lampara-lectora?label=descargar&color=e8c27a&style=flat-square" alt="Última versión">
+    <a href="https://github.com/Stanyyer/lightbeam-reader/releases/latest">
+      <img src="https://img.shields.io/github/v/release/Stanyyer/lightbeam-reader?label=descargar&color=e8c27a&style=flat-square" alt="Última versión">
     </a>
-    <a href="https://github.com/Stanyyer/lampara-lectora/blob/main/LICENSE">
+    <a href="https://github.com/Stanyyer/lightbeam-reader/blob/main/LICENSE">
       <img src="https://img.shields.io/badge/licencia-MIT-blue?style=flat-square" alt="Licencia MIT">
     </a>
     <a href="https://ko-fi.com/stanyyergarcia" target="_blank" rel="noopener noreferrer">
@@ -33,15 +33,15 @@ Cuando abres una página larga llena de anuncios, menús o fondos muy brillantes
 
 ---
 
-## Descarga rápida (`v4.1.0`)
+## Descarga rápida (`v4.2.1`)
 
-Todos los archivos listos para usar están en la sección de **[Releases](https://github.com/Stanyyer/lampara-lectora/releases/latest)**:
+Todos los archivos listos para usar están en la sección de **[Releases](https://github.com/Stanyyer/lightbeam-reader/releases/latest)**:
 
 | Navegador / Formato | Archivo |
 |---|---|
-| **Chrome, Edge, Brave, Opera, Vivaldi** | [`lampara-lectora-chromium-v4.1.0.zip`](https://github.com/Stanyyer/lampara-lectora/releases/download/v4.1.0/lampara-lectora-chromium-v4.1.0.zip) |
-| **Firefox (109+)** | [`lampara-lectora-firefox-v4.1.0.xpi`](https://github.com/Stanyyer/lampara-lectora/releases/download/v4.1.0/lampara-lectora-firefox-v4.1.0.xpi) |
-| **Tampermonkey / Violentmonkey** | [`lampara-lectora.user.js`](https://github.com/Stanyyer/lampara-lectora/releases/download/v4.1.0/lampara-lectora.user.js) |
+| **Chrome, Edge, Brave, Opera, Vivaldi** | [`lightbeam-reader-chromium-v4.2.1.zip`](https://github.com/Stanyyer/lightbeam-reader/releases/download/v4.2.1/lightbeam-reader-chromium-v4.2.1.zip) |
+| **Firefox (109+)** | [`lightbeam-reader-firefox-v4.2.1.xpi`](https://github.com/Stanyyer/lightbeam-reader/releases/download/v4.2.1/lightbeam-reader-firefox-v4.2.1.xpi) |
+| **Tampermonkey / Violentmonkey** | [`lightbeam-reader.user.js`](https://github.com/Stanyyer/lightbeam-reader/releases/download/v4.2.1/lightbeam-reader.user.js) |
 
 > **Nota:** por ahora no está publicada en Chrome Web Store ni en Firefox Add-ons, así que se instala manualmente en menos de 1 minuto siguiendo los pasos de abajo.
 
@@ -50,7 +50,7 @@ Todos los archivos listos para usar están en la sección de **[Releases](https:
 ## Instrucciones de instalación
 
 ### Opción 1: Chrome, Edge, Brave, Opera o Vivaldi (Chromium)
-1. Descarga **`lampara-lectora-chromium-v4.1.0.zip`** desde el [Release v4.1.0](https://github.com/Stanyyer/lampara-lectora/releases/latest) y **descomprímelo** en una carpeta (por ejemplo, `Documentos/lampara-lectora`).
+1. Descarga **`lightbeam-reader-chromium-v4.2.1.zip`** desde el [Release v4.2.1](https://github.com/Stanyyer/lightbeam-reader/releases/latest) y **descomprímelo** en una carpeta (por ejemplo, `Documentos/lightbeam-reader`).
 2. Abre la página de extensiones de tu navegador:
    - Chrome: `chrome://extensions`
    - Edge: `edge://extensions`
@@ -60,16 +60,16 @@ Todos los archivos listos para usar están en la sección de **[Releases](https:
 5. *(Opcional)* Fija el icono de la lámpara en tu barra de herramientas para tenerlo siempre a mano.
 
 ### Opción 2: Firefox (109 o superior)
-1. Descarga **`lampara-lectora-firefox-v4.1.0.xpi`** desde el [Release v4.1.0](https://github.com/Stanyyer/lampara-lectora/releases/latest) (o clona el repo y usa `dist/firefox/`).
+1. Descarga **`lightbeam-reader-firefox-v4.2.1.xpi`** desde el [Release v4.2.1](https://github.com/Stanyyer/lightbeam-reader/releases/latest) (o clona el repo y usa `dist/firefox/`).
 2. En la barra de direcciones, abre: `about:debugging#/runtime/this-firefox`
-3. Haz clic en **Cargar complemento temporal…** y selecciona el archivo **`lampara-lectora-firefox-v4.1.0.xpi`** (o `dist/firefox/manifest.json` si usas la carpeta descomprimida).
+3. Haz clic en **Cargar complemento temporal…** y selecciona el archivo **`lightbeam-reader-firefox-v4.2.1.xpi`** (o `dist/firefox/manifest.json` si usas la carpeta descomprimida).
 4. ¡Listo! Ya verás el icono de la lámpara en la barra superior.
 
 > **Tip Firefox:** en la versión estándar de Firefox, los complementos temporales sin firma de tienda se desactivan al cerrar el navegador. Si usas *Firefox Developer Edition* o *Nightly*, puedes instalar el `.xpi` de forma permanente activando `xpinstall.signatures.required = false` en `about:config`.
 
 ### Opción 3: Userscript (Tampermonkey / Violentmonkey)
 1. Asegúrate de tener instalada la extensión **Tampermonkey** o **Violentmonkey**.
-2. Abre **[`lampara-lectora.user.js`](https://github.com/Stanyyer/lampara-lectora/releases/download/v4.1.0/lampara-lectora.user.js)** (o el archivo [Raw](https://raw.githubusercontent.com/Stanyyer/lampara-lectora/main/dist/lampara-lectora.user.js)).
+2. Abre **[`lightbeam-reader.user.js`](https://github.com/Stanyyer/lightbeam-reader/releases/download/v4.2.1/lightbeam-reader.user.js)** (o el archivo [Raw](https://raw.githubusercontent.com/Stanyyer/lightbeam-reader/main/dist/lightbeam-reader.user.js)).
 3. Tu gestor te preguntará si deseas instalar el script: haz clic en **Instalar**.
 
 ---
@@ -81,18 +81,15 @@ Todos los archivos listos para usar están en la sección de **[Releases](https:
 - Para leer solo un fragmento específico, **selecciona ese texto** antes de abrir la lámpara.
 - Para salir y volver a la página normal, pulsa **`Esc`** o **`Alt + L`**.
 
-### 2. Usar el panel lateral (4 pestañas)
-Al abrir el lector encontrarás un panel organizado de lo más sencillo a lo más detallado:
+### 2. Usar el panel lateral (2 pestañas + Avanzado)
+Al abrir el lector encontrarás un panel pensado para no abrumar:
 
-- **Inicio:** lo esencial en un toque — activar/desactivar el enfoque, agrandar o reducir letra (`A−` / `A+`), elegir uno de los 6 ambientes (`Día`, `Estudio`, `Algodón`, `Tarde`, `Nocturno`, `OLED Ámbar`), cambiar el modo de enfoque y adaptar la luz a tu hora local.
-- **Luz:** ajusta brillo, calidez, suavidad del haz, contraste alrededor y estilo del marcador/regleta. Incluye una vista previa en vivo.
-- **Texto:** cambia fuente, tamaño, interlineado, ancho de página, espaciado cómodo (perfil *WCAG AA* de 1 clic) y textura del papel.
-- **Más:** lectura en voz alta y su velocidad, pausas naturales, sonido sutil de clic, reducir animaciones y utilidades.
+- **Lectura:** solo 3 decisiones — elegir uno de los 4 **ambientes** (`Día`, `Sepia cálido`, `Estudio noche`, `OLED ámbar`) o **Automático según la hora**, elegir la **guía** (`Carro cinético`, `Haz cenital`, `Solo luz`) y el **modo de enfoque** (`Banda`, `Barrido`, `Puntero`), además de `A− / A+`. Cambiar de ambiente **no desconfigura** tu guía ni tu fuente, y siempre puedes pulsar **Deshacer** (o `Ctrl + Z`).
+- **Ajustes:** velocidad de barrido y voz (`TTS`), ritmo de pausas humanas (`Ágil`, `Natural`, `Calma`), **Ancla visual inicial**, reducir movimiento, tipografía y espaciado amplio. Si quieres ajustar contraste, textura o temperatura manual, despliega **Avanzado**.
 
-### 3. Los 4 modos de enfoque
-- **Banda:** ilumina una franja horizontal (tú decides cuántas líneas) y la mueves con las flechas o el ratón.
-- **Párrafo:** resalta el bloque/párrafo completo que estás leyendo.
-- **Barrido:** avanza automáticamente al ritmo que elijas (en palabras por minuto). Ideal para no distraerte; pulsa **`Espacio`** o **`P`** para pausar o reanudar.
+### 3. Los 3 modos de enfoque
+- **Banda:** ilumina la franja activa y atenúa suavemente el resto.
+- **Barrido:** avanza automáticamente con pausas adaptativas en puntuación y saltos de párrafo (`Espacio` o `P` para pausar/reanudar).
 - **Puntero:** la luz sigue suavemente el cursor del ratón.
 
 ### 4. Subrayar frases y guardar notas
@@ -139,7 +136,7 @@ Al abrir el lector encontrarás un panel organizado de lo más sencillo a lo má
 
 ### Estructura del proyecto
 ```text
-lampara-lectora/
+lightbeam-reader/
 ├── assets/logo-512.png         # Logo 3D
 ├── src/
 │   ├── core/                   # Motor modular (config, texturas, extractor, subrayados, estilos, UI, TTS)
@@ -152,7 +149,7 @@ lampara-lectora/
 ├── docs/EVIDENCIA_CIENTIFICA.md# Revisión científica y auditoría por módulo
 ├── tests/core.test.mjs         # Pruebas unitarias (Node test runner)
 └── dist/
-    ├── lampara-lectora.user.js # Userscript compilado
+    ├── lightbeam-reader.user.js # Userscript compilado
     ├── chromium/               # Extensión MV3 desempaquetada para Chromium
     ├── firefox/                # Extensión MV3 desempaquetada para Firefox
     └── packages/               # Paquetes .zip y .xpi listos para distribuir
@@ -176,7 +173,7 @@ El diseño y las calibraciones están documentados en [docs/EVIDENCIA_CIENTIFICA
 
 ## Contacto y soporte
 
-- **Reportar un problema o sugerir una mejora:** abre un issue en [GitHub Issues](https://github.com/Stanyyer/lampara-lectora/issues).
+- **Reportar un problema o sugerir una mejora:** abre un issue en [GitHub Issues](https://github.com/Stanyyer/lightbeam-reader/issues).
 - **Autor:** [@Stanyyer en GitHub](https://github.com/Stanyyer).
 - **Apoyar el desarrollo:** si la extensión te ayuda a leer mejor o estudiar con menos fatiga visual, puedes invitarme un café en **[ko-fi.com/stanyyergarcia](https://ko-fi.com/stanyyergarcia)**.
 

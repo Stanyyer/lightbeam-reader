@@ -2,7 +2,7 @@
  *  MÓDULO 1: CONFIGURACIÓN, PRESETS, ÓPTICA DIRECCIONAL Y CIRCADIANA
  * ------------------------------------------------------------------ */
 
-export const VERSION = '4.1.0';
+export const VERSION = '4.2.1';
 export const STORAGE_KEY = 'lampara-lectora.settings.v4';
 export const LEGACY_STORAGE_KEY = 'lampara-lectora.settings.v3';
 export const PROGRESS_KEY = 'lampara-lectora.progress.v1';
@@ -290,100 +290,84 @@ export const HARDWARE_MODULES = Object.freeze({
   }
 });
 
-// Presets visuales de 1 clic (ninguno oculta el marcador a la fuerza en noche)
+// 4 Ambientes curados (SOLO cambian luz, papel y contraste — nunca sobrescriben tu guía, fuente o modo)
 export const PRESETS = Object.freeze({
   daylight: {
-    label: 'Estudio Diurno',
-    sub: 'Polaridad positiva · máxima nitidez',
+    label: 'Día',
+    sub: 'Blanco nítido · luz fresca',
     previewBg: '#ffffff',
     previewInk: '#111317',
-    previewBeam: 'rgba(198, 224, 255, 0.45)',
+    previewBeam: 'rgba(198, 224, 255, 0.55)',
     patch: {
       paperTone: 'white_day', paperTexture: 'none', textureStrength: 0,
-      lightTemp: 'cool_white', sweepMode: 'band', lampOn: true, lampIntensity: 90,
-      surroundContrast: 35, dimToWarm: false, hardwareMaterial: 'steel',
-      railStyle: 'thin_ruler', fontFamily: 'sans'
+      lightTemp: 'cool_white', lampOn: true, lampIntensity: 90,
+      surroundContrast: 35, dimToWarm: false, hardwareMaterial: 'steel'
     }
   },
-  studio: {
-    label: 'Estudio Clínico',
-    sub: 'Hoja clara · carro clásico',
-    previewBg: '#f6f6f3',
-    previewInk: '#121316',
-    previewBeam: 'rgba(255, 251, 243, 0.55)',
+  sepia_warm: {
+    label: 'Sepia cálido',
+    sub: 'Papel sepia · luz amarilla suave',
+    previewBg: '#d2ba95',
+    previewInk: '#1b1209',
+    previewBeam: 'rgba(255, 224, 152, 0.72)',
     patch: {
-      paperTone: 'white_dark', paperTexture: 'cotton', textureStrength: 35,
-      lightTemp: 'neutral_white', sweepMode: 'band', lampOn: true, lampIntensity: 90,
-      surroundContrast: 45, dimToWarm: true, hardwareMaterial: 'steel',
-      railStyle: 'classic_carriage', fontFamily: 'sans'
+      paperTone: 'sepia', paperTexture: 'cotton', textureStrength: 35,
+      lightTemp: 'warm', lampOn: true, lampIntensity: 90,
+      surroundContrast: 50, dimToWarm: true, hardwareMaterial: 'bronze'
     }
   },
-  cotton_book: {
-    label: 'Libro Algodón',
-    sub: 'Tarde cálida · textura orgánica',
-    previewBg: '#f3eee4',
-    previewInk: '#191713',
-    previewBeam: 'rgba(255, 232, 188, 0.6)',
-    patch: {
-      paperTone: 'ivory', paperTexture: 'cotton', textureStrength: 45,
-      lightTemp: 'warm', sweepMode: 'band', lampOn: true, lampIntensity: 85,
-      surroundContrast: 45, dimToWarm: true, hardwareMaterial: 'graphite',
-      railStyle: 'top_bar', fontFamily: 'serif'
-    }
-  },
-  vintage: {
-    label: 'Máquina Vintage',
-    sub: 'Barrido rítmico · bronce clásico',
-    previewBg: '#e3d7bf',
-    previewInk: '#17130e',
-    previewBeam: 'rgba(255, 224, 166, 0.65)',
-    patch: {
-      paperTone: 'crema', paperTexture: 'laid', textureStrength: 55,
-      lightTemp: 'warm', sweepMode: 'sweep', lampOn: true, lampIntensity: 90,
-      surroundContrast: 55, dimToWarm: true, hardwareMaterial: 'bronze',
-      railStyle: 'classic_carriage', fontFamily: 'mono'
-    }
-  },
-  night_calm: {
-    label: 'Noche Serenidad',
-    sub: 'Nocturno · regleta óptica cálida',
+  studio_night: {
+    label: 'Estudio noche',
+    sub: 'Grafito suave · enfoque limpio',
     previewBg: '#15181e',
     previewInk: '#edf0f4',
-    previewBeam: 'rgba(255, 214, 148, 0.45)',
+    previewBeam: 'rgba(255, 232, 186, 0.45)',
     patch: {
-      paperTone: 'dark_neutral', paperTexture: 'linen', textureStrength: 28,
-      lightTemp: 'warm', sweepMode: 'band', lampOn: true, lampIntensity: 65,
-      surroundContrast: 55, dimToWarm: true, hardwareMaterial: 'graphite',
-      railStyle: 'thin_ruler', fontFamily: 'sans'
+      paperTone: 'dark_neutral', paperTexture: 'linen', textureStrength: 22,
+      lightTemp: 'neutral_white', lampOn: true, lampIntensity: 85,
+      surroundContrast: 55, dimToWarm: true, hardwareMaterial: 'steel'
     }
   },
   oled_night: {
-    label: 'Medianoche OLED',
-    sub: '2000K ámbar · enfoque visible',
+    label: 'OLED ámbar',
+    sub: '2000K · noche profunda',
     previewBg: '#060607',
     previewInk: '#ebd09b',
-    previewBeam: 'rgba(255, 198, 112, 0.48)',
+    previewBeam: 'rgba(255, 198, 112, 0.50)',
     patch: {
       paperTone: 'oled_amber', paperTexture: 'none', textureStrength: 0,
-      lightTemp: 'amber', sweepMode: 'band', lampOn: true, lampIntensity: 65,
-      surroundContrast: 60, dimToWarm: true, hardwareMaterial: 'bronze',
-      railStyle: 'thin_ruler', fontFamily: 'sans'
+      lightTemp: 'amber', lampOn: true, lampIntensity: 65,
+      surroundContrast: 60, dimToWarm: true, hardwareMaterial: 'bronze'
     }
   }
 });
+
+// Alias de compatibilidad para popups o configs antiguas
+export const LEGACY_PRESET_MAP = Object.freeze({
+  studio: 'studio_night',
+  cotton_book: 'sepia_warm',
+  vintage: 'sepia_warm',
+  night_calm: 'studio_night'
+});
+
+export function resolvePresetKey(key) {
+  if (key && Object.prototype.hasOwnProperty.call(PRESETS, key)) return key;
+  if (key && Object.prototype.hasOwnProperty.call(LEGACY_PRESET_MAP, key)) return LEGACY_PRESET_MAP[key];
+  return null;
+}
 
 // Perfil horario circadiano (Consenso Brown et al., 2022 - PLOS Biology)
 export function resolveCircadianPresetKey(hour) {
   const h = Number.isFinite(hour) ? hour : new Date().getHours();
   if (h >= 7 && h < 17) return 'daylight';
-  if (h >= 17 && h < 20) return 'cotton_book';
-  if (h >= 20 && h < 22) return 'night_calm';
+  if (h >= 17 && h < 20) return 'sepia_warm';
+  if (h >= 20 && h < 22) return 'studio_night';
   return 'oled_night';
 }
 
 export const WCAG_SPACING_PATCH = Object.freeze({
   fontFamily: 'sans',
-  lineHeight: 1.8,
+  lineHeight: 1.85,
   letterSpacing: 0.12,
   wordSpacing: 0.16,
   paragraphSpacing: 2.0,
@@ -392,10 +376,17 @@ export const WCAG_SPACING_PATCH = Object.freeze({
 
 export const PAPER_TEXTURES = ['none', 'cotton', 'laid', 'linen'];
 export const PAGE_LAYOUTS = ['sheet', 'infinite'];
-export const RAIL_STYLES = ['classic_carriage', 'top_bar', 'thin_ruler', 'hidden'];
+// 3 guías coherentes con su luz física (se retira thin_ruler y se migra a classic_carriage)
+export const RAIL_STYLES = ['classic_carriage', 'top_bar', 'hidden'];
+export const PAUSE_STYLES = ['fast', 'natural', 'calm'];
+export const PAUSE_MULTIPLIERS = Object.freeze({
+  fast: 0.72,
+  natural: 1.0,
+  calm: 1.38
+});
 export const FONTS = ['sans', 'serif', 'mono'];
 
-// 4 modos claros y diferenciados (simplificados desde 7 para evitar solapamientos y bugs)
+// 3 modos primarios claros en el panel (manteniendo 'paragraph' soportado internamente/migrado)
 export const SWEEP_MODES = ['band', 'paragraph', 'sweep', 'pointer'];
 
 const LEGACY_MODE_MAP = Object.freeze({
@@ -404,23 +395,27 @@ const LEGACY_MODE_MAP = Object.freeze({
   teleprompter: 'sweep'
 });
 
+const LEGACY_RAIL_MAP = Object.freeze({
+  thin_ruler: 'classic_carriage'
+});
+
 export const MODE_LABELS = Object.freeze({
-  band: 'Banda de enfoque',
-  paragraph: 'Párrafo activo',
-  sweep: 'Barrido rítmico',
-  pointer: 'Seguir puntero'
+  band: 'Banda',
+  paragraph: 'Párrafo',
+  sweep: 'Barrido',
+  pointer: 'Puntero'
 });
 
 export const MODE_DESCS = Object.freeze({
-  band: 'Enfoca 1–3 líneas con atenuación óptica suave arriba y abajo. Funciona en día y noche OLED.',
-  paragraph: 'Destaca completo el párrafo en lectura y atenúa el resto del documento.',
-  sweep: 'Guía automática por línea con pausas humanas en puntuación (Espacio para iniciar/pausar).',
-  pointer: 'El foco óptico sigue horizontalmente la posición de tu puntero.'
+  band: 'Ilumina la franja que estás leyendo con atenuación suave arriba y abajo.',
+  paragraph: 'Destaca completo el párrafo activo y atenúa el resto.',
+  sweep: 'Avanza línea por línea a tu ritmo (Espacio para iniciar o pausar).',
+  pointer: 'El foco de luz sigue suavemente el cursor del ratón.'
 });
 
 export const DEFAULTS = Object.freeze({
   fontSize: 20,
-  lineHeight: 1.75,
+  lineHeight: 1.85,
   letterSpacing: 0,
   wordSpacing: 0,
   paragraphSpacing: 1.25,
@@ -430,11 +425,11 @@ export const DEFAULTS = Object.freeze({
   lampRadius: 40,
   lampIntensity: 90,
   parafovealBias: 55,
-  surroundContrast: 45,
+  surroundContrast: 50,
   beamSoftness: 55,
-  textureStrength: 35,
-  paperTone: 'white_dark',
-  paperTexture: 'cotton',
+  textureStrength: 28,
+  paperTone: 'dark_neutral',
+  paperTexture: 'linen',
   pageLayout: 'sheet',
   lightTemp: 'neutral_white',
   dimToWarm: true,
@@ -443,6 +438,7 @@ export const DEFAULTS = Object.freeze({
   fontFamily: 'sans',
   wpm: 230,
   ttsRate: 1.0,
+  pauseStyle: 'natural',
   sweepMode: 'band',
   lampOn: true,
   humanPauses: true,
@@ -497,6 +493,43 @@ export function normalizeSweepMode(raw) {
   return DEFAULTS.sweepMode;
 }
 
+export function normalizeRailStyle(raw) {
+  if (RAIL_STYLES.indexOf(raw) !== -1) return raw;
+  if (raw && Object.prototype.hasOwnProperty.call(LEGACY_RAIL_MAP, raw)) return LEGACY_RAIL_MAP[raw];
+  return DEFAULTS.railStyle;
+}
+
+/**
+ * Calcula la pausa humana adaptativa al cambiar de párrafo/bloque según el tipo
+ * de bloque previo, su longitud en líneas y la puntuación final.
+ */
+export function computeAdaptiveBlockPause(prevInfo, paceScale, pauseStyle) {
+  const mult = PAUSE_MULTIPLIERS[pauseStyle] || PAUSE_MULTIPLIERS.natural;
+  const info = prevInfo || {};
+  const tag = String(info.tag || '').toUpperCase();
+  const isHeading = /^H[1-6]$/.test(tag);
+  const isQuote = tag === 'BLOCKQUOTE';
+  const lines = Math.max(1, Number(info.lines) || 1);
+  const endPunct = String(info.endPunct || '');
+
+  let baseSec;
+  if (isHeading) {
+    baseSec = 0.36;
+  } else if (lines <= 2) {
+    baseSec = 0.56;
+  } else if (lines <= 4) {
+    baseSec = 0.78;
+  } else {
+    baseSec = 0.96;
+  }
+
+  if (/[?!]/.test(endPunct)) baseSec += 0.16;
+  else if (isQuote) baseSec += 0.12;
+  else if (endPunct === ':') baseSec -= 0.08;
+
+  return Math.max(0.22, Math.min(1.65, baseSec * mult * (Number(paceScale) || 1)));
+}
+
 export function sanitizeSettings(raw) {
   const source = raw && typeof raw === 'object' ? raw : {};
   const out = Object.assign({}, DEFAULTS);
@@ -513,7 +546,8 @@ export function sanitizeSettings(raw) {
   out.pageLayout = PAGE_LAYOUTS.indexOf(source.pageLayout) !== -1 ? source.pageLayout : DEFAULTS.pageLayout;
   out.lightTemp = (source.lightTemp in LIGHT_TEMP_MODULES) ? source.lightTemp : DEFAULTS.lightTemp;
   out.hardwareMaterial = (source.hardwareMaterial in HARDWARE_MODULES) ? source.hardwareMaterial : DEFAULTS.hardwareMaterial;
-  out.railStyle = RAIL_STYLES.indexOf(source.railStyle) !== -1 ? source.railStyle : DEFAULTS.railStyle;
+  out.railStyle = normalizeRailStyle(source.railStyle);
+  out.pauseStyle = PAUSE_STYLES.indexOf(source.pauseStyle) !== -1 ? source.pauseStyle : DEFAULTS.pauseStyle;
   out.fontFamily = FONTS.indexOf(source.fontFamily) !== -1 ? source.fontFamily : DEFAULTS.fontFamily;
   out.sweepMode = normalizeSweepMode(source.sweepMode);
   out.lampOn = typeof source.lampOn === 'boolean' ? source.lampOn : DEFAULTS.lampOn;
