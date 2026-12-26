@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Lightbeam Reader
 // @namespace    https://github.com/Stanyyer/lightbeam-reader
-// @version      4.2.3
+// @version      4.3.0
 // @description  Convierte cualquier artículo web en una hoja cómoda de leer con luz cálida, sepia, modo oscuro OLED, subrayados y voz sincronizada.
 // @author       Stanyyer
 // @match        *://*/*
@@ -20,7 +20,7 @@
  *  MÓDULO 1: CONFIGURACIÓN, PRESETS, ÓPTICA DIRECCIONAL Y CIRCADIANA
  * ------------------------------------------------------------------ */
 
-const VERSION = '4.2.3';
+const VERSION = '4.3.0';
 const STORAGE_KEY = 'lampara-lectora.settings.v4';
 const LEGACY_STORAGE_KEY = 'lampara-lectora.settings.v3';
 const PROGRESS_KEY = 'lampara-lectora.progress.v1';
@@ -463,7 +463,7 @@ const DEFAULTS = Object.freeze({
   bionicMode: false,
   reducedMotion: false,
   autoHideBar: true,
-  showButton: true,
+  showButton: false,
   clickSound: false,
   blockedHosts: []
 });
@@ -2032,14 +2032,14 @@ function buildReaderStyles() {
       --sheet-w: 66;
       --band-lines: 2;
       --pad-x: clamp(22px, 4.4vw, 58px);
-      --sheet-top: 58px;
+      --sheet-top: 22px;
       --sheet-bottom: 22px;
       --line-h: 35px;
       --lamp-x: 50vw;
       --lamp-y: 58vh;
       --focus-y: 52vh;
       --clip-left: 0px;
-      --clip-top: 58px;
+      --clip-top: 22px;
       --sheet-px: 720px;
       --rail-px: 778px;
       --lamp-power: 1;
@@ -2167,7 +2167,7 @@ function buildReaderStyles() {
     .lf-root[data-layout="infinite"] .lf-track {
       max-width: min(calc(var(--sheet-w) * 1ch + var(--pad-x) * 2), 100vw);
       margin: 0 auto;
-      padding: 76px var(--pad-x) 88px;
+      padding: 54px var(--pad-x) 88px;
     }
 
     /* ---------- Óptica Direccional Real (z-index: 6, DEBAJO del texto) ---------- */
@@ -2608,13 +2608,14 @@ function buildReaderStyles() {
     /* ---------- Módulo Hardware Mejorado (Atril, Regleta Acrílica, Carro Cinético) ---------- */
 
     .lf-topbar-lamp {
-      position: absolute; top: calc(var(--sheet-top) - 4px); left: 50%;
+      position: absolute; top: calc(var(--sheet-top) - 6px); left: 50%;
       width: min(calc(var(--sheet-px) + 28px), calc(100vw - 24px));
       height: 11px; transform: translateX(-50%); z-index: 34; border-radius: 999px;
       background: var(--bar-grad);
       box-shadow: 0 5px 14px rgb(0 0 0 / 0.45), 0 2px 4px rgb(0 0 0 / 0.35), inset 0 1px 0 rgb(255 255 255 / 0.38);
       pointer-events: auto; cursor: pointer; overflow: hidden; display: none; border: 0; padding: 0;
     }
+    .lf-root[data-layout="infinite"] .lf-topbar-lamp { top: 6px; }
     .lf-topbar-lamp::before { content: ""; position: absolute; inset: 0; background-image: var(--metal-tex); background-size: 256px 48px; opacity: 0.7; }
     .lf-topbar-lamp::after {
       content: ""; position: absolute; top: 0; bottom: 0; width: 120px; left: 0;
@@ -2756,39 +2757,43 @@ function buildReaderStyles() {
     .lf-root[data-rail="classic_carriage"][data-mode="sweep"] .lf-needle,
     .lf-root[data-rail="classic_carriage"][data-mode="pointer"] .lf-needle { display: block; }
 
-    /* ---------- Barra Superior ---------- */
+    /* ---------- HUD Flotante en Esquinas ---------- */
 
     .lf-topbar {
       position: absolute; top: 0; left: 0; right: 0; z-index: 60;
-      height: 50px; padding: 0 14px;
+      padding: 10px 14px;
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      background: rgb(14 16 21 / 0.90); border-bottom: 1px solid var(--ui-line);
-      box-shadow: 0 6px 20px rgb(0 0 0 / 0.28); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      background: transparent; border: 0; box-shadow: none;
       transform: translate3d(0, 0, 0); opacity: 1;
-      transition: transform 0.28s cubic-bezier(0.22, 0.8, 0.24, 1), opacity 0.22s ease;
-      font-family: ${UI_SANS}; pointer-events: auto; user-select: none;
+      transition: transform 0.24s cubic-bezier(0.22, 0.8, 0.24, 1), opacity 0.22s ease;
+      font-family: ${UI_SANS}; pointer-events: none; user-select: none;
     }
-    .lf-topbar.is-hidden { transform: translate3d(0, -112%, 0); opacity: 0; pointer-events: none; }
-    .lf-root[data-light-stage="true"] .lf-topbar {
-      background: color-mix(in srgb, var(--paper) 90%, transparent);
-      color: var(--ink); border-bottom: 1px solid var(--rule); box-shadow: 0 2px 12px rgb(15 23 42 / 0.06);
+    .lf-topbar.is-hidden { transform: translate3d(0, -14px, 0); opacity: 0; pointer-events: none; }
+    .lf-hud-pill {
+      display: inline-flex; align-items: center; gap: 4px; padding: 3px 6px;
+      border-radius: 12px; pointer-events: auto; min-width: 0;
+      background: rgb(14 16 21 / 0.72); border: 1px solid var(--ui-line);
+      box-shadow: 0 8px 24px rgb(0 0 0 / 0.28);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    }
+    .lf-topbar.is-hidden .lf-hud-pill { pointer-events: none; }
+    .lf-root[data-light-stage="true"] .lf-hud-pill {
+      background: color-mix(in srgb, var(--paper) 84%, transparent);
+      color: var(--ink); border-color: var(--rule); box-shadow: 0 4px 16px rgb(15 23 42 / 0.08);
     }
     .lf-root[data-light-stage="true"] .lf-icon-btn { color: var(--ink); border-color: transparent; background: rgb(15 23 42 / 0.04); }
     .lf-root[data-light-stage="true"] .lf-icon-btn:hover { background: rgb(15 23 42 / 0.10); color: var(--ink); border-color: var(--rule); }
     .lf-root[data-light-stage="true"] .lf-icon-btn.is-active { background: rgb(15 23 42 / 0.14); color: var(--ink); border-color: rgb(15 23 42 / 0.25); }
-    .lf-root[data-light-stage="true"] .lf-light-picker { color: var(--ink); background: rgb(15 23 42 / 0.04); border-color: var(--rule); }
-    .lf-root[data-light-stage="true"] .lf-light-picker select { color: var(--ink); }
     .lf-root[data-light-stage="true"] .lf-progress-num { color: var(--ink-soft); }
     .lf-root[data-light-stage="true"] .lf-progress-track { background: rgb(15 23 42 / 0.12); }
     .lf-root[data-light-stage="true"] .lf-progress-fill { background: var(--ink); }
 
-    .lf-topbar-left, .lf-topbar-right { display: flex; align-items: center; gap: 6px; min-width: 0; }
-    .lf-topbar-left { flex: 1 1 auto; } .lf-topbar-right { flex: none; }
+    .lf-hud-right { flex: none; }
 
     .lf-icon-btn {
-      position: relative; flex: none; width: 34px; height: 34px; padding: 0;
+      position: relative; flex: none; width: 32px; height: 32px; padding: 0;
       display: inline-flex; align-items: center; justify-content: center;
-      border: 1px solid transparent; border-radius: 9px; background: transparent; color: var(--ui-text); cursor: pointer;
+      border: 1px solid transparent; border-radius: 8px; background: transparent; color: var(--ui-text); cursor: pointer;
       transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
     }
     .lf-icon-btn:hover { background: rgb(255 255 255 / 0.09); color: var(--accent-bright); border-color: var(--ui-line); }
@@ -2796,8 +2801,8 @@ function buildReaderStyles() {
     .lf-icon-btn[aria-pressed="false"] { color: var(--ui-muted); }
 
     .lf-settings-pill-btn {
-      display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 11px;
-      border: 1px solid var(--ui-line); border-radius: 9px;
+      display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px;
+      border: 1px solid var(--ui-line); border-radius: 8px;
       background: rgb(255 255 255 / 0.07); color: var(--accent-bright);
       font-size: 12px; font-weight: 600; cursor: pointer;
       transition: background 0.15s ease, border-color 0.15s ease;
@@ -2806,31 +2811,10 @@ function buildReaderStyles() {
     .lf-root[data-light-stage="true"] .lf-settings-pill-btn { background: rgb(15 23 42 / 0.07); color: var(--ink); border-color: var(--rule); }
     .lf-root[data-light-stage="true"] .lf-settings-pill-btn.is-active { background: rgb(15 23 42 / 0.15); }
 
-    .lf-badge {
-      position: absolute; top: 2px; right: 2px; min-width: 15px; height: 15px; padding: 0 3px;
-      border-radius: 99px; background: var(--accent); color: #111316;
-      font-family: ${UI_MONO}; font-size: 9.5px; font-weight: 700; line-height: 15px; text-align: center; display: none;
-    }
-    .lf-badge.has-items { display: block; }
-
-    .lf-progress { display: flex; align-items: center; gap: 8px; min-width: 0; margin-left: 4px; }
+    .lf-progress { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 0 4px 0 2px; }
     .lf-progress-num { font-family: ${UI_MONO}; font-size: 11px; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--ui-text); }
-    .lf-progress-track { display: block; width: clamp(44px, 8vw, 116px); height: 3.5px; border-radius: 99px; background: rgb(255 255 255 / 0.14); overflow: hidden; flex: none; }
+    .lf-progress-track { display: block; width: clamp(40px, 7vw, 96px); height: 3.5px; border-radius: 99px; background: rgb(255 255 255 / 0.14); overflow: hidden; flex: none; }
     .lf-progress-fill { display: block; width: 100%; height: 100%; background: var(--accent); transform-origin: 0 50%; transform: scaleX(0); transition: transform 0.18s linear; }
-
-    .lf-light-picker {
-      display: inline-flex; align-items: center; gap: 5px; height: 34px; padding: 0 8px 0 9px;
-      border: 1px solid transparent; border-radius: 9px; color: var(--ui-text); cursor: pointer;
-    }
-    .lf-light-picker:hover { background: rgb(255 255 255 / 0.08); border-color: var(--ui-line); }
-    .lf-light-picker svg { width: 15px; height: 15px; color: var(--accent); flex: none; }
-    .lf-light-picker select {
-      appearance: none; -webkit-appearance: none; background: transparent; border: 0; outline: 0; cursor: pointer;
-      color: var(--ui-text); font-size: 12px; font-weight: 500; padding: 0 15px 0 0; max-width: 132px;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7' viewBox='0 0 10 7'%3E%3Cpath d='M1 1.5l4 4 4-4' fill='none' stroke='%23aeb8c4' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-      background-repeat: no-repeat; background-position: right 1px center;
-    }
-    .lf-light-picker select option { background: #14171c; color: #eef2f6; }
 
     /* ---------- Píldora flotante contextual al seleccionar texto ---------- */
 
@@ -2855,7 +2839,7 @@ function buildReaderStyles() {
     /* ---------- Buscador Interno, TOC y Panel de Notas ---------- */
 
     .lf-searchbar {
-      position: absolute; top: 58px; left: 50%; transform: translateX(-50%) translateY(-8px); z-index: 68;
+      position: absolute; top: 56px; left: 50%; transform: translateX(-50%) translateY(-8px); z-index: 68;
       display: flex; align-items: center; gap: 6px; padding: 6px 11px;
       width: min(390px, calc(100vw - 24px));
       background: var(--ui-surface); border: 1px solid var(--ui-line); border-radius: 12px;
@@ -2869,7 +2853,7 @@ function buildReaderStyles() {
     .lf-searchbar button:hover { background: rgb(255 255 255 / 0.1); }
 
     .lf-toc, .lf-notes-drawer {
-      position: absolute; top: 58px; bottom: 16px; z-index: 68;
+      position: absolute; top: 56px; bottom: 16px; z-index: 68;
       width: min(310px, calc(100vw - 24px)); display: flex; flex-direction: column;
       background: var(--ui-surface); border: 1px solid var(--ui-line); border-radius: 14px;
       box-shadow: 0 22px 54px rgb(0 0 0 / 0.58); opacity: 0; visibility: hidden; pointer-events: none;
@@ -2906,8 +2890,8 @@ function buildReaderStyles() {
     /* ---------- DASHBOARD MODULAR CON PESTAÑAS ---------- */
 
     .lf-settings {
-      position: absolute; top: 58px; right: 12px; z-index: 70;
-      width: min(444px, calc(100vw - 24px)); max-height: calc(100vh - 74px);
+      position: absolute; top: 56px; right: 12px; z-index: 70;
+      width: min(444px, calc(100vw - 24px)); max-height: calc(100vh - 72px);
       display: flex; flex-direction: column;
       background: var(--ui-surface); border: 1px solid var(--ui-line); border-radius: 16px;
       box-shadow: 0 28px 70px rgb(0 0 0 / 0.68); color: var(--ui-text);
@@ -2935,18 +2919,18 @@ function buildReaderStyles() {
     }
     .lf-settings-close:hover { color: var(--accent-bright); background: rgb(255 255 255 / 0.1); }
 
-    /* Barra de pestañas */
+    /* Barra de pestañas (4 pestañas rápidas estilo v4.1.0) */
     .lf-tabs {
-      display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px;
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
       padding: 0 12px 10px; border-bottom: 1px solid var(--ui-line);
     }
     .lf-tab-btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 5px;
-      height: 32px; padding: 0 8px; border: 1px solid transparent; border-radius: 9px;
-      background: transparent; color: var(--ui-muted); font-size: 12px; font-weight: 600; cursor: pointer;
+      height: 32px; padding: 0 4px; border: 1px solid transparent; border-radius: 9px;
+      background: transparent; color: var(--ui-muted); font-size: 11.5px; font-weight: 600; cursor: pointer;
       transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
     }
-    .lf-tab-btn svg { width: 14px; height: 14px; }
+    .lf-tab-btn svg { width: 13.5px; height: 13.5px; flex: none; }
     .lf-tab-btn:hover { background: var(--ui-card); color: var(--ui-text); }
     .lf-tab-btn.is-active {
       background: color-mix(in srgb, var(--accent) 16%, transparent);
@@ -2971,23 +2955,34 @@ function buildReaderStyles() {
     .lf-card-title { font-size: 11.5px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ui-muted); }
     .lf-hint-text { font-size: 11.5px; line-height: 1.45; color: var(--ui-muted); margin: 0; }
 
-    /* Hero de controles rápidos (Pestaña Inicio) */
-    .lf-quick-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; }
-    .lf-lamp-hero {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      padding: 9px 12px; border-radius: 10px; cursor: pointer;
-      border: 1px solid var(--ui-line); background: rgb(255 255 255 / 0.05);
-      transition: background 0.15s ease, border-color 0.15s ease;
+    /* Fila compacta de tamaño de letra (Pestaña Inicio) */
+    .lf-font-row { flex-direction: row; align-items: center; justify-content: space-between; padding: 9px 12px; }
+
+    /* Botones de herramientas en Pestaña Más (Buscar / Subrayados) */
+    .lf-tools-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .lf-tool-btn {
+      display: flex; align-items: center; gap: 7px; height: 38px; padding: 0 11px;
+      border-radius: 10px; border: 1px solid var(--ui-line);
+      background: rgb(255 255 255 / 0.04); color: var(--ui-text);
+      font-size: 12.5px; font-weight: 600; cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
     }
-    .lf-lamp-hero[aria-pressed="true"] {
-      background: color-mix(in srgb, var(--accent) 16%, transparent);
-      border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+    .lf-tool-btn:hover, .lf-tool-btn.is-active { background: var(--ui-card-hover); border-color: var(--accent); color: var(--accent-bright); }
+    .lf-tool-btn svg { width: 15px; height: 15px; flex: none; }
+    .lf-tool-btn span:not(.lf-badge-inline) { flex: 1; text-align: left; }
+    .lf-tool-btn kbd {
+      font-family: ${UI_MONO}; font-size: 10px; padding: 1px 5px;
+      border-radius: 4px; border: 1px solid var(--ui-line); color: var(--ui-muted);
     }
-    .lf-lamp-hero-label { display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 600; color: var(--accent-bright); }
-    .lf-lamp-hero-state { font-family: ${UI_MONO}; font-size: 10.5px; font-weight: 700; color: var(--accent); text-transform: uppercase; }
+    .lf-badge-inline {
+      min-width: 18px; height: 18px; padding: 0 5px; border-radius: 99px;
+      background: rgb(255 255 255 / 0.09); color: var(--ui-muted);
+      font-family: ${UI_MONO}; font-size: 10px; font-weight: 700; line-height: 18px; text-align: center;
+    }
+    .lf-badge-inline.has-items { background: var(--accent); color: #111316; }
 
     .lf-stepper { display: inline-flex; align-items: center; border: 1px solid var(--ui-line); border-radius: 10px; overflow: hidden; background: rgb(255 255 255 / 0.04); }
-    .lf-stepper button { width: 34px; height: 38px; border: 0; background: transparent; color: var(--ui-text); font-weight: 700; cursor: pointer; }
+    .lf-stepper button { width: 34px; height: 34px; border: 0; background: transparent; color: var(--ui-text); font-weight: 700; cursor: pointer; }
     .lf-stepper button:hover { background: var(--ui-card-hover); color: var(--accent-bright); }
     .lf-stepper span { font-family: ${UI_MONO}; font-size: 11px; padding: 0 6px; color: var(--accent); min-width: 44px; text-align: center; }
 
@@ -3027,38 +3022,6 @@ function buildReaderStyles() {
     }
     .lf-action-btn:hover { background: color-mix(in srgb, var(--accent) 22%, transparent); border-color: var(--accent); }
     .lf-action-btn svg { width: 15px; height: 15px; }
-
-    /* Mini-visor óptico en vivo (Pestaña Luz) */
-    .lf-optics-preview {
-      position: relative; height: 92px; border-radius: 10px; overflow: hidden;
-      background: #0d1016; border: 1px solid var(--ui-line);
-      display: flex; flex-direction: column; justify-content: center; align-items: center;
-    }
-    .lf-optics-beam {
-      position: absolute; inset: 0; pointer-events: none;
-      transition: background 0.16s ease, opacity 0.16s ease;
-    }
-    .lf-optics-lines {
-      position: relative; z-index: 2; width: 72%; display: flex; flex-direction: column; gap: 7px;
-      margin-bottom: 10px; pointer-events: none;
-    }
-    .lf-optics-lines span { display: block; height: 3px; border-radius: 3px; background: rgba(255,255,255,0.22); }
-    .lf-optics-lines span.is-active { background: rgba(255,255,255,0.86); height: 3.5px; }
-    .lf-optics-carriage {
-      position: relative; z-index: 3; width: 42px; height: 7px; border-radius: 99px;
-      background: linear-gradient(180deg, #98a2ad, #2d3339);
-      box-shadow: 0 -2px 10px rgb(var(--light-rgb) / 0.7);
-    }
-    .lf-optics-badge {
-      position: absolute; top: 7px; right: 8px; z-index: 4;
-      font-family: ${UI_MONO}; font-size: 10px; padding: 2px 7px; border-radius: 99px;
-      background: rgba(12, 15, 20, 0.82); border: 1px solid var(--ui-line); color: var(--accent-bright);
-    }
-    .lf-optics-dir {
-      position: absolute; top: 7px; left: 8px; z-index: 4;
-      font-family: ${UI_MONO}; font-size: 10px; padding: 2px 7px; border-radius: 99px;
-      background: rgba(12, 15, 20, 0.82); border: 1px solid var(--ui-line); color: var(--ui-muted);
-    }
 
     /* Swatches visuales de temperatura, papel y material */
     .lf-swatch-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
@@ -3167,24 +3130,8 @@ function buildReaderStyles() {
     .lf-reset-btn { flex: none; height: 30px; padding: 0 11px; border: 1px solid var(--ui-line); border-radius: 8px; background: transparent; color: var(--ui-text); font-size: 11.5px; font-weight: 600; cursor: pointer; }
     .lf-reset-btn:hover { background: rgb(255 255 255 / 0.1); color: var(--accent-bright); }
 
-    .lf-adv-details {
-      border-radius: 12px; background: var(--ui-card); border: 1px solid var(--ui-line);
-      overflow: hidden;
-    }
-    .lf-adv-details > summary {
-      list-style: none; cursor: pointer; user-select: none;
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 11px 12px; font-size: 12px; font-weight: 700; color: var(--ui-muted);
-      letter-spacing: 0.03em; text-transform: uppercase;
-    }
-    .lf-adv-details > summary::-webkit-details-marker { display: none; }
-    .lf-adv-details > summary::after { content: '▸'; font-size: 12px; transition: transform 0.16s ease; }
-    .lf-adv-details[open] > summary { color: var(--accent-bright); border-bottom: 1px solid var(--ui-line); }
-    .lf-adv-details[open] > summary::after { transform: rotate(90deg); }
-    .lf-adv-body { padding: 12px; display: flex; flex-direction: column; gap: 12px; }
-
     .lf-toast {
-      position: absolute; left: 50%; top: 60px; z-index: 80;
+      position: absolute; left: 50%; top: 58px; z-index: 80;
       display: inline-flex; align-items: center; gap: 10px;
       padding: 7px 14px; border-radius: 99px;
       background: rgb(14 17 22 / 0.94); border: 1px solid var(--ui-line);
@@ -3211,16 +3158,16 @@ function buildReaderStyles() {
     }
 
     @media (max-width: 640px) {
-      .lf-topbar { padding: 0 8px; gap: 4px; }
-      .lf-progress-track { width: 38px; }
-      .lf-light-picker select { max-width: 78px; font-size: 11px; }
-      .lf-icon-btn { width: 31px; height: 31px; }
+      .lf-topbar { padding: 8px 8px; gap: 6px; }
+      .lf-hud-pill { padding: 2px 4px; gap: 2px; }
+      .lf-progress-track { width: 34px; }
+      .lf-icon-btn { width: 30px; height: 30px; }
       .lf-settings-pill-btn span { display: none; }
     }
     @media (max-width: 440px) {
       .lf-settings { right: 8px; width: calc(100vw - 16px); }
-      .lf-settings-grid, .lf-preset-grid { grid-template-columns: 1fr; }
-      .lf-progress-track, .lf-light-picker svg { display: none; }
+      .lf-settings-grid, .lf-preset-grid, .lf-tools-row { grid-template-columns: 1fr; }
+      .lf-progress-track { display: none; }
     }
   `;
 }
@@ -3252,10 +3199,6 @@ const ICONS = Object.freeze({
 });
 
 function buildReaderMarkup(hostLabel) {
-  const lightOptions = LIGHT_PRESETS.map(function (p) {
-    return '<option value="' + p.value + '">' + p.label + '</option>';
-  }).join('') + '<option value="custom" hidden>Personalizada</option>';
-
   const presetCards = Object.keys(PRESETS).map(function (k) {
     const p = PRESETS[k];
     return `
@@ -3367,7 +3310,7 @@ function buildReaderMarkup(hostLabel) {
       </button>
 
       <header class="lf-topbar" id="lf-topbar">
-        <div class="lf-topbar-left">
+        <div class="lf-hud-pill lf-hud-left">
           <button type="button" class="lf-icon-btn" id="lf-close" aria-label="Cerrar (Alt+L)" title="Cerrar lector (Alt+L)">${ICONS.close}</button>
           <button type="button" class="lf-icon-btn" id="lf-toc-btn" aria-expanded="false" aria-label="Índice (T)" title="Índice de secciones (T)">${ICONS.toc}</button>
           <div class="lf-progress" id="lf-progress-wrap" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
@@ -3375,20 +3318,10 @@ function buildReaderMarkup(hostLabel) {
             <span class="lf-progress-track" aria-hidden="true"><i class="lf-progress-fill" id="lf-progress-fill"></i></span>
           </div>
         </div>
-        <div class="lf-topbar-right">
-          <label class="lf-light-picker" title="Intensidad rápida de la lámpara">
-            ${ICONS.sun}
-            <select id="lf-light-select" aria-label="Intensidad de luz">${lightOptions}</select>
-          </label>
-          <button type="button" class="lf-icon-btn" id="lf-search-btn" aria-label="Buscar (/)" title="Buscar en el artículo (/)">${ICONS.search}</button>
-          <button type="button" class="lf-icon-btn" id="lf-notes-btn" aria-expanded="false" aria-label="Notas y subrayados" title="Panel de subrayados (H para subrayar selección)">
-            ${ICONS.note}
-            <span class="lf-badge" id="lf-notes-badge">0</span>
-          </button>
+        <div class="lf-hud-pill lf-hud-right">
           <button type="button" class="lf-icon-btn" id="lf-tts-btn" aria-pressed="false" aria-label="Leer en voz alta (V)" title="Leer en voz alta sincronizado (V)">${ICONS.voice}</button>
-          <button type="button" class="lf-icon-btn" id="lf-lamp-btn" aria-pressed="true" aria-label="Modo Enfoque / Hoja completa" title="Encendida: Enfoque · Apagada: Hoja completa">${ICONS.bulb}</button>
           <button type="button" class="lf-icon-btn" id="lf-play-btn" aria-pressed="false" aria-label="Barrido automático (Espacio / P)" title="Iniciar / Pausar barrido automático (Espacio / P)">${ICONS.play}</button>
-          <button type="button" class="lf-icon-btn" id="lf-full-btn" aria-label="Pantalla completa (F)" title="Pantalla completa (F)">${ICONS.full}</button>
+          <button type="button" class="lf-icon-btn" id="lf-lamp-btn" aria-pressed="true" aria-label="Modo Enfoque / Hoja completa" title="Encendida: Enfoque · Apagada: Hoja completa">${ICONS.bulb}</button>
           <button type="button" class="lf-settings-pill-btn" id="lf-settings-btn" aria-expanded="false" aria-label="Panel de control" title="Abrir panel de control">
             ${ICONS.gear}
             <span>Panel</span>
@@ -3433,25 +3366,15 @@ function buildReaderMarkup(hostLabel) {
         </div>
 
         <nav class="lf-tabs" role="tablist" aria-label="Secciones del panel">
-          <button type="button" class="lf-tab-btn is-active" role="tab" aria-selected="true" data-tab="quick">${ICONS.spark}<span>Lectura</span></button>
-          <button type="button" class="lf-tab-btn" role="tab" aria-selected="false" data-tab="settings">${ICONS.sliders}<span>Ajustes</span></button>
+          <button type="button" class="lf-tab-btn is-active" role="tab" aria-selected="true" data-tab="quick">${ICONS.spark}<span>Inicio</span></button>
+          <button type="button" class="lf-tab-btn" role="tab" aria-selected="false" data-tab="optics">${ICONS.sun}<span>Luz</span></button>
+          <button type="button" class="lf-tab-btn" role="tab" aria-selected="false" data-tab="paper">${ICONS.text}<span>Texto</span></button>
+          <button type="button" class="lf-tab-btn" role="tab" aria-selected="false" data-tab="tools">${ICONS.sliders}<span>Más</span></button>
         </nav>
 
         <div class="lf-settings-scroll">
-          <!-- PESTAÑA 1: LECTURA (LO ESENCIAL EN 3 DECISIONES) -->
+          <!-- PESTAÑA 1: INICIO -->
           <section class="lf-tab-panel is-active" data-panel="quick" role="tabpanel">
-            <div class="lf-quick-row">
-              <button type="button" class="lf-lamp-hero" id="lf-lamp-hero" aria-pressed="true">
-                <span class="lf-lamp-hero-label">${ICONS.bulb}<span>Modo Enfoque</span></span>
-                <span class="lf-lamp-hero-state" id="lf-lamp-hero-state">Activo</span>
-              </button>
-              <div class="lf-stepper" aria-label="Tamaño de letra rápido">
-                <button type="button" id="lf-font-dec" title="Reducir letra">A−</button>
-                <span id="lf-font-quick">20 px</span>
-                <button type="button" id="lf-font-inc" title="Aumentar letra">A+</button>
-              </div>
-            </div>
-
             <div class="lf-card">
               <div class="lf-card-head">
                 <span class="lf-card-title">Ambiente (solo luz y papel)</span>
@@ -3485,10 +3408,144 @@ function buildReaderMarkup(hostLabel) {
               </div>
               <p class="lf-hint-text" id="lf-mode-desc"></p>
             </div>
+
+            <div class="lf-card lf-font-row">
+              <span class="lf-card-title">Tamaño de letra</span>
+              <div class="lf-stepper" aria-label="Tamaño de letra rápido">
+                <button type="button" id="lf-font-dec" title="Reducir letra">A−</button>
+                <span id="lf-font-quick">20 px</span>
+                <button type="button" id="lf-font-inc" title="Aumentar letra">A+</button>
+              </div>
+            </div>
           </section>
 
-          <!-- PESTAÑA 2: AJUSTES + AVANZADO PLEGABLE -->
-          <section class="lf-tab-panel" data-panel="settings" role="tabpanel">
+          <!-- PESTAÑA 2: LUZ -->
+          <section class="lf-tab-panel" data-panel="optics" role="tabpanel">
+            <div class="lf-card">
+              <div class="lf-card-head">
+                <span class="lf-card-title">Temperatura de color</span>
+              </div>
+              <div class="lf-swatch-row">${tempSwatches}</div>
+            </div>
+
+            <div class="lf-card">
+              <div class="lf-card-head">
+                <span class="lf-card-title">Ajuste de luz</span>
+              </div>
+              <div class="lf-settings-grid">
+                <label class="lf-field lf-field-wide">
+                  <span class="lf-field-head"><span class="lf-field-label">Intensidad de lámpara</span><output data-out="lampIntensity"></output></span>
+                  <input type="range" data-set="lampIntensity" min="15" max="140" step="5">
+                </label>
+                <label class="lf-field lf-field-wide">
+                  <span class="lf-field-head"><span class="lf-field-label">Difuminación</span><output data-out="beamSoftness"></output></span>
+                  <input type="range" data-set="beamSoftness" min="0" max="100" step="5">
+                </label>
+                <label class="lf-field lf-field-wide">
+                  <span class="lf-field-head"><span class="lf-field-label">Contraste de entorno</span><output data-out="surroundContrast"></output></span>
+                  <input type="range" data-set="surroundContrast" min="20" max="100" step="5">
+                </label>
+                <label class="lf-field lf-field-wide">
+                  <span class="lf-field-head"><span class="lf-field-label">Líneas en banda</span><output data-out="bandLines"></output></span>
+                  <input type="range" data-set="bandLines" min="1" max="3" step="1">
+                </label>
+              </div>
+              <p class="lf-hint-text">El ángulo del haz, la ventana vertical y el tono cálido al atenuar se calibran automáticamente.</p>
+            </div>
+          </section>
+
+          <!-- PESTAÑA 3: TEXTO -->
+          <section class="lf-tab-panel" data-panel="paper" role="tabpanel">
+            <div class="lf-card">
+              <div class="lf-card-head">
+                <span class="lf-card-title">Superficie de papel</span>
+              </div>
+              <div class="lf-swatch-row">${paperSwatches}</div>
+              <div class="lf-seg-group cols-4">
+                <button type="button" class="lf-seg-btn" data-choice-key="paperTexture" data-choice-val="cotton">Algodón</button>
+                <button type="button" class="lf-seg-btn" data-choice-key="paperTexture" data-choice-val="laid">Verjurado</button>
+                <button type="button" class="lf-seg-btn" data-choice-key="paperTexture" data-choice-val="linen">Lino</button>
+                <button type="button" class="lf-seg-btn" data-choice-key="paperTexture" data-choice-val="none">Liso</button>
+              </div>
+            </div>
+
+            <div class="lf-card">
+              <div class="lf-card-head">
+                <span class="lf-card-title">Tipografía y diseño</span>
+              </div>
+              <div class="lf-seg-group">
+                <button type="button" class="lf-seg-btn" data-choice-key="fontFamily" data-choice-val="sans">Sans</button>
+                <button type="button" class="lf-seg-btn" data-choice-key="fontFamily" data-choice-val="serif">Serif</button>
+                <button type="button" class="lf-seg-btn" data-choice-key="fontFamily" data-choice-val="mono">Mono</button>
+              </div>
+              <div class="lf-seg-group cols-2">
+                <button type="button" class="lf-seg-btn" data-choice-key="pageLayout" data-choice-val="sheet">Hoja con márgenes</button>
+                <button type="button" class="lf-seg-btn" data-choice-key="pageLayout" data-choice-val="infinite">Pantalla completa</button>
+              </div>
+              <div class="lf-settings-grid">
+                <label class="lf-field">
+                  <span class="lf-field-head"><span class="lf-field-label">Tamaño letra</span><output data-out="fontSize"></output></span>
+                  <input type="range" data-set="fontSize" min="16" max="30" step="1">
+                </label>
+                <label class="lf-field">
+                  <span class="lf-field-head"><span class="lf-field-label">Interlineado</span><output data-out="lineHeight"></output></span>
+                  <input type="range" data-set="lineHeight" min="1.4" max="2.4" step="0.05">
+                </label>
+                <label class="lf-field">
+                  <span class="lf-field-head"><span class="lf-field-label">Espacio letras</span><output data-out="letterSpacing"></output></span>
+                  <input type="range" data-set="letterSpacing" min="0" max="0.20" step="0.02">
+                </label>
+                <label class="lf-field">
+                  <span class="lf-field-head"><span class="lf-field-label">Espacio palabras</span><output data-out="wordSpacing"></output></span>
+                  <input type="range" data-set="wordSpacing" min="0" max="0.30" step="0.02">
+                </label>
+                <label class="lf-field">
+                  <span class="lf-field-head"><span class="lf-field-label">Espacio párrafos</span><output data-out="paragraphSpacing"></output></span>
+                  <input type="range" data-set="paragraphSpacing" min="1.0" max="2.5" step="0.1">
+                </label>
+                <label class="lf-field">
+                  <span class="lf-field-head"><span class="lf-field-label">Ancho columna</span><output data-out="sheetWidth"></output></span>
+                  <input type="range" data-set="sheetWidth" min="54" max="82" step="1">
+                </label>
+              </div>
+              <button type="button" class="lf-action-btn" id="lf-wcag-apply">
+                ${ICONS.spark}
+                <span>Aplicar espaciado amplio</span>
+              </button>
+            </div>
+          </section>
+
+          <!-- PESTAÑA 4: MÁS -->
+          <section class="lf-tab-panel" data-panel="tools" role="tabpanel">
+            <div class="lf-card">
+              <div class="lf-card-head">
+                <span class="lf-card-title">Herramientas</span>
+              </div>
+              <div class="lf-tools-row">
+                <button type="button" class="lf-tool-btn" id="lf-search-btn" aria-label="Buscar (/)">
+                  ${ICONS.search}
+                  <span>Buscar</span>
+                  <kbd>/</kbd>
+                </button>
+                <button type="button" class="lf-tool-btn" id="lf-notes-btn" aria-expanded="false" aria-label="Subrayados (H)">
+                  ${ICONS.note}
+                  <span>Subrayados</span>
+                  <span class="lf-badge-inline" id="lf-notes-badge">0</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="lf-card">
+              <div class="lf-card-head">
+                <span class="lf-card-title">Carro y posición</span>
+              </div>
+              <div class="lf-seg-group">${hardwareSwatches}</div>
+              <label class="lf-field">
+                <span class="lf-field-head"><span class="lf-field-label">Altura de lectura / riel</span><output data-out="railY"></output></span>
+                <input type="range" data-set="railY" min="46" max="68" step="0.5">
+              </label>
+            </div>
+
             <div class="lf-card">
               <div class="lf-card-head">
                 <span class="lf-card-title">Ritmo y voz</span>
@@ -3532,147 +3589,32 @@ function buildReaderMarkup(hostLabel) {
                 </label>
                 <label class="lf-toggle-row">
                   <span class="lf-toggle-info">
-                    <span class="lf-toggle-title">Autoocultar barra superior</span>
-                    <span class="lf-toggle-desc">Oculta los controles tras 2,8 s sin mover el ratón.</span>
+                    <span class="lf-toggle-title">Clic mecánico</span>
+                    <span class="lf-toggle-desc">Pulso acústico tenue al cambiar de línea.</span>
                   </span>
-                  <input type="checkbox" data-set="autoHideBar"><span class="lf-switch"></span>
+                  <input type="checkbox" data-set="clickSound"><span class="lf-switch"></span>
                 </label>
                 <label class="lf-toggle-row">
                   <span class="lf-toggle-info">
-                    <span class="lf-toggle-title">Botón flotante al cerrar</span>
-                    <span class="lf-toggle-desc">Muestra un acceso discreto en la esquina inferior derecha.</span>
+                    <span class="lf-toggle-title">Autoocultar controles</span>
+                    <span class="lf-toggle-desc">Oculta las píldoras superiores tras 2,8 s sin mover el ratón.</span>
                   </span>
-                  <input type="checkbox" data-set="showButton"><span class="lf-switch"></span>
+                  <input type="checkbox" data-set="autoHideBar"><span class="lf-switch"></span>
                 </label>
               </div>
             </div>
 
             <div class="lf-card">
               <div class="lf-card-head">
-                <span class="lf-card-title">Tipografía y comodidad</span>
+                <span class="lf-card-title">Sitios restringidos</span>
               </div>
-              <div class="lf-seg-group">
-                <button type="button" class="lf-seg-btn" data-choice-key="fontFamily" data-choice-val="sans">Sans</button>
-                <button type="button" class="lf-seg-btn" data-choice-key="fontFamily" data-choice-val="serif">Serif</button>
-                <button type="button" class="lf-seg-btn" data-choice-key="fontFamily" data-choice-val="mono">Mono</button>
+              <button type="button" class="lf-mini-btn is-danger" id="lf-block-current" style="width:100%;">Desactivar en ${safeHost}</button>
+              <div class="lf-block-row">
+                <input type="text" id="lf-block-input" placeholder="Ej. youtube.com, docs.google.com" autocomplete="off" spellcheck="false">
+                <button type="button" class="lf-mini-btn" id="lf-block-add">Añadir</button>
               </div>
-              <button type="button" class="lf-action-btn" id="lf-wcag-apply">
-                ${ICONS.spark}
-                <span>Aplicar espaciado amplio</span>
-              </button>
+              <div class="lf-chips" id="lf-block-list"></div>
             </div>
-
-            <details class="lf-adv-details">
-              <summary>Avanzado (óptica, papel y sitios)</summary>
-              <div class="lf-adv-body">
-                <div class="lf-optics-preview" id="lf-optics-preview" aria-hidden="true">
-                  <div class="lf-optics-beam" id="lf-optics-beam"></div>
-                  <span class="lf-optics-dir" id="lf-optics-dir">LTR →</span>
-                  <span class="lf-optics-badge" id="lf-optics-kelvin">4500K · 90%</span>
-                  <div class="lf-optics-lines">
-                    <span></span>
-                    <span class="is-active"></span>
-                    <span></span>
-                  </div>
-                  <div class="lf-optics-carriage"></div>
-                </div>
-
-                <div class="lf-swatch-row">${tempSwatches}</div>
-                <label class="lf-toggle-row">
-                  <span class="lf-toggle-info">
-                    <span class="lf-toggle-title">Acoplamiento Dim-to-Warm</span>
-                    <span class="lf-toggle-desc">Calienta el espectro al bajar intensidad.</span>
-                  </span>
-                  <input type="checkbox" data-set="dimToWarm"><span class="lf-switch"></span>
-                </label>
-
-                <div class="lf-settings-grid">
-                  <label class="lf-field lf-field-wide">
-                    <span class="lf-field-head"><span class="lf-field-label">Intensidad de lámpara</span><output data-out="lampIntensity"></output></span>
-                    <input type="range" data-set="lampIntensity" min="15" max="140" step="5">
-                  </label>
-                  <label class="lf-field lf-field-wide">
-                    <span class="lf-field-head"><span class="lf-field-label">Contraste de entorno</span><output data-out="surroundContrast"></output></span>
-                    <input type="range" data-set="surroundContrast" min="20" max="100" step="5">
-                  </label>
-                  <label class="lf-field">
-                    <span class="lf-field-head"><span class="lf-field-label">Adelanto parafoveal</span><output data-out="parafovealBias"></output></span>
-                    <input type="range" data-set="parafovealBias" min="0" max="100" step="5">
-                  </label>
-                  <label class="lf-field">
-                    <span class="lf-field-head"><span class="lf-field-label">Difuminación</span><output data-out="beamSoftness"></output></span>
-                    <input type="range" data-set="beamSoftness" min="0" max="100" step="5">
-                  </label>
-                  <label class="lf-field">
-                    <span class="lf-field-head"><span class="lf-field-label">Líneas en banda</span><output data-out="bandLines"></output></span>
-                    <input type="range" data-set="bandLines" min="1" max="3" step="1">
-                  </label>
-                  <label class="lf-field">
-                    <span class="lf-field-head"><span class="lf-field-label">Ventana vertical</span><output data-out="lampRadius"></output></span>
-                    <input type="range" data-set="lampRadius" min="22" max="62" step="2">
-                  </label>
-                  <label class="lf-field">
-                    <span class="lf-field-head"><span class="lf-field-label">Altura de riel</span><output data-out="railY"></output></span>
-                    <input type="range" data-set="railY" min="46" max="68" step="0.5">
-                  </label>
-                  <label class="lf-field">
-                    <span class="lf-field-head"><span class="lf-field-label">Relieve de textura</span><output data-out="textureStrength"></output></span>
-                    <input type="range" data-set="textureStrength" min="0" max="100" step="5">
-                  </label>
-                  <label class="lf-field">
-                    <span class="lf-field-head"><span class="lf-field-label">Tamaño letra</span><output data-out="fontSize"></output></span>
-                    <input type="range" data-set="fontSize" min="16" max="30" step="1">
-                  </label>
-                  <label class="lf-field">
-                    <span class="lf-field-head"><span class="lf-field-label">Interlineado</span><output data-out="lineHeight"></output></span>
-                    <input type="range" data-set="lineHeight" min="1.4" max="2.4" step="0.05">
-                  </label>
-                  <label class="lf-field">
-                    <span class="lf-field-head"><span class="lf-field-label">Espacio letras</span><output data-out="letterSpacing"></output></span>
-                    <input type="range" data-set="letterSpacing" min="0" max="0.20" step="0.02">
-                  </label>
-                  <label class="lf-field">
-                    <span class="lf-field-head"><span class="lf-field-label">Espacio palabras</span><output data-out="wordSpacing"></output></span>
-                    <input type="range" data-set="wordSpacing" min="0" max="0.30" step="0.02">
-                  </label>
-                  <label class="lf-field">
-                    <span class="lf-field-head"><span class="lf-field-label">Espacio párrafos</span><output data-out="paragraphSpacing"></output></span>
-                    <input type="range" data-set="paragraphSpacing" min="1.0" max="2.5" step="0.1">
-                  </label>
-                  <label class="lf-field">
-                    <span class="lf-field-head"><span class="lf-field-label">Ancho columna</span><output data-out="sheetWidth"></output></span>
-                    <input type="range" data-set="sheetWidth" min="54" max="82" step="1">
-                  </label>
-                </div>
-
-                <div class="lf-swatch-row">${paperSwatches}</div>
-                <div class="lf-seg-group cols-4">
-                  <button type="button" class="lf-seg-btn" data-choice-key="paperTexture" data-choice-val="cotton">Algodón</button>
-                  <button type="button" class="lf-seg-btn" data-choice-key="paperTexture" data-choice-val="laid">Verjurado</button>
-                  <button type="button" class="lf-seg-btn" data-choice-key="paperTexture" data-choice-val="linen">Lino</button>
-                  <button type="button" class="lf-seg-btn" data-choice-key="paperTexture" data-choice-val="none">Liso</button>
-                </div>
-                <div class="lf-seg-group">${hardwareSwatches}</div>
-                <div class="lf-seg-group cols-2">
-                  <button type="button" class="lf-seg-btn" data-choice-key="pageLayout" data-choice-val="sheet">Hoja con márgenes</button>
-                  <button type="button" class="lf-seg-btn" data-choice-key="pageLayout" data-choice-val="infinite">Pantalla completa</button>
-                </div>
-                <label class="lf-toggle-row">
-                  <span class="lf-toggle-info">
-                    <span class="lf-toggle-title">Clic mecánico</span>
-                    <span class="lf-toggle-desc">Pulso acústico tenue al cambiar de línea.</span>
-                  </span>
-                  <input type="checkbox" data-set="clickSound"><span class="lf-switch"></span>
-                </label>
-
-                <button type="button" class="lf-mini-btn is-danger" id="lf-block-current" style="width:100%;">Desactivar en ${safeHost}</button>
-                <div class="lf-block-row">
-                  <input type="text" id="lf-block-input" placeholder="Ej. youtube.com, docs.google.com" autocomplete="off" spellcheck="false">
-                  <button type="button" class="lf-mini-btn" id="lf-block-add">Añadir</button>
-                </div>
-                <div class="lf-chips" id="lf-block-list"></div>
-              </div>
-            </details>
           </section>
         </div>
 
@@ -3868,16 +3810,7 @@ function initLamparaLectora(adapter) {
   }
 
   function syncLauncherVisibility() {
-    if (reader || isHostBlocked()) {
-      if (launcherHost) removeLauncherHost();
-      return;
-    }
-    if (settings.showButton && readerEverOpened) {
-      const host = createLauncher();
-      host.style.setProperty('display', 'block', 'important');
-    } else if (launcherHost) {
-      removeLauncherHost();
-    }
+    if (launcherHost) removeLauncherHost();
   }
 
   function playClick(r, strength) {
@@ -4066,6 +3999,7 @@ function initLamparaLectora(adapter) {
   function setSearchOpen(r, open) {
     if (!r || !r.refs) return;
     const want = !!open;
+    if (want && r.settingsOpen) setSettingsOpen(r, false);
     r.searchOpen = want;
     r.refs.searchbar.classList.toggle('is-open', want);
     r.refs.searchbar.setAttribute('aria-hidden', want ? 'false' : 'true');
@@ -4509,7 +4443,6 @@ function initLamparaLectora(adapter) {
       progressWrap: shadow.getElementById('lf-progress-wrap'),
       progressText: shadow.getElementById('lf-progress-text'),
       progressFill: shadow.getElementById('lf-progress-fill'),
-      lightSelect: shadow.getElementById('lf-light-select'),
       searchBtn: shadow.getElementById('lf-search-btn'),
       searchbar: shadow.getElementById('lf-searchbar'),
       searchInput: shadow.getElementById('lf-search-input'),
@@ -4521,19 +4454,13 @@ function initLamparaLectora(adapter) {
       notesBadge: shadow.getElementById('lf-notes-badge'),
       ttsBtn: shadow.getElementById('lf-tts-btn'),
       lampBtn: shadow.getElementById('lf-lamp-btn'),
-      lampHero: shadow.getElementById('lf-lamp-hero'),
-      lampHeroState: shadow.getElementById('lf-lamp-hero-state'),
       fontDec: shadow.getElementById('lf-font-dec'),
       fontInc: shadow.getElementById('lf-font-inc'),
       fontQuick: shadow.getElementById('lf-font-quick'),
       circadianNow: shadow.getElementById('lf-circadian-now'),
       wcagApply: shadow.getElementById('lf-wcag-apply'),
       modeDesc: shadow.getElementById('lf-mode-desc'),
-      opticsBeam: shadow.getElementById('lf-optics-beam'),
-      opticsKelvin: shadow.getElementById('lf-optics-kelvin'),
-      opticsDir: shadow.getElementById('lf-optics-dir'),
       playBtn: shadow.getElementById('lf-play-btn'),
-      fullBtn: shadow.getElementById('lf-full-btn'),
       settingsBtn: shadow.getElementById('lf-settings-btn'),
       settings: shadow.getElementById('lf-settings'),
       settingsClose: shadow.getElementById('lf-settings-close'),
@@ -4716,7 +4643,7 @@ function initLamparaLectora(adapter) {
 
   function toggleReader(forceFromMenu) {
     const now = performance.now();
-    if (now - lastToggleAt < 280) return;
+    if (now - lastToggleAt < 450) return;
     lastToggleAt = now;
     altLKeyDownAt = now;
     if (reader) { closeReader(); return; }
@@ -4749,22 +4676,6 @@ function initLamparaLectora(adapter) {
       if (reader !== r || !r.open) return;
       relayout(r, false);
     });
-  }
-
-  function updateOpticsPreview(r, optics) {
-    if (!r || !r.refs || !r.refs.opticsBeam || !optics) return;
-    const lc = optics.lightColor;
-    const isRtl = optics.isRtl;
-    const leadShift = (settings.parafovealBias / 100) * 20 * (isRtl ? -1 : 1);
-    const soft = 35 + (settings.beamSoftness / 100) * 35;
-    const alpha = clamp((settings.lampIntensity / 100) * 0.48, 0.14, 0.65);
-    const cx = 50 + leadShift;
-    r.refs.opticsBeam.style.background =
-      'radial-gradient(ellipse ' + Math.round(soft) + '% 78% at ' + cx.toFixed(1) + '% 88%, ' +
-      'rgb(' + lc.rgb + ' / ' + alpha.toFixed(2) + ') 0%, ' +
-      'rgb(' + lc.glowRgb + ' / ' + (alpha * 0.45).toFixed(2) + ') 46%, transparent 92%)';
-    r.refs.opticsKelvin.textContent = lc.kelvin + 'K · ' + settings.lampIntensity + '%';
-    r.refs.opticsDir.textContent = isRtl ? '← RTL (auto)' : 'LTR →';
   }
 
   function applyAllModules(r, shouldRelayout) {
@@ -4822,12 +4733,9 @@ function initLamparaLectora(adapter) {
     const mTex = getMetalTextureUrl(hw.texKind);
     root.style.setProperty('--metal-tex', mTex ? 'url("' + mTex + '")' : 'none');
 
-    const effectiveLeading = settings.railStyle === 'classic_carriage'
-      ? Math.max(Number(settings.lineHeight) || 1.85, 2.05)
-      : settings.lineHeight;
     root.style.setProperty('--reading-font', FONT_STACKS[settings.fontFamily] || FONT_STACKS.sans);
     root.style.setProperty('--font-size', settings.fontSize + 'px');
-    root.style.setProperty('--leading', String(effectiveLeading));
+    root.style.setProperty('--leading', String(settings.lineHeight));
     root.style.setProperty('--letter-spacing', settings.letterSpacing + 'em');
     root.style.setProperty('--word-spacing', settings.wordSpacing + 'em');
     root.style.setProperty('--para-spacing', settings.paragraphSpacing + 'em');
@@ -4835,8 +4743,6 @@ function initLamparaLectora(adapter) {
     root.style.setProperty('--band-lines', String(settings.bandLines));
     root.style.setProperty('--lamp-gain', String(settings.lampIntensity / 100));
     root.style.setProperty('--lamp-radius', String(settings.lampRadius));
-
-    updateOpticsPreview(r, optics);
 
     r.lampGain = settings.lampIntensity / 100;
     r._lastLampPower = null;
@@ -4869,7 +4775,7 @@ function initLamparaLectora(adapter) {
     m.railLeft = (vw - railPx) / 2;
     m.railRight = m.railLeft + railPx;
     m.centerX = vw / 2; m.lineH = lineHeightPx;
-    m.focusY = settings.railStyle === 'classic_carriage' ? (railY - lineHeightPx * 0.50) : railY;
+    m.focusY = settings.railStyle === 'classic_carriage' ? (railY - lineHeightPx * 0.78) : railY;
     m.focusInClip = m.focusY - clipRect.top;
 
     refs.root.style.setProperty('--lamp-y', Math.round(railY) + 'px');
@@ -5494,9 +5400,6 @@ function initLamparaLectora(adapter) {
     r.refs.lampBtn.title = on ? 'Modo Enfoque activo · Clic para Hoja completa' : 'Hoja completa · Clic para Modo Enfoque';
     r.refs.carriage.setAttribute('aria-pressed', on ? 'true' : 'false');
     r.refs.root.dataset.lamp = on ? 'on' : 'off';
-    if (r.refs.lampHero) r.refs.lampHero.setAttribute('aria-pressed', on ? 'true' : 'false');
-    if (r.refs.lampHeroState) r.refs.lampHeroState.textContent = on ? 'Activo' : 'Hoja libre';
-    syncLightSelect(r);
   }
 
   function updatePlayUI(r) {
@@ -5505,12 +5408,6 @@ function initLamparaLectora(adapter) {
     setSafeHTML(r.refs.playBtn, active ? ICONS.pause : ICONS.play);
     r.refs.playBtn.setAttribute('aria-pressed', active ? 'true' : 'false');
     r.refs.playBtn.classList.toggle('is-active', active);
-  }
-
-  function syncLightSelect(r) {
-    if (!r || !r.refs) return;
-    const presets = LIGHT_PRESETS.map(function (p) { return p.value; });
-    r.refs.lightSelect.value = presets.indexOf(settings.lampIntensity) !== -1 ? String(settings.lampIntensity) : 'custom';
   }
 
   function switchDashboardTab(r, tabKey) {
@@ -5587,7 +5484,6 @@ function initLamparaLectora(adapter) {
       else if (key === 'bandLines') out.textContent = val + (val === 1 ? ' línea' : ' líneas');
       else out.textContent = String(val);
     });
-    syncLightSelect(r);
   }
 
   function setSettingsOpen(r, open) {
@@ -5643,7 +5539,7 @@ function initLamparaLectora(adapter) {
     r.hideTimer = window.setTimeout(function () {
       r.hideTimer = 0;
       if (reader !== r || !r.open || !settings.autoHideBar || r.settingsOpen || r.searchOpen || r.tocOpen || r.notesOpen) return;
-      if (r.refs.topbar.matches(':hover') || r.refs.settings.matches(':hover')) { scheduleBarHide(r); return; }
+      if (r.refs.topbar.querySelector('.lf-hud-pill:hover') || r.refs.settings.matches(':hover')) { scheduleBarHide(r); return; }
       r.refs.topbar.classList.add('is-hidden');
     }, 2800);
   }
@@ -5689,14 +5585,12 @@ function initLamparaLectora(adapter) {
     }
 
     refs.lampBtn.addEventListener('click', function (e) { e.preventDefault(); toggleLamp(r); if (e.detail > 0) refs.lampBtn.blur(); });
-    refs.lampHero.addEventListener('click', function (e) { e.preventDefault(); toggleLamp(r); });
     refs.fontDec.addEventListener('click', function () { nudgeFontSize(r, -1); });
     refs.fontInc.addEventListener('click', function () { nudgeFontSize(r, 1); });
     refs.circadianNow.addEventListener('click', function () { applyCircadianNow(r); });
     refs.wcagApply.addEventListener('click', function () { applyWcagSpacing(r); });
 
     refs.playBtn.addEventListener('click', function (e) { e.preventDefault(); togglePlaying(r); if (e.detail > 0) refs.playBtn.blur(); });
-    refs.fullBtn.addEventListener('click', function (e) { e.preventDefault(); toggleFullscreen(r); if (e.detail > 0) refs.fullBtn.blur(); });
     refs.settingsBtn.addEventListener('click', function (e) { e.preventDefault(); setSettingsOpen(r, !r.settingsOpen); if (e.detail > 0) refs.settingsBtn.blur(); });
     refs.settingsClose.addEventListener('click', function (e) { e.preventDefault(); setSettingsOpen(r, false); });
     refs.resetBtn.addEventListener('click', function (e) { e.preventDefault(); resetSettings(r); if (e.detail > 0) refs.resetBtn.blur(); });
@@ -5744,15 +5638,6 @@ function initLamparaLectora(adapter) {
       btn.addEventListener('click', function () { applyPreset(r, btn.getAttribute('data-preset')); });
     });
 
-    refs.lightSelect.addEventListener('change', function () {
-      const val = parseInt(refs.lightSelect.value, 10);
-      if (!Number.isFinite(val)) return;
-      if (!settings.lampOn) { settings.lampOn = true; r.targetLampPower = 1; updateLampUI(r); wakeAnimation(r); }
-      settings.lampIntensity = clamp(Math.round(val / 5) * 5, LIMITS.lampIntensity[0], LIMITS.lampIntensity[1]);
-      applyAllModules(r, false); syncSettingsControls(r); saveSettings();
-      refs.lightSelect.blur();
-    });
-
     refs.settings.addEventListener('input', function (e) {
       const input = e.target;
       if (!input || !input.getAttribute) return;
@@ -5791,7 +5676,7 @@ function initLamparaLectora(adapter) {
     refs.root.addEventListener('wheel', function (e) {
       if (e.ctrlKey || e.metaKey) return;
       const origin = e.composedPath ? e.composedPath()[0] : e.target;
-      if (origin && origin.closest && origin.closest('.lf-settings, .lf-topbar, .lf-toc, .lf-notes-drawer')) return;
+      if (origin && origin.closest && origin.closest('.lf-settings, .lf-hud-pill, .lf-toc, .lf-notes-drawer')) return;
       if (origin && origin.closest && origin.closest('table') && Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
       e.preventDefault();
       hideSelectionPill(r);
@@ -5812,7 +5697,7 @@ function initLamparaLectora(adapter) {
     refs.root.addEventListener('touchstart', function (e) {
       showBar(r);
       const origin = e.composedPath ? e.composedPath()[0] : e.target;
-      if (origin && origin.closest && origin.closest('.lf-settings, .lf-topbar, .lf-toc, .lf-notes-drawer')) { touchLastY = null; return; }
+      if (origin && origin.closest && origin.closest('.lf-settings, .lf-hud-pill, .lf-toc, .lf-notes-drawer')) { touchLastY = null; return; }
       if (e.touches && e.touches.length === 1) { touchLastY = e.touches[0].clientY; touchAccum = 0; }
     }, { passive: true });
     refs.root.addEventListener('touchmove', function (e) {
@@ -5831,7 +5716,7 @@ function initLamparaLectora(adapter) {
       if (e.pointerType === 'touch') { showBar(r); return; }
       if (!refs.topbar.classList.contains('is-hidden')) scheduleBarHide(r); else showBar(r);
       const origin = e.composedPath ? e.composedPath()[0] : e.target;
-      if (origin && origin.closest && origin.closest('.lf-topbar, .lf-settings, .lf-toc, .lf-notes-drawer')) return;
+      if (origin && origin.closest && origin.closest('.lf-hud-pill, .lf-settings, .lf-toc, .lf-notes-drawer')) return;
       r.pointerX = e.clientX - r.host.getBoundingClientRect().left;
       r.pointerActive = true;
       if (settings.sweepMode === 'pointer') wakeAnimation(r);
@@ -5845,8 +5730,10 @@ function initLamparaLectora(adapter) {
       showBar(r);
     }, { passive: true });
 
-    refs.topbar.addEventListener('pointerenter', function () { if (r.hideTimer) { window.clearTimeout(r.hideTimer); r.hideTimer = 0; } });
-    refs.topbar.addEventListener('pointerleave', function () { scheduleBarHide(r); });
+    refs.topbar.querySelectorAll('.lf-hud-pill').forEach(function (pill) {
+      pill.addEventListener('pointerenter', function () { if (r.hideTimer) { window.clearTimeout(r.hideTimer); r.hideTimer = 0; } });
+      pill.addEventListener('pointerleave', function () { scheduleBarHide(r); });
+    });
     refs.settings.addEventListener('pointerenter', function () { if (r.hideTimer) { window.clearTimeout(r.hideTimer); r.hideTimer = 0; } });
     refs.settings.addEventListener('pointerleave', function () { scheduleBarHide(r); });
   }
@@ -6177,15 +6064,9 @@ function initLamparaLectora(adapter) {
   }
 
   function toggleLauncherPreference() {
-    settings.showButton = !settings.showButton;
-    saveSettings();
-    if (settings.showButton && !isHostBlocked()) {
-      readerEverOpened = true;
-      if (reader) showToast(reader, 'Botón flotante visible al cerrar');
-      else createLauncher().style.setProperty('display', 'block', 'important');
-    } else {
-      removeLauncherHost();
-    }
+    settings.showButton = false;
+    removeLauncherHost();
+    return false;
   }
 
   window.addEventListener('keydown', onKeyDown, true);
@@ -6283,7 +6164,6 @@ function registerUserscriptMenu(ctrl) {
     GM_registerMenuCommand('Activar / cerrar modo lectura (Alt+L)', function () { ctrl.toggleReader(true); });
     GM_registerMenuCommand('Adaptar iluminación a hora actual (Circadiano)', function () { ctrl.applyCircadianNow(); });
     GM_registerMenuCommand('Restringir / reactivar en ' + host, function () { ctrl.toggleCurrentHostBlock(false); });
-    GM_registerMenuCommand('Mostrar / ocultar botón flotante', function () { ctrl.toggleLauncherPreference(); });
     GM_registerMenuCommand('Diagnóstico de la página', function () { ctrl.toggleDiagPanel(); });
   } catch (_) { /* no disponible */ }
 }

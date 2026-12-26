@@ -37,7 +37,6 @@ function registerUserscriptMenu(ctrl) {
     GM_registerMenuCommand('Activar / cerrar modo lectura (Alt+L)', function () { ctrl.toggleReader(true); });
     GM_registerMenuCommand('Adaptar iluminación a hora actual (Circadiano)', function () { ctrl.applyCircadianNow(); });
     GM_registerMenuCommand('Restringir / reactivar en ' + host, function () { ctrl.toggleCurrentHostBlock(false); });
-    GM_registerMenuCommand('Mostrar / ocultar botón flotante', function () { ctrl.toggleLauncherPreference(); });
     GM_registerMenuCommand('Diagnóstico de la página', function () { ctrl.toggleDiagPanel(); });
   } catch (_) { /* no disponible */ }
 }

@@ -4,9 +4,11 @@
   const api = typeof browser !== 'undefined' && browser.runtime ? browser : chrome;
   const hostLabel = document.getElementById('host-label');
   const toggleBtn = document.getElementById('toggle-btn');
-  const circadianBtn = document.getElementById('circadian-btn');
+  const shortcutKbd = document.getElementById('shortcut-kbd');
+  const shortcutBanner = document.getElementById('shortcut-banner');
+  const shortcutHint = document.getElementById('shortcut-hint');
+  const shortcutConfigBtn = document.getElementById('shortcut-config-btn');
   const blockBtn = document.getElementById('block-btn');
-  const diagBtn = document.getElementById('diag-btn');
   const statusMsg = document.getElementById('status-msg');
 
   let activeTabId = null;
@@ -14,6 +16,43 @@
 
   function setStatus(text) {
     statusMsg.textContent = text || '';
+  }
+
+  function isFirefoxBrowser() {
+    return typeof browser !== 'undefined' && /Firefox/i.test(navigator.userAgent || '');
+  }
+
+  function getAllCommands() {
+    return new Promise(function (resolve) {
+      if (!api || !api.commands || typeof api.commands.getAll !== 'function') {
+        resolve(null);
+        return;
+      }
+      try {
+        const res = api.commands.getAll(function (cmds) {
+          resolve(Array.isArray(cmds) ? cmds : null);
+        });
+        if (res && typeof res.then === 'function') {
+          res.then(function (cmds) { resolve(Array.isArray(cmds) ? cmds : null); }, function () { resolve(null); });
+        }
+      } catch (_) {
+        resolve(null);
+      }
+    });
+  }
+
+  async function syncShortcutUI() {
+    const cmds = await getAllCommands();
+    if (!cmds) return;
+    const cmd = cmds.find(function (c) { return c && c.name === 'toggle-reader'; });
+    if (cmd && cmd.shortcut) {
+      shortcutKbd.textContent = cmd.shortcut;
+      shortcutBanner.hidden = true;
+    } else {
+      shortcutKbd.textContent = 'Sin atajo';
+      shortcutHint.textContent = 'El atajo Alt+L está sin asignar en tu navegador.';
+      shortcutBanner.hidden = false;
+    }
   }
 
   async function sendToTab(payload) {
@@ -26,7 +65,7 @@
         payload: payload
       });
     } catch (err) {
-      return { ok: false, error: String(err && err.message || err) };
+      return { ok: false, error: String((err && err.message) || err) };
     }
   }
 
@@ -38,6 +77,7 @@
   }
 
   (async function init() {
+    syncShortcutUI();
     try {
       const tabs = await api.tabs.query({ active: true, currentWindow: true });
       const tab = tabs && tabs[0];
@@ -74,19 +114,23 @@
     });
   });
 
-  document.querySelectorAll('[data-preset]').forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      const preset = btn.getAttribute('data-preset');
-      sendToTab({ type: 'apply-preset', preset: preset }).then(function (res) {
-        if (res && res.ok) setStatus('Ambiente aplicado.');
-      });
-    });
-  });
-
-  circadianBtn.addEventListener('click', function () {
-    sendToTab({ type: 'apply-circadian' }).then(function (res) {
-      if (res && res.ok) setStatus('Iluminación adaptada a la hora local.');
-    });
+  shortcutConfigBtn.addEventListener('click', function () {
+    if (isFirefoxBrowser()) {
+      setStatus('Abre about:addons → ⚙ → Administrar atajos de extensiones.');
+      return;
+    }
+    try {
+      const res = api.tabs.create({ url: 'chrome://extensions/shortcuts' });
+      if (res && typeof res.then === 'function') {
+        res.then(function () { window.close(); }, function () {
+          setStatus('Abre chrome://extensions/shortcuts en una nueva pestaña.');
+        });
+      } else {
+        window.close();
+      }
+    } catch (_) {
+      setStatus('Abre chrome://extensions/shortcuts en una nueva pestaña.');
+    }
   });
 
   blockBtn.addEventListener('click', function () {
@@ -96,9 +140,5 @@
         setStatus(res.blocked ? 'Sitio restringido.' : 'Sitio reactivado.');
       }
     });
-  });
-
-  diagBtn.addEventListener('click', function () {
-    sendToTab({ type: 'open-diag' }).then(function () { window.close(); });
   });
 })();

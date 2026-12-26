@@ -215,16 +215,7 @@ export function initLamparaLectora(adapter) {
   }
 
   function syncLauncherVisibility() {
-    if (reader || isHostBlocked()) {
-      if (launcherHost) removeLauncherHost();
-      return;
-    }
-    if (settings.showButton && readerEverOpened) {
-      const host = createLauncher();
-      host.style.setProperty('display', 'block', 'important');
-    } else if (launcherHost) {
-      removeLauncherHost();
-    }
+    if (launcherHost) removeLauncherHost();
   }
 
   function playClick(r, strength) {
@@ -413,6 +404,7 @@ export function initLamparaLectora(adapter) {
   function setSearchOpen(r, open) {
     if (!r || !r.refs) return;
     const want = !!open;
+    if (want && r.settingsOpen) setSettingsOpen(r, false);
     r.searchOpen = want;
     r.refs.searchbar.classList.toggle('is-open', want);
     r.refs.searchbar.setAttribute('aria-hidden', want ? 'false' : 'true');
@@ -856,7 +848,6 @@ export function initLamparaLectora(adapter) {
       progressWrap: shadow.getElementById('lf-progress-wrap'),
       progressText: shadow.getElementById('lf-progress-text'),
       progressFill: shadow.getElementById('lf-progress-fill'),
-      lightSelect: shadow.getElementById('lf-light-select'),
       searchBtn: shadow.getElementById('lf-search-btn'),
       searchbar: shadow.getElementById('lf-searchbar'),
       searchInput: shadow.getElementById('lf-search-input'),
@@ -868,19 +859,13 @@ export function initLamparaLectora(adapter) {
       notesBadge: shadow.getElementById('lf-notes-badge'),
       ttsBtn: shadow.getElementById('lf-tts-btn'),
       lampBtn: shadow.getElementById('lf-lamp-btn'),
-      lampHero: shadow.getElementById('lf-lamp-hero'),
-      lampHeroState: shadow.getElementById('lf-lamp-hero-state'),
       fontDec: shadow.getElementById('lf-font-dec'),
       fontInc: shadow.getElementById('lf-font-inc'),
       fontQuick: shadow.getElementById('lf-font-quick'),
       circadianNow: shadow.getElementById('lf-circadian-now'),
       wcagApply: shadow.getElementById('lf-wcag-apply'),
       modeDesc: shadow.getElementById('lf-mode-desc'),
-      opticsBeam: shadow.getElementById('lf-optics-beam'),
-      opticsKelvin: shadow.getElementById('lf-optics-kelvin'),
-      opticsDir: shadow.getElementById('lf-optics-dir'),
       playBtn: shadow.getElementById('lf-play-btn'),
-      fullBtn: shadow.getElementById('lf-full-btn'),
       settingsBtn: shadow.getElementById('lf-settings-btn'),
       settings: shadow.getElementById('lf-settings'),
       settingsClose: shadow.getElementById('lf-settings-close'),
@@ -1063,7 +1048,7 @@ export function initLamparaLectora(adapter) {
 
   function toggleReader(forceFromMenu) {
     const now = performance.now();
-    if (now - lastToggleAt < 280) return;
+    if (now - lastToggleAt < 450) return;
     lastToggleAt = now;
     altLKeyDownAt = now;
     if (reader) { closeReader(); return; }
@@ -1096,22 +1081,6 @@ export function initLamparaLectora(adapter) {
       if (reader !== r || !r.open) return;
       relayout(r, false);
     });
-  }
-
-  function updateOpticsPreview(r, optics) {
-    if (!r || !r.refs || !r.refs.opticsBeam || !optics) return;
-    const lc = optics.lightColor;
-    const isRtl = optics.isRtl;
-    const leadShift = (settings.parafovealBias / 100) * 20 * (isRtl ? -1 : 1);
-    const soft = 35 + (settings.beamSoftness / 100) * 35;
-    const alpha = clamp((settings.lampIntensity / 100) * 0.48, 0.14, 0.65);
-    const cx = 50 + leadShift;
-    r.refs.opticsBeam.style.background =
-      'radial-gradient(ellipse ' + Math.round(soft) + '% 78% at ' + cx.toFixed(1) + '% 88%, ' +
-      'rgb(' + lc.rgb + ' / ' + alpha.toFixed(2) + ') 0%, ' +
-      'rgb(' + lc.glowRgb + ' / ' + (alpha * 0.45).toFixed(2) + ') 46%, transparent 92%)';
-    r.refs.opticsKelvin.textContent = lc.kelvin + 'K · ' + settings.lampIntensity + '%';
-    r.refs.opticsDir.textContent = isRtl ? '← RTL (auto)' : 'LTR →';
   }
 
   function applyAllModules(r, shouldRelayout) {
@@ -1169,12 +1138,9 @@ export function initLamparaLectora(adapter) {
     const mTex = getMetalTextureUrl(hw.texKind);
     root.style.setProperty('--metal-tex', mTex ? 'url("' + mTex + '")' : 'none');
 
-    const effectiveLeading = settings.railStyle === 'classic_carriage'
-      ? Math.max(Number(settings.lineHeight) || 1.85, 2.05)
-      : settings.lineHeight;
     root.style.setProperty('--reading-font', FONT_STACKS[settings.fontFamily] || FONT_STACKS.sans);
     root.style.setProperty('--font-size', settings.fontSize + 'px');
-    root.style.setProperty('--leading', String(effectiveLeading));
+    root.style.setProperty('--leading', String(settings.lineHeight));
     root.style.setProperty('--letter-spacing', settings.letterSpacing + 'em');
     root.style.setProperty('--word-spacing', settings.wordSpacing + 'em');
     root.style.setProperty('--para-spacing', settings.paragraphSpacing + 'em');
@@ -1182,8 +1148,6 @@ export function initLamparaLectora(adapter) {
     root.style.setProperty('--band-lines', String(settings.bandLines));
     root.style.setProperty('--lamp-gain', String(settings.lampIntensity / 100));
     root.style.setProperty('--lamp-radius', String(settings.lampRadius));
-
-    updateOpticsPreview(r, optics);
 
     r.lampGain = settings.lampIntensity / 100;
     r._lastLampPower = null;
@@ -1216,7 +1180,7 @@ export function initLamparaLectora(adapter) {
     m.railLeft = (vw - railPx) / 2;
     m.railRight = m.railLeft + railPx;
     m.centerX = vw / 2; m.lineH = lineHeightPx;
-    m.focusY = settings.railStyle === 'classic_carriage' ? (railY - lineHeightPx * 0.50) : railY;
+    m.focusY = settings.railStyle === 'classic_carriage' ? (railY - lineHeightPx * 0.78) : railY;
     m.focusInClip = m.focusY - clipRect.top;
 
     refs.root.style.setProperty('--lamp-y', Math.round(railY) + 'px');
@@ -1841,9 +1805,6 @@ export function initLamparaLectora(adapter) {
     r.refs.lampBtn.title = on ? 'Modo Enfoque activo · Clic para Hoja completa' : 'Hoja completa · Clic para Modo Enfoque';
     r.refs.carriage.setAttribute('aria-pressed', on ? 'true' : 'false');
     r.refs.root.dataset.lamp = on ? 'on' : 'off';
-    if (r.refs.lampHero) r.refs.lampHero.setAttribute('aria-pressed', on ? 'true' : 'false');
-    if (r.refs.lampHeroState) r.refs.lampHeroState.textContent = on ? 'Activo' : 'Hoja libre';
-    syncLightSelect(r);
   }
 
   function updatePlayUI(r) {
@@ -1852,12 +1813,6 @@ export function initLamparaLectora(adapter) {
     setSafeHTML(r.refs.playBtn, active ? ICONS.pause : ICONS.play);
     r.refs.playBtn.setAttribute('aria-pressed', active ? 'true' : 'false');
     r.refs.playBtn.classList.toggle('is-active', active);
-  }
-
-  function syncLightSelect(r) {
-    if (!r || !r.refs) return;
-    const presets = LIGHT_PRESETS.map(function (p) { return p.value; });
-    r.refs.lightSelect.value = presets.indexOf(settings.lampIntensity) !== -1 ? String(settings.lampIntensity) : 'custom';
   }
 
   function switchDashboardTab(r, tabKey) {
@@ -1934,7 +1889,6 @@ export function initLamparaLectora(adapter) {
       else if (key === 'bandLines') out.textContent = val + (val === 1 ? ' línea' : ' líneas');
       else out.textContent = String(val);
     });
-    syncLightSelect(r);
   }
 
   function setSettingsOpen(r, open) {
@@ -1990,7 +1944,7 @@ export function initLamparaLectora(adapter) {
     r.hideTimer = window.setTimeout(function () {
       r.hideTimer = 0;
       if (reader !== r || !r.open || !settings.autoHideBar || r.settingsOpen || r.searchOpen || r.tocOpen || r.notesOpen) return;
-      if (r.refs.topbar.matches(':hover') || r.refs.settings.matches(':hover')) { scheduleBarHide(r); return; }
+      if (r.refs.topbar.querySelector('.lf-hud-pill:hover') || r.refs.settings.matches(':hover')) { scheduleBarHide(r); return; }
       r.refs.topbar.classList.add('is-hidden');
     }, 2800);
   }
@@ -2036,14 +1990,12 @@ export function initLamparaLectora(adapter) {
     }
 
     refs.lampBtn.addEventListener('click', function (e) { e.preventDefault(); toggleLamp(r); if (e.detail > 0) refs.lampBtn.blur(); });
-    refs.lampHero.addEventListener('click', function (e) { e.preventDefault(); toggleLamp(r); });
     refs.fontDec.addEventListener('click', function () { nudgeFontSize(r, -1); });
     refs.fontInc.addEventListener('click', function () { nudgeFontSize(r, 1); });
     refs.circadianNow.addEventListener('click', function () { applyCircadianNow(r); });
     refs.wcagApply.addEventListener('click', function () { applyWcagSpacing(r); });
 
     refs.playBtn.addEventListener('click', function (e) { e.preventDefault(); togglePlaying(r); if (e.detail > 0) refs.playBtn.blur(); });
-    refs.fullBtn.addEventListener('click', function (e) { e.preventDefault(); toggleFullscreen(r); if (e.detail > 0) refs.fullBtn.blur(); });
     refs.settingsBtn.addEventListener('click', function (e) { e.preventDefault(); setSettingsOpen(r, !r.settingsOpen); if (e.detail > 0) refs.settingsBtn.blur(); });
     refs.settingsClose.addEventListener('click', function (e) { e.preventDefault(); setSettingsOpen(r, false); });
     refs.resetBtn.addEventListener('click', function (e) { e.preventDefault(); resetSettings(r); if (e.detail > 0) refs.resetBtn.blur(); });
@@ -2091,15 +2043,6 @@ export function initLamparaLectora(adapter) {
       btn.addEventListener('click', function () { applyPreset(r, btn.getAttribute('data-preset')); });
     });
 
-    refs.lightSelect.addEventListener('change', function () {
-      const val = parseInt(refs.lightSelect.value, 10);
-      if (!Number.isFinite(val)) return;
-      if (!settings.lampOn) { settings.lampOn = true; r.targetLampPower = 1; updateLampUI(r); wakeAnimation(r); }
-      settings.lampIntensity = clamp(Math.round(val / 5) * 5, LIMITS.lampIntensity[0], LIMITS.lampIntensity[1]);
-      applyAllModules(r, false); syncSettingsControls(r); saveSettings();
-      refs.lightSelect.blur();
-    });
-
     refs.settings.addEventListener('input', function (e) {
       const input = e.target;
       if (!input || !input.getAttribute) return;
@@ -2138,7 +2081,7 @@ export function initLamparaLectora(adapter) {
     refs.root.addEventListener('wheel', function (e) {
       if (e.ctrlKey || e.metaKey) return;
       const origin = e.composedPath ? e.composedPath()[0] : e.target;
-      if (origin && origin.closest && origin.closest('.lf-settings, .lf-topbar, .lf-toc, .lf-notes-drawer')) return;
+      if (origin && origin.closest && origin.closest('.lf-settings, .lf-hud-pill, .lf-toc, .lf-notes-drawer')) return;
       if (origin && origin.closest && origin.closest('table') && Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
       e.preventDefault();
       hideSelectionPill(r);
@@ -2159,7 +2102,7 @@ export function initLamparaLectora(adapter) {
     refs.root.addEventListener('touchstart', function (e) {
       showBar(r);
       const origin = e.composedPath ? e.composedPath()[0] : e.target;
-      if (origin && origin.closest && origin.closest('.lf-settings, .lf-topbar, .lf-toc, .lf-notes-drawer')) { touchLastY = null; return; }
+      if (origin && origin.closest && origin.closest('.lf-settings, .lf-hud-pill, .lf-toc, .lf-notes-drawer')) { touchLastY = null; return; }
       if (e.touches && e.touches.length === 1) { touchLastY = e.touches[0].clientY; touchAccum = 0; }
     }, { passive: true });
     refs.root.addEventListener('touchmove', function (e) {
@@ -2178,7 +2121,7 @@ export function initLamparaLectora(adapter) {
       if (e.pointerType === 'touch') { showBar(r); return; }
       if (!refs.topbar.classList.contains('is-hidden')) scheduleBarHide(r); else showBar(r);
       const origin = e.composedPath ? e.composedPath()[0] : e.target;
-      if (origin && origin.closest && origin.closest('.lf-topbar, .lf-settings, .lf-toc, .lf-notes-drawer')) return;
+      if (origin && origin.closest && origin.closest('.lf-hud-pill, .lf-settings, .lf-toc, .lf-notes-drawer')) return;
       r.pointerX = e.clientX - r.host.getBoundingClientRect().left;
       r.pointerActive = true;
       if (settings.sweepMode === 'pointer') wakeAnimation(r);
@@ -2192,8 +2135,10 @@ export function initLamparaLectora(adapter) {
       showBar(r);
     }, { passive: true });
 
-    refs.topbar.addEventListener('pointerenter', function () { if (r.hideTimer) { window.clearTimeout(r.hideTimer); r.hideTimer = 0; } });
-    refs.topbar.addEventListener('pointerleave', function () { scheduleBarHide(r); });
+    refs.topbar.querySelectorAll('.lf-hud-pill').forEach(function (pill) {
+      pill.addEventListener('pointerenter', function () { if (r.hideTimer) { window.clearTimeout(r.hideTimer); r.hideTimer = 0; } });
+      pill.addEventListener('pointerleave', function () { scheduleBarHide(r); });
+    });
     refs.settings.addEventListener('pointerenter', function () { if (r.hideTimer) { window.clearTimeout(r.hideTimer); r.hideTimer = 0; } });
     refs.settings.addEventListener('pointerleave', function () { scheduleBarHide(r); });
   }
@@ -2524,15 +2469,9 @@ export function initLamparaLectora(adapter) {
   }
 
   function toggleLauncherPreference() {
-    settings.showButton = !settings.showButton;
-    saveSettings();
-    if (settings.showButton && !isHostBlocked()) {
-      readerEverOpened = true;
-      if (reader) showToast(reader, 'Botón flotante visible al cerrar');
-      else createLauncher().style.setProperty('display', 'block', 'important');
-    } else {
-      removeLauncherHost();
-    }
+    settings.showButton = false;
+    removeLauncherHost();
+    return false;
   }
 
   window.addEventListener('keydown', onKeyDown, true);

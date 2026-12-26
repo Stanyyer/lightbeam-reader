@@ -1,5 +1,15 @@
 # Changelog
 
+## [4.3.0] — 2026-12-26
+
+### Interfaz flotante, panel de 4 pestañas y popup mínimo
+- **HUD flotante en las esquinas (sin barra superior completa):** eliminada la barra oscura de lado a lado; ahora solo flotan dos píldoras translúcidas y autoocultables en las esquinas superiores (`Cerrar · Índice · Progreso` y `Voz · Play · Foco · Panel`).
+- **Panel de 4 pestañas restaurado (`Inicio` · `Luz` · `Texto` · `Más`):** estructura rápida de `v4.1.0` conservando los 4 ambientes curados con `Deshacer` y toda la óptica mejorada de `v4.2.x`.
+- **Distancia del marcador restaurada (`0.78 × interlineado`):** el carro cinético vuelve a situarse con el margen inferior preferido de `v4.1.0`, manteniendo el perfil ultradelgado (`14 px`) y el riel metálico uniforme sin cambio de color.
+- **Calibración automática y poda de controles redundantes:** eliminados el botón repetido de `Modo Enfoque` dentro del panel, el botón flotante al cerrar (`showButton: false`), `Pantalla completa` redundante y los controles técnicos automáticos (`Dim-to-Warm`, `Adelanto parafoveal`, `Ventana vertical`, `Relieve de textura`, mini-visor óptico). **`Difuminación` se mantiene editable en la pestaña `Luz`.**
+- **Mini-popup limpio (Opción B):** retirados los botones de ambientes, `Automático según la hora` y `Diagnóstico` cuando el lector está cerrado; ahora solo muestra `Abrir / Cerrar modo lectura`, el atajo real detectado desde `chrome.commands.getAll()` (con aviso y botón **`Configurar`** si está vacío en el navegador), `Restringir sitio` y `Apoyar ☕`.
+- **Protección contra doble disparo de `Alt + L`:** ampliado el freno antirrebote de `toggleReader` de `280 ms` a `450 ms`.
+
 ## [4.2.3] — 2026-12-25
 
 ### Refinamiento del riel del carro cinético

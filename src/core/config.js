@@ -2,7 +2,7 @@
  *  MÓDULO 1: CONFIGURACIÓN, PRESETS, ÓPTICA DIRECCIONAL Y CIRCADIANA
  * ------------------------------------------------------------------ */
 
-export const VERSION = '4.2.3';
+export const VERSION = '4.3.0';
 export const STORAGE_KEY = 'lampara-lectora.settings.v4';
 export const LEGACY_STORAGE_KEY = 'lampara-lectora.settings.v3';
 export const PROGRESS_KEY = 'lampara-lectora.progress.v1';
@@ -445,7 +445,7 @@ export const DEFAULTS = Object.freeze({
   bionicMode: false,
   reducedMotion: false,
   autoHideBar: true,
-  showButton: true,
+  showButton: false,
   clickSound: false,
   blockedHosts: []
 });

@@ -7,8 +7,7 @@ import {
   PAPER_MODULES,
   LIGHT_TEMP_MODULES,
   HARDWARE_MODULES,
-  PRESETS,
-  LIGHT_PRESETS
+  PRESETS
 } from './config.js';
 
 export const ICONS = Object.freeze({
@@ -31,10 +30,6 @@ export const ICONS = Object.freeze({
 });
 
 export function buildReaderMarkup(hostLabel) {
-  const lightOptions = LIGHT_PRESETS.map(function (p) {
-    return '<option value="' + p.value + '">' + p.label + '</option>';
-  }).join('') + '<option value="custom" hidden>Personalizada</option>';
-
   const presetCards = Object.keys(PRESETS).map(function (k) {
     const p = PRESETS[k];
     return `
@@ -146,7 +141,7 @@ export function buildReaderMarkup(hostLabel) {
       </button>
 
       <header class="lf-topbar" id="lf-topbar">
-        <div class="lf-topbar-left">
+        <div class="lf-hud-pill lf-hud-left">
           <button type="button" class="lf-icon-btn" id="lf-close" aria-label="Cerrar (Alt+L)" title="Cerrar lector (Alt+L)">${ICONS.close}</button>
           <button type="button" class="lf-icon-btn" id="lf-toc-btn" aria-expanded="false" aria-label="Índice (T)" title="Índice de secciones (T)">${ICONS.toc}</button>
           <div class="lf-progress" id="lf-progress-wrap" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
@@ -154,20 +149,10 @@ export function buildReaderMarkup(hostLabel) {
             <span class="lf-progress-track" aria-hidden="true"><i class="lf-progress-fill" id="lf-progress-fill"></i></span>
           </div>
         </div>
-        <div class="lf-topbar-right">
-          <label class="lf-light-picker" title="Intensidad rápida de la lámpara">
-            ${ICONS.sun}
-            <select id="lf-light-select" aria-label="Intensidad de luz">${lightOptions}</select>
-          </label>
-          <button type="button" class="lf-icon-btn" id="lf-search-btn" aria-label="Buscar (/)" title="Buscar en el artículo (/)">${ICONS.search}</button>
-          <button type="button" class="lf-icon-btn" id="lf-notes-btn" aria-expanded="false" aria-label="Notas y subrayados" title="Panel de subrayados (H para subrayar selección)">
-            ${ICONS.note}
-            <span class="lf-badge" id="lf-notes-badge">0</span>
-          </button>
+        <div class="lf-hud-pill lf-hud-right">
           <button type="button" class="lf-icon-btn" id="lf-tts-btn" aria-pressed="false" aria-label="Leer en voz alta (V)" title="Leer en voz alta sincronizado (V)">${ICONS.voice}</button>
-          <button type="button" class="lf-icon-btn" id="lf-lamp-btn" aria-pressed="true" aria-label="Modo Enfoque / Hoja completa" title="Encendida: Enfoque · Apagada: Hoja completa">${ICONS.bulb}</button>
           <button type="button" class="lf-icon-btn" id="lf-play-btn" aria-pressed="false" aria-label="Barrido automático (Espacio / P)" title="Iniciar / Pausar barrido automático (Espacio / P)">${ICONS.play}</button>
-          <button type="button" class="lf-icon-btn" id="lf-full-btn" aria-label="Pantalla completa (F)" title="Pantalla completa (F)">${ICONS.full}</button>
+          <button type="button" class="lf-icon-btn" id="lf-lamp-btn" aria-pressed="true" aria-label="Modo Enfoque / Hoja completa" title="Encendida: Enfoque · Apagada: Hoja completa">${ICONS.bulb}</button>
           <button type="button" class="lf-settings-pill-btn" id="lf-settings-btn" aria-expanded="false" aria-label="Panel de control" title="Abrir panel de control">
             ${ICONS.gear}
             <span>Panel</span>
@@ -212,25 +197,15 @@ export function buildReaderMarkup(hostLabel) {
         </div>
 
         <nav class="lf-tabs" role="tablist" aria-label="Secciones del panel">
-          <button type="button" class="lf-tab-btn is-active" role="tab" aria-selected="true" data-tab="quick">${ICONS.spark}<span>Lectura</span></button>
-          <button type="button" class="lf-tab-btn" role="tab" aria-selected="false" data-tab="settings">${ICONS.sliders}<span>Ajustes</span></button>
+          <button type="button" class="lf-tab-btn is-active" role="tab" aria-selected="true" data-tab="quick">${ICONS.spark}<span>Inicio</span></button>
+          <button type="button" class="lf-tab-btn" role="tab" aria-selected="false" data-tab="optics">${ICONS.sun}<span>Luz</span></button>
+          <button type="button" class="lf-tab-btn" role="tab" aria-selected="false" data-tab="paper">${ICONS.text}<span>Texto</span></button>
+          <button type="button" class="lf-tab-btn" role="tab" aria-selected="false" data-tab="tools">${ICONS.sliders}<span>Más</span></button>
         </nav>
 
         <div class="lf-settings-scroll">
-          <!-- PESTAÑA 1: LECTURA (LO ESENCIAL EN 3 DECISIONES) -->
+          <!-- PESTAÑA 1: INICIO -->
           <section class="lf-tab-panel is-active" data-panel="quick" role="tabpanel">
-            <div class="lf-quick-row">
-              <button type="button" class="lf-lamp-hero" id="lf-lamp-hero" aria-pressed="true">
-                <span class="lf-lamp-hero-label">${ICONS.bulb}<span>Modo Enfoque</span></span>
-                <span class="lf-lamp-hero-state" id="lf-lamp-hero-state">Activo</span>
-              </button>
-              <div class="lf-stepper" aria-label="Tamaño de letra rápido">
-                <button type="button" id="lf-font-dec" title="Reducir letra">A−</button>
-                <span id="lf-font-quick">20 px</span>
-                <button type="button" id="lf-font-inc" title="Aumentar letra">A+</button>
-              </div>
-            </div>
-
             <div class="lf-card">
               <div class="lf-card-head">
                 <span class="lf-card-title">Ambiente (solo luz y papel)</span>
@@ -264,10 +239,144 @@ export function buildReaderMarkup(hostLabel) {
               </div>
               <p class="lf-hint-text" id="lf-mode-desc"></p>
             </div>
+
+            <div class="lf-card lf-font-row">
+              <span class="lf-card-title">Tamaño de letra</span>
+              <div class="lf-stepper" aria-label="Tamaño de letra rápido">
+                <button type="button" id="lf-font-dec" title="Reducir letra">A−</button>
+                <span id="lf-font-quick">20 px</span>
+                <button type="button" id="lf-font-inc" title="Aumentar letra">A+</button>
+              </div>
+            </div>
           </section>
 
-          <!-- PESTAÑA 2: AJUSTES + AVANZADO PLEGABLE -->
-          <section class="lf-tab-panel" data-panel="settings" role="tabpanel">
+          <!-- PESTAÑA 2: LUZ -->
+          <section class="lf-tab-panel" data-panel="optics" role="tabpanel">
+            <div class="lf-card">
+              <div class="lf-card-head">
+                <span class="lf-card-title">Temperatura de color</span>
+              </div>
+              <div class="lf-swatch-row">${tempSwatches}</div>
+            </div>
+
+            <div class="lf-card">
+              <div class="lf-card-head">
+                <span class="lf-card-title">Ajuste de luz</span>
+              </div>
+              <div class="lf-settings-grid">
+                <label class="lf-field lf-field-wide">
+                  <span class="lf-field-head"><span class="lf-field-label">Intensidad de lámpara</span><output data-out="lampIntensity"></output></span>
+                  <input type="range" data-set="lampIntensity" min="15" max="140" step="5">
+                </label>
+                <label class="lf-field lf-field-wide">
+                  <span class="lf-field-head"><span class="lf-field-label">Difuminación</span><output data-out="beamSoftness"></output></span>
+                  <input type="range" data-set="beamSoftness" min="0" max="100" step="5">
+                </label>
+                <label class="lf-field lf-field-wide">
+                  <span class="lf-field-head"><span class="lf-field-label">Contraste de entorno</span><output data-out="surroundContrast"></output></span>
+                  <input type="range" data-set="surroundContrast" min="20" max="100" step="5">
+                </label>
+                <label class="lf-field lf-field-wide">
+                  <span class="lf-field-head"><span class="lf-field-label">Líneas en banda</span><output data-out="bandLines"></output></span>
+                  <input type="range" data-set="bandLines" min="1" max="3" step="1">
+                </label>
+              </div>
+              <p class="lf-hint-text">El ángulo del haz, la ventana vertical y el tono cálido al atenuar se calibran automáticamente.</p>
+            </div>
+          </section>
+
+          <!-- PESTAÑA 3: TEXTO -->
+          <section class="lf-tab-panel" data-panel="paper" role="tabpanel">
+            <div class="lf-card">
+              <div class="lf-card-head">
+                <span class="lf-card-title">Superficie de papel</span>
+              </div>
+              <div class="lf-swatch-row">${paperSwatches}</div>
+              <div class="lf-seg-group cols-4">
+                <button type="button" class="lf-seg-btn" data-choice-key="paperTexture" data-choice-val="cotton">Algodón</button>
+                <button type="button" class="lf-seg-btn" data-choice-key="paperTexture" data-choice-val="laid">Verjurado</button>
+                <button type="button" class="lf-seg-btn" data-choice-key="paperTexture" data-choice-val="linen">Lino</button>
+                <button type="button" class="lf-seg-btn" data-choice-key="paperTexture" data-choice-val="none">Liso</button>
+              </div>
+            </div>
+
+            <div class="lf-card">
+              <div class="lf-card-head">
+                <span class="lf-card-title">Tipografía y diseño</span>
+              </div>
+              <div class="lf-seg-group">
+                <button type="button" class="lf-seg-btn" data-choice-key="fontFamily" data-choice-val="sans">Sans</button>
+                <button type="button" class="lf-seg-btn" data-choice-key="fontFamily" data-choice-val="serif">Serif</button>
+                <button type="button" class="lf-seg-btn" data-choice-key="fontFamily" data-choice-val="mono">Mono</button>
+              </div>
+              <div class="lf-seg-group cols-2">
+                <button type="button" class="lf-seg-btn" data-choice-key="pageLayout" data-choice-val="sheet">Hoja con márgenes</button>
+                <button type="button" class="lf-seg-btn" data-choice-key="pageLayout" data-choice-val="infinite">Pantalla completa</button>
+              </div>
+              <div class="lf-settings-grid">
+                <label class="lf-field">
+                  <span class="lf-field-head"><span class="lf-field-label">Tamaño letra</span><output data-out="fontSize"></output></span>
+                  <input type="range" data-set="fontSize" min="16" max="30" step="1">
+                </label>
+                <label class="lf-field">
+                  <span class="lf-field-head"><span class="lf-field-label">Interlineado</span><output data-out="lineHeight"></output></span>
+                  <input type="range" data-set="lineHeight" min="1.4" max="2.4" step="0.05">
+                </label>
+                <label class="lf-field">
+                  <span class="lf-field-head"><span class="lf-field-label">Espacio letras</span><output data-out="letterSpacing"></output></span>
+                  <input type="range" data-set="letterSpacing" min="0" max="0.20" step="0.02">
+                </label>
+                <label class="lf-field">
+                  <span class="lf-field-head"><span class="lf-field-label">Espacio palabras</span><output data-out="wordSpacing"></output></span>
+                  <input type="range" data-set="wordSpacing" min="0" max="0.30" step="0.02">
+                </label>
+                <label class="lf-field">
+                  <span class="lf-field-head"><span class="lf-field-label">Espacio párrafos</span><output data-out="paragraphSpacing"></output></span>
+                  <input type="range" data-set="paragraphSpacing" min="1.0" max="2.5" step="0.1">
+                </label>
+                <label class="lf-field">
+                  <span class="lf-field-head"><span class="lf-field-label">Ancho columna</span><output data-out="sheetWidth"></output></span>
+                  <input type="range" data-set="sheetWidth" min="54" max="82" step="1">
+                </label>
+              </div>
+              <button type="button" class="lf-action-btn" id="lf-wcag-apply">
+                ${ICONS.spark}
+                <span>Aplicar espaciado amplio</span>
+              </button>
+            </div>
+          </section>
+
+          <!-- PESTAÑA 4: MÁS -->
+          <section class="lf-tab-panel" data-panel="tools" role="tabpanel">
+            <div class="lf-card">
+              <div class="lf-card-head">
+                <span class="lf-card-title">Herramientas</span>
+              </div>
+              <div class="lf-tools-row">
+                <button type="button" class="lf-tool-btn" id="lf-search-btn" aria-label="Buscar (/)">
+                  ${ICONS.search}
+                  <span>Buscar</span>
+                  <kbd>/</kbd>
+                </button>
+                <button type="button" class="lf-tool-btn" id="lf-notes-btn" aria-expanded="false" aria-label="Subrayados (H)">
+                  ${ICONS.note}
+                  <span>Subrayados</span>
+                  <span class="lf-badge-inline" id="lf-notes-badge">0</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="lf-card">
+              <div class="lf-card-head">
+                <span class="lf-card-title">Carro y posición</span>
+              </div>
+              <div class="lf-seg-group">${hardwareSwatches}</div>
+              <label class="lf-field">
+                <span class="lf-field-head"><span class="lf-field-label">Altura de lectura / riel</span><output data-out="railY"></output></span>
+                <input type="range" data-set="railY" min="46" max="68" step="0.5">
+              </label>
+            </div>
+
             <div class="lf-card">
               <div class="lf-card-head">
                 <span class="lf-card-title">Ritmo y voz</span>
@@ -311,147 +420,32 @@ export function buildReaderMarkup(hostLabel) {
                 </label>
                 <label class="lf-toggle-row">
                   <span class="lf-toggle-info">
-                    <span class="lf-toggle-title">Autoocultar barra superior</span>
-                    <span class="lf-toggle-desc">Oculta los controles tras 2,8 s sin mover el ratón.</span>
+                    <span class="lf-toggle-title">Clic mecánico</span>
+                    <span class="lf-toggle-desc">Pulso acústico tenue al cambiar de línea.</span>
                   </span>
-                  <input type="checkbox" data-set="autoHideBar"><span class="lf-switch"></span>
+                  <input type="checkbox" data-set="clickSound"><span class="lf-switch"></span>
                 </label>
                 <label class="lf-toggle-row">
                   <span class="lf-toggle-info">
-                    <span class="lf-toggle-title">Botón flotante al cerrar</span>
-                    <span class="lf-toggle-desc">Muestra un acceso discreto en la esquina inferior derecha.</span>
+                    <span class="lf-toggle-title">Autoocultar controles</span>
+                    <span class="lf-toggle-desc">Oculta las píldoras superiores tras 2,8 s sin mover el ratón.</span>
                   </span>
-                  <input type="checkbox" data-set="showButton"><span class="lf-switch"></span>
+                  <input type="checkbox" data-set="autoHideBar"><span class="lf-switch"></span>
                 </label>
               </div>
             </div>
 
             <div class="lf-card">
               <div class="lf-card-head">
-                <span class="lf-card-title">Tipografía y comodidad</span>
+                <span class="lf-card-title">Sitios restringidos</span>
               </div>
-              <div class="lf-seg-group">
-                <button type="button" class="lf-seg-btn" data-choice-key="fontFamily" data-choice-val="sans">Sans</button>
-                <button type="button" class="lf-seg-btn" data-choice-key="fontFamily" data-choice-val="serif">Serif</button>
-                <button type="button" class="lf-seg-btn" data-choice-key="fontFamily" data-choice-val="mono">Mono</button>
+              <button type="button" class="lf-mini-btn is-danger" id="lf-block-current" style="width:100%;">Desactivar en ${safeHost}</button>
+              <div class="lf-block-row">
+                <input type="text" id="lf-block-input" placeholder="Ej. youtube.com, docs.google.com" autocomplete="off" spellcheck="false">
+                <button type="button" class="lf-mini-btn" id="lf-block-add">Añadir</button>
               </div>
-              <button type="button" class="lf-action-btn" id="lf-wcag-apply">
-                ${ICONS.spark}
-                <span>Aplicar espaciado amplio</span>
-              </button>
+              <div class="lf-chips" id="lf-block-list"></div>
             </div>
-
-            <details class="lf-adv-details">
-              <summary>Avanzado (óptica, papel y sitios)</summary>
-              <div class="lf-adv-body">
-                <div class="lf-optics-preview" id="lf-optics-preview" aria-hidden="true">
-                  <div class="lf-optics-beam" id="lf-optics-beam"></div>
-                  <span class="lf-optics-dir" id="lf-optics-dir">LTR →</span>
-                  <span class="lf-optics-badge" id="lf-optics-kelvin">4500K · 90%</span>
-                  <div class="lf-optics-lines">
-                    <span></span>
-                    <span class="is-active"></span>
-                    <span></span>
-                  </div>
-                  <div class="lf-optics-carriage"></div>
-                </div>
-
-                <div class="lf-swatch-row">${tempSwatches}</div>
-                <label class="lf-toggle-row">
-                  <span class="lf-toggle-info">
-                    <span class="lf-toggle-title">Acoplamiento Dim-to-Warm</span>
-                    <span class="lf-toggle-desc">Calienta el espectro al bajar intensidad.</span>
-                  </span>
-                  <input type="checkbox" data-set="dimToWarm"><span class="lf-switch"></span>
-                </label>
-
-                <div class="lf-settings-grid">
-                  <label class="lf-field lf-field-wide">
-                    <span class="lf-field-head"><span class="lf-field-label">Intensidad de lámpara</span><output data-out="lampIntensity"></output></span>
-                    <input type="range" data-set="lampIntensity" min="15" max="140" step="5">
-                  </label>
-                  <label class="lf-field lf-field-wide">
-                    <span class="lf-field-head"><span class="lf-field-label">Contraste de entorno</span><output data-out="surroundContrast"></output></span>
-                    <input type="range" data-set="surroundContrast" min="20" max="100" step="5">
-                  </label>
-                  <label class="lf-field">
-                    <span class="lf-field-head"><span class="lf-field-label">Adelanto parafoveal</span><output data-out="parafovealBias"></output></span>
-                    <input type="range" data-set="parafovealBias" min="0" max="100" step="5">
-                  </label>
-                  <label class="lf-field">
-                    <span class="lf-field-head"><span class="lf-field-label">Difuminación</span><output data-out="beamSoftness"></output></span>
-                    <input type="range" data-set="beamSoftness" min="0" max="100" step="5">
-                  </label>
-                  <label class="lf-field">
-                    <span class="lf-field-head"><span class="lf-field-label">Líneas en banda</span><output data-out="bandLines"></output></span>
-                    <input type="range" data-set="bandLines" min="1" max="3" step="1">
-                  </label>
-                  <label class="lf-field">
-                    <span class="lf-field-head"><span class="lf-field-label">Ventana vertical</span><output data-out="lampRadius"></output></span>
-                    <input type="range" data-set="lampRadius" min="22" max="62" step="2">
-                  </label>
-                  <label class="lf-field">
-                    <span class="lf-field-head"><span class="lf-field-label">Altura de riel</span><output data-out="railY"></output></span>
-                    <input type="range" data-set="railY" min="46" max="68" step="0.5">
-                  </label>
-                  <label class="lf-field">
-                    <span class="lf-field-head"><span class="lf-field-label">Relieve de textura</span><output data-out="textureStrength"></output></span>
-                    <input type="range" data-set="textureStrength" min="0" max="100" step="5">
-                  </label>
-                  <label class="lf-field">
-                    <span class="lf-field-head"><span class="lf-field-label">Tamaño letra</span><output data-out="fontSize"></output></span>
-                    <input type="range" data-set="fontSize" min="16" max="30" step="1">
-                  </label>
-                  <label class="lf-field">
-                    <span class="lf-field-head"><span class="lf-field-label">Interlineado</span><output data-out="lineHeight"></output></span>
-                    <input type="range" data-set="lineHeight" min="1.4" max="2.4" step="0.05">
-                  </label>
-                  <label class="lf-field">
-                    <span class="lf-field-head"><span class="lf-field-label">Espacio letras</span><output data-out="letterSpacing"></output></span>
-                    <input type="range" data-set="letterSpacing" min="0" max="0.20" step="0.02">
-                  </label>
-                  <label class="lf-field">
-                    <span class="lf-field-head"><span class="lf-field-label">Espacio palabras</span><output data-out="wordSpacing"></output></span>
-                    <input type="range" data-set="wordSpacing" min="0" max="0.30" step="0.02">
-                  </label>
-                  <label class="lf-field">
-                    <span class="lf-field-head"><span class="lf-field-label">Espacio párrafos</span><output data-out="paragraphSpacing"></output></span>
-                    <input type="range" data-set="paragraphSpacing" min="1.0" max="2.5" step="0.1">
-                  </label>
-                  <label class="lf-field">
-                    <span class="lf-field-head"><span class="lf-field-label">Ancho columna</span><output data-out="sheetWidth"></output></span>
-                    <input type="range" data-set="sheetWidth" min="54" max="82" step="1">
-                  </label>
-                </div>
-
-                <div class="lf-swatch-row">${paperSwatches}</div>
-                <div class="lf-seg-group cols-4">
-                  <button type="button" class="lf-seg-btn" data-choice-key="paperTexture" data-choice-val="cotton">Algodón</button>
-                  <button type="button" class="lf-seg-btn" data-choice-key="paperTexture" data-choice-val="laid">Verjurado</button>
-                  <button type="button" class="lf-seg-btn" data-choice-key="paperTexture" data-choice-val="linen">Lino</button>
-                  <button type="button" class="lf-seg-btn" data-choice-key="paperTexture" data-choice-val="none">Liso</button>
-                </div>
-                <div class="lf-seg-group">${hardwareSwatches}</div>
-                <div class="lf-seg-group cols-2">
-                  <button type="button" class="lf-seg-btn" data-choice-key="pageLayout" data-choice-val="sheet">Hoja con márgenes</button>
-                  <button type="button" class="lf-seg-btn" data-choice-key="pageLayout" data-choice-val="infinite">Pantalla completa</button>
-                </div>
-                <label class="lf-toggle-row">
-                  <span class="lf-toggle-info">
-                    <span class="lf-toggle-title">Clic mecánico</span>
-                    <span class="lf-toggle-desc">Pulso acústico tenue al cambiar de línea.</span>
-                  </span>
-                  <input type="checkbox" data-set="clickSound"><span class="lf-switch"></span>
-                </label>
-
-                <button type="button" class="lf-mini-btn is-danger" id="lf-block-current" style="width:100%;">Desactivar en ${safeHost}</button>
-                <div class="lf-block-row">
-                  <input type="text" id="lf-block-input" placeholder="Ej. youtube.com, docs.google.com" autocomplete="off" spellcheck="false">
-                  <button type="button" class="lf-mini-btn" id="lf-block-add">Añadir</button>
-                </div>
-                <div class="lf-chips" id="lf-block-list"></div>
-              </div>
-            </details>
           </section>
         </div>
 

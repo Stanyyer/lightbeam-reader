@@ -182,3 +182,30 @@ test('v4.2.1 buildReaderMarkup escapes HTML in hostLabel and uses Lightbeam Read
   assert.ok(!html.includes('lf-thin-ruler'), 'Removed thin_ruler markup should not remain');
 });
 
+test('v4.3.0 restores 4-tab panel, floating HUD pills, disables launcher button, keeps beamSoftness, and prunes redundant controls', async () => {
+  const { buildReaderMarkup } = await import('../src/core/markup.js');
+  const html = buildReaderMarkup('example.com');
+
+  assert.equal(DEFAULTS.showButton, false);
+
+  for (const tab of ['quick', 'optics', 'paper', 'tools']) {
+    assert.ok(html.includes(`data-tab="${tab}"`), `Expected tab ${tab}`);
+  }
+  assert.ok(html.includes('lf-hud-pill'), 'Expected floating corner HUD pills');
+  assert.ok(html.includes('data-set="beamSoftness"'), 'beamSoftness slider must remain editable in Luz tab');
+
+  for (const removed of [
+    'lf-lamp-hero',
+    'lf-light-select',
+    'lf-full-btn',
+    'lf-optics-preview',
+    'lf-adv-details',
+    'data-set="showButton"',
+    'data-set="parafovealBias"',
+    'data-set="lampRadius"',
+    'data-set="dimToWarm"',
+    'data-set="textureStrength"'
+  ]) {
+    assert.equal(html.includes(removed), false, `Expected ${removed} to be removed`);
+  }
+});

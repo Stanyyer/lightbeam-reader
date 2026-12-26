@@ -16,31 +16,22 @@
           <p class="sub" id="host-label">Pestaña activa</p>
         </div>
       </div>
-      <span class="ver">v4.2</span>
+      <span class="ver">v4.3</span>
     </header>
 
     <button type="button" class="primary-btn" id="toggle-btn">
       <span>Abrir modo lectura</span>
-      <kbd>Alt+L</kbd>
+      <kbd id="shortcut-kbd">Alt+L</kbd>
     </button>
 
-    <section class="section">
-      <h2>Ambientes</h2>
-      <div class="preset-grid">
-        <button type="button" class="preset" data-preset="daylight">☀ Día</button>
-        <button type="button" class="preset" data-preset="sepia_warm">◐ Sepia cálido</button>
-        <button type="button" class="preset" data-preset="studio_night">◈ Estudio noche</button>
-        <button type="button" class="preset" data-preset="oled_night">☾ OLED ámbar</button>
-      </div>
-      <button type="button" class="secondary-btn" id="circadian-btn">Automático según la hora</button>
-    </section>
+    <div class="shortcut-banner" id="shortcut-banner" hidden>
+      <span id="shortcut-hint">El atajo Alt+L está sin asignar en tu navegador.</span>
+      <button type="button" class="shortcut-btn" id="shortcut-config-btn">Configurar</button>
+    </div>
 
     <footer class="foot">
       <button type="button" class="link-btn" id="block-btn">Restringir sitio</button>
-      <div class="foot-right">
-        <button type="button" class="link-btn" id="diag-btn">Diagnóstico</button>
-        <a class="link-btn kofi-link" href="https://ko-fi.com/stanyyergarcia" target="_blank" rel="noopener noreferrer" title="Apoyar en Ko-fi">Apoyar ☕</a>
-      </div>
+      <a class="link-btn kofi-link" href="https://ko-fi.com/stanyyergarcia" target="_blank" rel="noopener noreferrer" title="Apoyar en Ko-fi">Apoyar ☕</a>
     </footer>
 
     <p class="status" id="status-msg" role="status"></p>
